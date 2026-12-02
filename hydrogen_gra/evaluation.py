@@ -142,6 +142,7 @@ def lagged_frame(frame, features, label):
     out["previous_day"] = frame.groupby("run_id").cultivation_day.shift(1)
     continuous = frame.groupby("run_id").excel_row.diff().eq(1)
     out = out.loc[continuous].reset_index(drop=True)
+    out.attrs = frame.attrs.copy()
     return out, lagged.columns.tolist()
 
 
@@ -168,4 +169,6 @@ def phase_link(first, second, first_features, first_label):
     aligned = second.merge(
         upstream, on=keys, how="left", validate="one_to_one", sort=False
     )
-    return aligned.dropna(subset=["phase1_predicted_label"]).reset_index(drop=True)
+    aligned = aligned.dropna(subset=["phase1_predicted_label"]).reset_index(drop=True)
+    aligned.attrs = second.attrs.copy()
+    return aligned

@@ -51,7 +51,7 @@ def store(result, title, mode, artifacts):
         "test_rows": len(result.frame) - result.split,
         "metrics": result.metrics.to_dict(orient="records"),
         "feature_count_curves": result.curves.to_dict(orient="records"),
-        "pilot_first_stage_label_conflict": title == "Pilot scale_1st stage",
+        "target_definition": result.frame.attrs.get("target_metadata", {}),
     }
     return folder, report
 

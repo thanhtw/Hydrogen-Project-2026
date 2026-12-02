@@ -43,7 +43,13 @@ class AnalysisTests(unittest.TestCase):
             self.assertNotIn(label, features)
             self.assertTrue(frame.excel_row.is_monotonic_increasing)
             self.assertFalse(frame[label].isna().any())
-        self.assertIn("Methane", datasets["Pilot scale_1st stage"][2])
+        self.assertIn("Hydrogen", datasets["Pilot scale_1st stage"][2])
+        pilot = datasets["Pilot scale_1st stage"][0]
+        self.assertIn(
+            "Methane", pilot.attrs["target_metadata"]["original_workbook_label"]
+        )
+        for name, (_, _, label) in datasets.items():
+            self.assertIn("Hydrogen" if "1st stage" in name else "Methane", label)
 
 
 if __name__ == "__main__":

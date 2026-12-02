@@ -20,6 +20,21 @@ def load_datasets(path):
             c: f"{openpyxl.utils.get_column_letter(c)}: {sheet.cell(2,c).value}"
             for c in columns
         }
+        original_label = names[labels[0]]
+        # Experiment-owner clarification: stage 1 is HPR, stage 2 is MPR.
+        # Correct the target description, not the recorded values or sensor names.
+        stage = (
+            1
+            if "1st stage" in sheet.title
+            else 2
+            if "2nd stage" in sheet.title
+            else None
+        )
+        if stage is not None:
+            gas = "Hydrogen" if stage == 1 else "Methane"
+            names[labels[0]] = (
+                f"{openpyxl.utils.get_column_letter(labels[0])}: {gas} production rate (L/L/d)"
+            )
         rows = []
         for r in range(3, sheet.max_row + 1):
             # Startup rows with no cultivation day are excluded, not interpolated.
@@ -35,6 +50,12 @@ def load_datasets(path):
         frame = frame.replace([np.inf, -np.inf], np.nan).dropna(
             subset=[names[labels[0]]]
         )
+        frame.attrs["target_metadata"] = {
+            "original_workbook_label": original_label,
+            "analysis_label": names[labels[0]],
+            "stage_target": "HPR" if stage == 1 else "MPR" if stage == 2 else None,
+            "definition_source": "Experiment-owner clarification: stage 1 HPR; stage 2 MPR",
+        }
         datasets[sheet.title] = (
             frame.reset_index(drop=True),
             [names[c] for c in features],
