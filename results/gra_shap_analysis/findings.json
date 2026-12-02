@@ -1,0 +1,70 @@
+[
+  {
+    "dataset": "Lab scale (2L)_1st stage",
+    "label": "G: Hydrogen production rate (L/L/d)",
+    "GRA_top": "D: H2 conetnt (%)",
+    "GRA_grade": 0.7922896380117994,
+    "SHAP_top3": [
+      "D: H2 conetnt (%)",
+      "H: CO2 conetnt (%)",
+      "E: \u0394H2 conetnt (%)"
+    ],
+    "RF_all_feature_test_metrics": {
+      "RMSE": 2.6107397607299463,
+      "MAE": 2.425064458245892,
+      "R2": -0.1554841266249667
+    },
+    "additivity_max_abs_error": 3.552713678800501e-15
+  },
+  {
+    "dataset": "Lab scale (2L)_2nd stage",
+    "label": "J: Methane production rate (L/L/d)",
+    "GRA_top": "AE: Total COD (%)",
+    "GRA_grade": 0.7693728862558392,
+    "SHAP_top3": [
+      "T: ORP (mV)",
+      "U: \u0394ORP",
+      "D: H2 content (%)"
+    ],
+    "RF_all_feature_test_metrics": {
+      "RMSE": 0.28892159922360106,
+      "MAE": 0.25303226317421623,
+      "R2": -3.340675315621552
+    },
+    "additivity_max_abs_error": 5.551115123125783e-16
+  },
+  {
+    "dataset": "Pilot scale_1st stage",
+    "label": "G: Methane production rate (L/L/d)",
+    "GRA_top": "D: CH4 conetnt (%)",
+    "GRA_grade": 0.7372590649906859,
+    "SHAP_top3": [
+      "D: CH4 conetnt (%)",
+      "H: pH",
+      "E: \u0394CH4 conetnt (%)"
+    ],
+    "RF_all_feature_test_metrics": {
+      "RMSE": 0.5033516249114387,
+      "MAE": 0.3804349155844021,
+      "R2": -5.832012668217172
+    },
+    "additivity_max_abs_error": 1.7763568394002505e-15
+  },
+  {
+    "dataset": "Pilot scale_2nd stage",
+    "label": "G: Methane production rate (L/L/d)",
+    "GRA_top": "H: pH",
+    "GRA_grade": 0.75665929030122,
+    "SHAP_top3": [
+      "H: pH",
+      "J: \u0394pH2",
+      "D: CH4 conetnt (%)"
+    ],
+    "RF_all_feature_test_metrics": {
+      "RMSE": 0.18301576545779777,
+      "MAE": 0.16413837067980053,
+      "R2": -31.15991847256705
+    },
+    "additivity_max_abs_error": 2.7755575615628914e-16
+  }
+]

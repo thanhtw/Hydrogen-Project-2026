@@ -1,0 +1,7 @@
+model,k,CV_RMSE,RMSE,MAE,R2,features
+SVM,4,0.30563850659397374,0.29918040391338263,0.261746957550003,-84.9417558223348,"['H: pH', 'D: CH4 conetnt (%)', 'L: ΔORP', 'V: Total COD (%)']"
+DT,3,0.2543042357235159,0.308823096734711,0.3071322164502149,-90.57089965606143,"['H: pH', 'D: CH4 conetnt (%)', 'L: ΔORP']"
+RF,1,0.25644306689215857,0.13869118670753605,0.10801223835381776,-17.46867174170532,['H: pH']
+XGBoost,9,0.26112854414171655,0.29556917666523613,0.28418366484429436,-82.8795742721652,"['H: pH', 'D: CH4 conetnt (%)', 'L: ΔORP', 'V: Total COD (%)', 'I: ΔpH1', 'E: ΔCH4 conetnt (%)', 'R: Total sugar removal (%)', 'Q: Residual total sugar (%)', 'U: Residual COD (%)']"
+KNN,4,0.2837333684445785,0.348797257108417,0.3157510408230002,-115.8110844871507,"['H: pH', 'D: CH4 conetnt (%)', 'L: ΔORP', 'V: Total COD (%)']"
+Mean baseline,11,0.3574908461348016,0.3568940711933402,0.3554319503896098,-121.2972244351345,"['H: pH', 'D: CH4 conetnt (%)', 'L: ΔORP', 'V: Total COD (%)', 'I: ΔpH1', 'E: ΔCH4 conetnt (%)', 'R: Total sugar removal (%)', 'Q: Residual total sugar (%)', 'U: Residual COD (%)', 'K: ORP (mV)', 'J: ΔpH2']"

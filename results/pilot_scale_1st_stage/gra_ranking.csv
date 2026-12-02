@@ -1,0 +1,12 @@
+feature,rank,grey_grade
+D: CH4 conetnt (%),1,0.7372590649906859
+J: ΔpH1_normalization,2,0.6934174269928293
+L: ΔpH2_normalization,3,0.6930136907834525
+N: ΔORP,4,0.6711268715744324
+E: ΔCH4 conetnt (%),5,0.6260954978179204
+H: pH,6,0.6194648252987244
+X: Total COD (%),7,0.613986495563302
+T: Total sugar removal (%),8,0.6031528875292115
+W: Residual COD (%),9,0.5981734157650954
+M: ORP (mV),10,0.5923580277562637
+S: Residual total sugar (%),11,0.5527743208793976

@@ -1,0 +1,4 @@
+One chart per image. PNG and SVG pairs.
+MSE and R² curves use pooled chronological forward-validation predictions, with fold-specific GRA and training-only preprocessing. They are not test-set feature selection curves. Existing CV RMSE is reproduced numerically.
+Timeline models are saved development-trained models. Full timelines include in-sample development predictions, explicitly marked; held_out timelines show only test observations. Normalization uses development label min/max for both experimental and predicted values, with no clipping. Units remain L/L/d in unnormalized plots. Pilot cultivation-day resets are not joined.
+SHAP/GRA figures are copied from the separately verified analysis exports. Pilot first-stage label remains methane as written in workbook.

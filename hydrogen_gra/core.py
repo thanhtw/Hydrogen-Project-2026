@@ -1,0 +1,80 @@
+"""Workbook parsing and Deng grey relational analysis."""
+
+import numpy as np
+import pandas as pd
+import openpyxl
+from sklearn.impute import SimpleImputer
+
+
+def load_datasets(path):
+    """Use explicit Feature/Label markers; preserve worksheet acquisition order."""
+    workbook = openpyxl.load_workbook(path, data_only=True)
+    datasets = {}
+    for sheet in workbook:
+        features = [c.column for c in sheet[1] if str(c.value).strip() == "Feature"]
+        labels = [c.column for c in sheet[1] if str(c.value).strip() == "Label"]
+        if len(labels) != 1:
+            raise ValueError(f"{sheet.title}: expected exactly one Label marker")
+        columns = features + labels
+        names = {
+            c: f"{openpyxl.utils.get_column_letter(c)}: {sheet.cell(2,c).value}"
+            for c in columns
+        }
+        rows = []
+        for r in range(3, sheet.max_row + 1):
+            # Startup rows with no cultivation day are excluded, not interpolated.
+            if not isinstance(sheet.cell(r, 1).value, (int, float)):
+                continue
+            row = {names[c]: sheet.cell(r, c).value for c in columns}
+            row.update(excel_row=r, cultivation_day=sheet.cell(r, 1).value)
+            rows.append(row)
+        frame = pd.DataFrame(rows)
+        for name in names.values():
+            frame[name] = pd.to_numeric(frame[name], errors="coerce")
+        frame["run_id"] = frame.cultivation_day.diff().lt(0).cumsum().astype(int)
+        frame = frame.replace([np.inf, -np.inf], np.nan).dropna(
+            subset=[names[labels[0]]]
+        )
+        datasets[sheet.title] = (
+            frame.reset_index(drop=True),
+            [names[c] for c in features],
+            names[labels[0]],
+        )
+    return datasets
+
+
+def gra(X, y, xi=0.5):
+    """Min-max normalize each sequence, then average grey coefficients.
+
+    Constant and wholly missing predictors are excluded. Medians are fitted only
+    on X supplied by the caller (a training fold during model selection).
+    """
+    if not 0 < xi <= 1:
+        raise ValueError("xi must be in (0, 1]")
+    y = np.asarray(y, dtype=float)
+    if len(y) != len(X) or not np.isfinite(y).all() or np.ptp(y) == 0:
+        raise ValueError("GRA needs aligned, finite, nonconstant labels")
+    usable = X.columns[X.nunique(dropna=True) > 1].tolist()
+    if not usable:
+        raise ValueError("No varying observed features available")
+    filled = pd.DataFrame(
+        SimpleImputer(strategy="median").fit_transform(X[usable]),
+        columns=usable,
+        index=X.index,
+    )
+    normalized = (filled - filled.min()) / (filled.max() - filled.min())
+    reference = (y - y.min()) / np.ptp(y)
+    delta = np.abs(normalized.to_numpy() - reference[:, None])
+    lo, hi = delta.min(), delta.max()
+    coefficients = (
+        np.ones_like(delta) if hi == 0 else (lo + xi * hi) / (delta + xi * hi)
+    )
+    coefficients = pd.DataFrame(coefficients, columns=usable, index=X.index)
+    ranks = (
+        coefficients.mean()
+        .sort_values(ascending=False, kind="stable")
+        .rename("grey_grade")
+        .to_frame()
+    )
+    ranks.insert(0, "rank", range(1, len(ranks) + 1))
+    return ranks, normalized, pd.Series(reference, index=X.index), coefficients

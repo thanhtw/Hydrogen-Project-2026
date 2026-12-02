@@ -1,0 +1,14 @@
+{
+  "python": "3.10.13",
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "2.1.4",
+    "openpyxl": "3.1.5",
+    "matplotlib": "3.10.0"
+  },
+  "xi": 0.5,
+  "seed": 42,
+  "test_fraction": 0.2
+}

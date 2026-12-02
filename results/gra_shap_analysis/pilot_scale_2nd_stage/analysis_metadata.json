@@ -1,0 +1,13 @@
+{
+  "dataset": "Pilot scale_2nd stage",
+  "label": "G: Methane production rate (L/L/d)",
+  "model": "Separate all-feature RF analysis model; not validation-selected recommendation",
+  "fit_rows": 27,
+  "test_rows": 7,
+  "background": "tree_path_dependent (training tree path counts)",
+  "SHAP_units": "L/L/d; target standardization inverted",
+  "feature_color": "within-feature value; imputed values included",
+  "max_additivity_error": 2.7755575615628914e-16,
+  "shap_version": "0.49.1",
+  "warning": null
+}

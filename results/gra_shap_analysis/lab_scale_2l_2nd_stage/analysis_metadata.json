@@ -1,0 +1,13 @@
+{
+  "dataset": "Lab scale (2L)_2nd stage",
+  "label": "J: Methane production rate (L/L/d)",
+  "model": "Separate all-feature RF analysis model; not validation-selected recommendation",
+  "fit_rows": 64,
+  "test_rows": 17,
+  "background": "tree_path_dependent (training tree path counts)",
+  "SHAP_units": "L/L/d; target standardization inverted",
+  "feature_color": "within-feature value; imputed values included",
+  "max_additivity_error": 5.551115123125783e-16,
+  "shap_version": "0.49.1",
+  "warning": null
+}

@@ -1,0 +1,24 @@
+{
+  "sheet": "Lab scale (2L)_1st stage",
+  "label": "G: Hydrogen production rate (L/L/d)",
+  "rows": 81,
+  "development_rows": 64,
+  "test_rows": 17,
+  "feature_missing_fraction": {
+    "D: H2 conetnt (%)": 0.0,
+    "E: \u0394H2 conetnt (%)": 0.012345679012345678,
+    "H: CO2 conetnt (%)": 0.0,
+    "I: \u0394CO2 conetnt (%)": 0.012345679012345678,
+    "K: pH": 0.0,
+    "M: \u0394pH1_normalization": 0.012345679012345678,
+    "O: \u0394pH2_normalization": 0.012345679012345678,
+    "Q: \u0394ORP": 0.012345679012345678,
+    "V: Residual total sugar (%)": 0.5679012345679012,
+    "W: Total sugar removal (%)": 0.5679012345679012,
+    "Z: Residual COD (%)": 0.5679012345679012,
+    "AA: Total COD (%)": 0.5679012345679012
+  },
+  "excluded_development_features": [],
+  "recommended_model": "KNN",
+  "warning": null
+}
