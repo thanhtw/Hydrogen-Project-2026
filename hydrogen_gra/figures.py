@@ -9,6 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import shap
 from .models import MODEL_NAMES, model
+from .names import feature_name, label_name
 
 COLORS = dict(zip(MODEL_NAMES, ["blue", "orange", "green", "purple", "red"]))
 MARKERS = dict(zip(MODEL_NAMES, ["s", "^", "v", "o", "D"]))
@@ -154,9 +155,9 @@ def evaluation_plots(result, folder, title, full=True):
         if scope == "full":
             ax.axvline(split, color="gray", linestyle="--", label="Held-out starts")
         ax.set(
-            title=f'Predicted {result.label.split(":", 1)[-1].strip()}\n{title}',
+            title=f"Predicted {label_name(result.label)}\n{title}",
             xlabel="Acquisition order (tick labels: run / cultivation day)",
-            ylabel="Production (L/L/d)",
+            ylabel=label_name(result.label),
         )
         ax.legend()
         ax.grid()
@@ -175,8 +176,8 @@ def evaluation_plots(result, folder, title, full=True):
     ax.plot([lo, hi], [lo, hi], "r--", label="Ideal y = x")
     ax.set(
         title=f"{result.selected} | held-out observations\n{title}",
-        xlabel="Experimental (L/L/d)",
-        ylabel="Predicted (L/L/d)",
+        xlabel="Experimental " + label_name(result.label),
+        ylabel="Predicted " + label_name(result.label),
     )
     ax.legend()
     ax.grid()
@@ -188,7 +189,7 @@ def importance_plots(result, folder, title):
     fig, ax = plt.subplots(figsize=(9, max(5, len(rank) * 0.4)))
     rows = rank.iloc[::-1]
     ax.barh(
-        rows.index,
+        [feature_name(f) for f in rows.index],
         rows.grey_grade,
         color=plt.cm.Greens(np.linspace(0.4, 0.9, len(rows))),
     )
@@ -197,7 +198,7 @@ def importance_plots(result, folder, title):
     ax.set(
         xlim=(0, 1.05),
         xlabel="Grey relation degree (ξ = 0.5)",
-        title=f"GRA Feature Ranking — development data\n{title}",
+        title=f"GRA ranking for {label_name(result.label)} — development data\n{title}",
     )
     ax.grid(axis="x")
     save(fig, folder, "gra_ranking")
@@ -206,11 +207,11 @@ def importance_plots(result, folder, title):
     for col in stability:
         ax.scatter(stability[col], np.arange(len(stability)), label=col, s=30)
     ax.set_yticks(np.arange(len(stability)))
-    ax.set_yticklabels(stability.index)
+    ax.set_yticklabels([feature_name(f) for f in stability.index])
     ax.invert_yaxis()
     ax.set(
         xlabel="GRA rank (1 = highest; missing = unavailable in fold)",
-        title=f"Ranking Stability Across Training Windows\n{title}",
+        title=f"GRA rank stability: {label_name(result.label)}\n{title}",
     )
     ax.grid(axis="x")
     ax.legend()
@@ -239,15 +240,19 @@ def importance_plots(result, folder, title):
         result.features,
         folder,
         "shap_all_feature_rf",
-        f"All-feature RF — development explanations\n{title}",
+        f"Random Forest: {label_name(result.label)} — development explanations\n{title}",
     )
     mean_abs = np.abs(values).mean(axis=0)
     order = np.argsort(mean_abs)
     fig, ax = plt.subplots(figsize=(9, max(5, len(order) * 0.4)))
-    ax.barh(np.array(result.features)[order], mean_abs[order], color="#028090")
+    ax.barh(
+        [feature_name(f) for f in np.array(result.features)[order]],
+        mean_abs[order],
+        color="#028090",
+    )
     ax.set(
         xlabel="Mean |SHAP value| (L/L/d)",
-        title=f"Experimental Feature Priorities — all-feature RF\n{title}",
+        title=f"Feature priorities for {label_name(result.label)} — Random Forest\n{title}",
     )
     ax.grid(axis="x")
     save(fig, folder, "shap_feature_importance")
@@ -281,7 +286,7 @@ def importance_plots(result, folder, title):
         names,
         folder,
         "shap_selected_model_test",
-        f"{result.selected} — held-out explanations\n{title}",
+        f"{result.selected}: {label_name(result.label)} — held-out explanations\n{title}",
     )
     return {
         "all_feature_RF_mean_abs_SHAP": dict(zip(result.features, mean_abs.tolist())),
@@ -294,7 +299,7 @@ def beeswarm(values, data, features, folder, filename, title):
     shap.summary_plot(
         values,
         data,
-        feature_names=features,
+        feature_names=[feature_name(f) for f in features],
         max_display=len(features),
         show=False,
         plot_size=(10, max(5, len(features) * 0.4)),
@@ -311,11 +316,18 @@ def beeswarm(values, data, features, folder, filename, title):
 
 def scenario_comparison(results, folder, title):
     """Paired phase-2 baselines and linked inputs share exactly the same rows."""
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(12, 5))
     names, mse = [], []
     for name, result in results.items():
         row = result.metrics.set_index("model").loc[result.selected]
-        names.append(f"{name}\n{result.selected}")
+        names.append(
+            (
+                "Methane production rate\nStage-2 measurements only"
+                if name == "Phase 2 only"
+                else "Methane production rate\nStage-2 measurements + predicted\nHydrogen production rate"
+            )
+            + f"\n{result.selected}"
+        )
         mse.append(row.MSE)
     bars = ax.bar(names, mse, color=["#028090", "#00A896"])
     ax.bar_label(bars, fmt="%.4f", padding=3)

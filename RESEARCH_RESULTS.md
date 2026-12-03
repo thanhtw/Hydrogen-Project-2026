@@ -1,8 +1,100 @@
-# Research results: HPR, MPR and the value of stage-1 information
+# Research results: Hydrogen production rate, Methane production rate and stage-1 information
 
 > **Research question:** Can stage-1 information improve future MPR prediction, and which minimum set of measurements provides reliable HPR and MPR predictions?
 
 This illustrated guide explains the existing results. It separates measured evidence from analyses still needed for a paper. Every embedded figure is one chart. The [results index](results/README.md) provides a shorter directory map; the [technical README](README.md#research-question-which-data-answer-it) provides exact column dictionaries, formulas and methods.
+
+## Paper-method benchmark: read separately from temporal prediction
+
+The supplied [Wang et al. paper](Example-paper/1-s2.0-S0360319924015404-main.pdf) was reviewed in full. The [method audit](PAPER_METHOD_AUDIT.md) maps its sections/equations to the implementation and records unresolved details. This is an adaptation to our observations and production responses, not an exact reproduction of the authors' data or unspecified code.
+
+| Method | What is implemented | What the result means |
+|---|---|---|
+| Paper-method benchmark | Within-run linear interpolation; min–max scaling; sequence-mean GRA; five regressors; KNN with five uniformly weighted neighbors; random 80/20 split | Retrospective estimation using a disclosed interpretation of the paper's preprocessing order |
+| Chronological project extension | Earlier-data training, fold-local median/scaler/GRA fitting, model/prefix selection by validation; separate own-stage forecasting and same-day phase link | Assessment of later-time behavior under the stated input-availability assumptions; not a literal reproduction of the random-split paper |
+
+The paper benchmark fits interpolation/scaling/GRA on the retained full series before the random split. Its test curves reuse that split to compare prefixes, so the apparent winner is descriptive rather than independently validated. The paper does not fully specify preprocessing scope, most model hyperparameters or its SHAP estimator; implementation choices are recorded rather than attributed to the authors.
+
+| Experimental dataset | Predicted response | Retained / original observations | Random training / test observations | Descriptive best all-input model | Normalized MSE | MSE (L/L/day)² | R² |
+|---|---|---|---|---|---:|---:|---:|
+| Lab scale (2L) — stage 1 | Hydrogen production rate (L/L/day) | 79 / 81 | 63 / 16 | DT | 0.00514 | 1.01274 | 0.9289 |
+| Lab scale (2L) — stage 2 | Methane production rate (L/L/day) | 79 / 81 | 63 / 16 | KNN | 0.00771 | 0.01461 | 0.7911 |
+| Pilot scale — stage 1 | Hydrogen production rate (L/L/day) | 29 / 34 | 23 / 6 | RF | 0.01807 | 0.57072 | 0.5610 |
+| Pilot scale — stage 2 | Methane production rate (L/L/day) | 29 / 34 | 23 / 6 | KNN | 0.01873 | 0.01084 | 0.4048 |
+
+Rows with unresolved leading/all-missing run-level predictors are excluded after interpolation; production responses are not interpolated. This retains 79/81 lab rows and 29/34 pilot rows. Thus these scores also use different cohorts and model settings from the chronological extension. The larger random-split R² values do not prove better future prediction, nor can differences be attributed to GRA normalization alone.
+
+All individual paper-method images are in `results/images/paper_benchmark/<dataset>/`. Physical production timelines explicitly include fitted training and random-test observations. Normalized MSE is dimensionless; do not compare it directly with physical-unit MSE or assume the same normalization range as the reference study.
+
+### Paper-method figure A: Hydrogen production rate — mean-preprocessed GRA
+
+![Hydrogen production rate GRA using paper-method preprocessing](results/images/paper_benchmark/lab_scale_2l_1st_stage/gra_ranking.png)
+
+Hydrogen content is the largest paper-method grade in the lab stage-1 data (about 0.897). This is a full-retained-series, min–max-then-mean grade. It must not be substituted for the chronological development-only, min–max-only grade of about 0.792 later in this guide: the preprocessing and observations differ.
+
+### Paper-method figure B: Hydrogen production rate — Random Forest SHAP
+
+![Hydrogen production rate Random Forest Shapley analysis](results/images/paper_benchmark/lab_scale_2l_1st_stage/shap_random_forest.png)
+
+Each dot explains the random-split fitted RF, including its training and random-test observations, using named project measurements. Contribution units have been converted back to L/L/day. Choosing RF for this comparison is a project decision because the paper does not identify the estimator used in its SHAP figure. The RF is not automatically the descriptive best model in the comparison table.
+
+### Paper-method figure C: Methane production rate — MSE versus named-input count
+
+![Methane production rate paper-method normalized MSE by input count](results/images/paper_benchmark/lab_scale_2l_2nd_stage/mse_vs_feature_count.png)
+
+This adapts the paper's incremental-input comparison to Methane production rate. Lower normalized MSE is better. Inputs enter in the named GRA order documented in the audit appendix. The curve evaluates many prefixes on the same random test set; its minimum is an exploratory candidate, not an independently validated minimum measurement set.
+
+### Paper-method figure D: Methane production rate — R² versus input count
+
+![Methane production rate paper-method R2 by input count](results/images/paper_benchmark/lab_scale_2l_2nd_stage/r2_vs_feature_count.png)
+
+This is the separate R² counterpart. The response is explicitly Methane production rate; it is a project extension of a paper about Hydrogen production rate. The chart is not a next-day forecast.
+
+### Direct predictor and response names
+
+
+The figures display the actual measurement names, not Excel-letter prefixes or generic `Feature`/`Label` placeholders. Internal workbook keys remain unchanged for prediction-file compatibility. `COD removal (%)` is the readable interpretation of the verified `Total COD (%)` formula; `Daily pH change (×100)` and `Reference-pH deviation (×100)` describe the actual stored transformations.
+
+### Lab scale (2L) — stage 1
+
+**Predicted response:** Hydrogen production rate (L/L/day).
+
+**Measured/derived predictors:** Hydrogen content (%); Daily hydrogen content change (%); Carbon dioxide content (%); Daily carbon dioxide content change (%); pH; Daily pH change (×100); Reference-pH deviation (×100); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+### Lab scale (2L) — stage 2
+
+**Predicted response:** Methane production rate (L/L/day).
+
+**Measured/derived predictors:** Hydrogen content (%); Daily hydrogen content change (%); Methane content (%); Daily methane content change (%); pH; Daily pH change (×100); Reference-pH deviation (×100); Oxidation–reduction potential (mV); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+### Pilot scale — stage 1
+
+**Predicted response:** Hydrogen production rate (L/L/day).
+
+**Measured/derived predictors:** Methane content (%); Daily methane content change (%); pH; Daily pH change (×100); Reference-pH deviation (×100); Oxidation–reduction potential (mV); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+### Pilot scale — stage 2
+
+**Predicted response:** Methane production rate (L/L/day).
+
+**Measured/derived predictors:** Methane content (%); Daily methane content change (%); pH; Daily pH change; Reference-pH deviation; Oxidation–reduction potential (mV); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+The pilot stage-1 gas-content headers still identify methane; their identity has not been redefined by correcting the response to Hydrogen production rate. Confirm those sensor headers before interpreting their biochemical effects.
+
+### Actual inputs of the chronological selected same-day models
+
+These names describe the existing validation-selected project models, not the paper benchmark or a causally optimized experimental setting. Negative held-out R² still limits their predictive reliability.
+
+| Dataset and predicted response | Validation-selected model | Actual selected input names |
+|---|---|---|
+| Lab scale (2L) — stage 1; Hydrogen production rate (L/L/day) | KNN | Hydrogen content (%); Daily hydrogen content change (%); pH; COD removal (%); Residual COD (%); Reference-pH deviation (×100); Daily pH change (×100); Daily carbon dioxide content change (%); Residual total sugar (%); Carbon dioxide content (%); Total sugar removal (%); Daily oxidation–reduction potential change (mV) |
+| Lab scale (2L) — stage 2; Methane production rate (L/L/day) | KNN | COD removal (%); pH; Residual total sugar (%); Methane content (%); Daily pH change (×100); Daily hydrogen content change (%); Daily oxidation–reduction potential change (mV); Daily methane content change (%); Total sugar removal (%); Residual COD (%); Reference-pH deviation (×100); Oxidation–reduction potential (mV) |
+| Pilot scale — stage 1; Hydrogen production rate (L/L/day) | KNN | Methane content (%); Daily pH change (×100); Reference-pH deviation (×100); Daily oxidation–reduction potential change (mV); Daily methane content change (%) |
+| Pilot scale — stage 2; Methane production rate (L/L/day) | DT | pH; Methane content (%); Daily oxidation–reduction potential change (mV) |
+
+## Chronological research evidence: sections 1–8 below
+
+The numbered sections below retain the chronological project results. Their forecast conclusions do not refer to the paper-method random-split scores above. This distinction is necessary because a retrospective random split cannot answer the future-Methane-production question by itself.
 
 ## 1. Main findings and reading order
 
@@ -24,10 +116,10 @@ The process is **feed/wastewater → stage 1, target HPR → transferred liquid 
 
 | Data | Workbook sheet | Cultivation time | Target | Labeled observations |
 |---|---|---|---|---:|
-| Lab stage 1 | `Lab scale (2L)_1st stage` | Column A; days 0–80 | G: HPR | 81 |
-| Lab stage 2 | `Lab scale (2L)_2nd stage` | Column A; days 0–80 | J: MPR | 81 |
-| Pilot stage 1 | `Pilot scale_1st stage` | Column A; startup 0–4, restart 0–28 | G: HPR, owner-corrected description | 34 |
-| Pilot stage 2 | `Pilot scale_2nd stage` | Column A; startup 0–4, restart 0–28 | G: MPR | 34 |
+| Lab stage 1 | `Lab scale (2L)_1st stage` | Column A; days 0–80 | G: Hydrogen production rate (L/L/day) | 81 |
+| Lab stage 2 | `Lab scale (2L)_2nd stage` | Column A; days 0–80 | J: Methane production rate (L/L/day) | 81 |
+| Pilot stage 1 | `Pilot scale_1st stage` | Column A; startup 0–4, restart 0–28 | G: Hydrogen production rate (L/L/day), owner-corrected description | 34 |
+| Pilot stage 2 | `Pilot scale_2nd stage` | Column A; startup 0–4, restart 0–28 | G: Methane production rate (L/L/day) | 34 |
 
 The pilot stage-1 target is interpreted as HPR following the experiment owner's correction. Its original gas-content Feature headers still say CH4; the code retains those headers. Confirm sensor identity before reporting those features as hydrogen measurements in a paper.
 
@@ -190,7 +282,7 @@ GRA describes normalized pattern similarity with production. SHAP describes how 
 
 ![Lab MPR GRA development ranking](results/images/lab_scale_2l_2nd_stage/current_observation/gra_ranking.png)
 
-**Result:** `AE: Total COD (%)`, which the inspected workbook formula defines as COD-removal percentage, has the highest GRA grade, approximately 0.769.
+**Result:** COD removal (%), whose source header is `Total COD (%)`, has the highest GRA grade, approximately 0.769.
 
 ### Figure 12. Lab MPR: RF SHAP distribution
 
@@ -253,6 +345,6 @@ Raw COD/sugar assays have 35 observed values among 81 lab rows and 15 among 34 p
 
 ## 8. Finding and reproducing a result
 
-Run the documented workflow with `python -m hydrogen_gra`. It writes individual PNG figures to `results/images/`; it creates no ZIP archives. Saved models and detailed evaluation metadata are internal artifacts under `.analysis/`.
+Run both documented protocols with `python -m hydrogen_gra`, or select `--protocol paper` / `--protocol chronological` explicitly. It writes individual PNG figures to `results/images/`; it creates no ZIP archives. Saved models and detailed evaluation metadata are internal artifacts under `.analysis/`.
 
 The figures in this guide reference the canonical revised workflow directly; no images have been duplicated or combined. The proposed A–D future-MPR comparison in section 7 is a plan and is **not executed by the current command**. Earlier exploratory folders remain available but should not be mixed with this guide's current results.

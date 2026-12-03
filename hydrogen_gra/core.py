@@ -64,8 +64,12 @@ def load_datasets(path):
     return datasets
 
 
-def gra(X, y, xi=0.5):
-    """Min-max normalize each sequence, then average grey coefficients.
+def gra(X, y, xi=0.5, normalization="minmax"):
+    """Normalize sequences, then average Deng grey coefficients.
+
+    ``minmax_mean`` follows paper sections 2.1 then 2.2.2: min-max scaling
+    followed by division of each sequence by its own mean. ``minmax``
+    retains the original chronological extension as an explicit alternative.
 
     Constant and wholly missing predictors are excluded. Medians are fitted only
     on X supplied by the caller (a training fold during model selection).
@@ -85,6 +89,11 @@ def gra(X, y, xi=0.5):
     )
     normalized = (filled - filled.min()) / (filled.max() - filled.min())
     reference = (y - y.min()) / np.ptp(y)
+    if normalization == "minmax_mean":
+        normalized = normalized / normalized.mean()
+        reference = reference / reference.mean()
+    elif normalization != "minmax":
+        raise ValueError("normalization must be minmax or minmax_mean")
     delta = np.abs(normalized.to_numpy() - reference[:, None])
     lo, hi = delta.min(), delta.max()
     coefficients = (

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import joblib
 from .core import load_datasets
+from .names import label_name, dataset_name, feature_name
 from .evaluation import evaluate, lagged_frame, phase_link
 from .figures import evaluation_plots, importance_plots, scenario_comparison
 
@@ -47,6 +48,9 @@ def store(result, title, mode, artifacts):
         "selection": "Pooled forward-validation MSE; held-out labels not used for selection",
         "selected_model": result.selected,
         "selected_features": selected["features"],
+        "selected_feature_names": [feature_name(f) for f in selected["features"]],
+        "label_name": label_name(result.label),
+        "protocol": "chronological_extension",
         "development_rows": result.split,
         "test_rows": len(result.frame) - result.split,
         "metrics": result.metrics.to_dict(orient="records"),
@@ -72,10 +76,20 @@ def run(data, output, artifacts, test_fraction=0.2, explanations=True):
             )
             result = evaluate(working, columns, label, test_fraction)
             images = output / slug(title) / mode
-            evaluation_plots(result, images, title + " | " + mode.replace("_", " "))
+            evaluation_plots(
+                result,
+                images,
+                dataset_name(title)
+                + " | "
+                + label_name(label)
+                + " | "
+                + mode.replace("_", " "),
+            )
             folder, report = store(result, title, mode, artifacts)
             if mode == "current_observation" and explanations:
-                report["importance"] = importance_plots(result, images, title)
+                report["importance"] = importance_plots(
+                    result, images, dataset_name(title)
+                )
             if mode == "one_observation_ahead":
                 report["forecast_horizon"] = (
                     "Next recorded observation within run; actual day gap can vary"
@@ -107,7 +121,12 @@ def run(data, output, artifacts, test_fraction=0.2, explanations=True):
             results[name] = result
             submode = "without_phase1" if name == "Phase 2 only" else "with_phase1"
             images = output / slug(title) / mode / submode
-            evaluation_plots(result, images, title + " | " + name, full=False)
+            evaluation_plots(
+                result,
+                images,
+                dataset_name(title) + " | " + label_name(label) + " | " + name,
+                full=False,
+            )
             folder, report = store(result, title, mode + "/" + submode, artifacts)
             report["alignment"] = (
                 "Provisional same run and cultivation day; no physical transfer delay established"
@@ -151,13 +170,24 @@ def main():
     )
     parser.add_argument("--test-fraction", type=float, default=0.2)
     parser.add_argument("--skip-explanations", action="store_true")
+    parser.add_argument(
+        "--protocol",
+        choices=["paper", "chronological", "both"],
+        default="both",
+        help="Paper-method retrospective benchmark and/or chronological extension",
+    )
     args = parser.parse_args()
     if not 0.1 <= args.test_fraction <= 0.4:
         parser.error("--test-fraction must be between 0.1 and 0.4")
-    run(
-        args.data,
-        args.output,
-        args.artifacts,
-        args.test_fraction,
-        not args.skip_explanations,
-    )
+    if args.protocol in ["paper", "both"]:
+        from .paper import run_paper
+
+        run_paper(args.data, args.output, args.artifacts, not args.skip_explanations)
+    if args.protocol in ["chronological", "both"]:
+        run(
+            args.data,
+            args.output,
+            args.artifacts,
+            args.test_fraction,
+            not args.skip_explanations,
+        )

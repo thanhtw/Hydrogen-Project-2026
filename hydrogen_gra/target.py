@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from .names import feature_name
 
 
 def find_profiles(artifact_folder, target, count=5):
@@ -59,7 +60,7 @@ def main():
     for number, (_, profile) in enumerate(profiles.iterrows(), 1):
         rows = [
             [
-                name,
+                feature_name(name),
                 f"{profile[name]:.5g}"
                 if np.isfinite(profile[name])
                 else "Not observed (model imputes)",

@@ -6,11 +6,74 @@ Predict the column marked **Label** from columns marked **Feature** in `Data/Dat
 
 The workflow exports **one chart per PNG** to `results/images/`. It does not create presentations, PDFs, ZIP archives, galleries, or CSV exports. Saved estimators and machine-readable evaluation metadata live separately in `.analysis/` so they can be reused for prediction.
 
+## Paper-method benchmark: read separately from temporal prediction
+
+The supplied [Wang et al. paper](Example-paper/1-s2.0-S0360319924015404-main.pdf) was reviewed in full. The [method audit](PAPER_METHOD_AUDIT.md) maps its sections/equations to the implementation and records unresolved details. This is an adaptation to our observations and production responses, not an exact reproduction of the authors' data or unspecified code.
+
+| Method | What is implemented | What the result means |
+|---|---|---|
+| Paper-method benchmark | Within-run linear interpolation; min–max scaling; sequence-mean GRA; five regressors; KNN with five uniformly weighted neighbors; random 80/20 split | Retrospective estimation using a disclosed interpretation of the paper's preprocessing order |
+| Chronological project extension | Earlier-data training, fold-local median/scaler/GRA fitting, model/prefix selection by validation; separate own-stage forecasting and same-day phase link | Assessment of later-time behavior under the stated input-availability assumptions; not a literal reproduction of the random-split paper |
+
+The paper benchmark fits interpolation/scaling/GRA on the retained full series before the random split. Its test curves reuse that split to compare prefixes, so the apparent winner is descriptive rather than independently validated. The paper does not fully specify preprocessing scope, most model hyperparameters or its SHAP estimator; implementation choices are recorded rather than attributed to the authors.
+
+| Experimental dataset | Predicted response | Retained / original observations | Random training / test observations | Descriptive best all-input model | Normalized MSE | MSE (L/L/day)² | R² |
+|---|---|---|---|---|---:|---:|---:|
+| Lab scale (2L) — stage 1 | Hydrogen production rate (L/L/day) | 79 / 81 | 63 / 16 | DT | 0.00514 | 1.01274 | 0.9289 |
+| Lab scale (2L) — stage 2 | Methane production rate (L/L/day) | 79 / 81 | 63 / 16 | KNN | 0.00771 | 0.01461 | 0.7911 |
+| Pilot scale — stage 1 | Hydrogen production rate (L/L/day) | 29 / 34 | 23 / 6 | RF | 0.01807 | 0.57072 | 0.5610 |
+| Pilot scale — stage 2 | Methane production rate (L/L/day) | 29 / 34 | 23 / 6 | KNN | 0.01873 | 0.01084 | 0.4048 |
+
+Rows with unresolved leading/all-missing run-level predictors are excluded after interpolation; production responses are not interpolated. This retains 79/81 lab rows and 29/34 pilot rows. Thus these scores also use different cohorts and model settings from the chronological extension. The larger random-split R² values do not prove better future prediction, nor can differences be attributed to GRA normalization alone.
+
+All individual paper-method images are in `results/images/paper_benchmark/<dataset>/`. Physical production timelines explicitly include fitted training and random-test observations. Normalized MSE is dimensionless; do not compare it directly with physical-unit MSE or assume the same normalization range as the reference study.
+
+## Direct names of the experimental measurements and responses
+
+The figures display the actual measurement names, not Excel-letter prefixes or generic `Feature`/`Label` placeholders. Internal workbook keys remain unchanged for prediction-file compatibility. `COD removal (%)` is the readable interpretation of the verified `Total COD (%)` formula; `Daily pH change (×100)` and `Reference-pH deviation (×100)` describe the actual stored transformations.
+
+### Lab scale (2L) — stage 1
+
+**Predicted response:** Hydrogen production rate (L/L/day).
+
+**Measured/derived predictors:** Hydrogen content (%); Daily hydrogen content change (%); Carbon dioxide content (%); Daily carbon dioxide content change (%); pH; Daily pH change (×100); Reference-pH deviation (×100); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+### Lab scale (2L) — stage 2
+
+**Predicted response:** Methane production rate (L/L/day).
+
+**Measured/derived predictors:** Hydrogen content (%); Daily hydrogen content change (%); Methane content (%); Daily methane content change (%); pH; Daily pH change (×100); Reference-pH deviation (×100); Oxidation–reduction potential (mV); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+### Pilot scale — stage 1
+
+**Predicted response:** Hydrogen production rate (L/L/day).
+
+**Measured/derived predictors:** Methane content (%); Daily methane content change (%); pH; Daily pH change (×100); Reference-pH deviation (×100); Oxidation–reduction potential (mV); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+### Pilot scale — stage 2
+
+**Predicted response:** Methane production rate (L/L/day).
+
+**Measured/derived predictors:** Methane content (%); Daily methane content change (%); pH; Daily pH change; Reference-pH deviation; Oxidation–reduction potential (mV); Daily oxidation–reduction potential change (mV); Residual total sugar (%); Total sugar removal (%); Residual COD (%); COD removal (%).
+
+The pilot stage-1 gas-content headers still identify methane; their identity has not been redefined by correcting the response to Hydrogen production rate. Confirm those sensor headers before interpreting their biochemical effects.
+
+### Actual inputs of the chronological selected same-day models
+
+These names describe the existing validation-selected project models, not the paper benchmark or a causally optimized experimental setting. Negative held-out R² still limits their predictive reliability.
+
+| Dataset and predicted response | Validation-selected model | Actual selected input names |
+|---|---|---|
+| Lab scale (2L) — stage 1; Hydrogen production rate (L/L/day) | KNN | Hydrogen content (%); Daily hydrogen content change (%); pH; COD removal (%); Residual COD (%); Reference-pH deviation (×100); Daily pH change (×100); Daily carbon dioxide content change (%); Residual total sugar (%); Carbon dioxide content (%); Total sugar removal (%); Daily oxidation–reduction potential change (mV) |
+| Lab scale (2L) — stage 2; Methane production rate (L/L/day) | KNN | COD removal (%); pH; Residual total sugar (%); Methane content (%); Daily pH change (×100); Daily hydrogen content change (%); Daily oxidation–reduction potential change (mV); Daily methane content change (%); Total sugar removal (%); Residual COD (%); Reference-pH deviation (×100); Oxidation–reduction potential (mV) |
+| Pilot scale — stage 1; Hydrogen production rate (L/L/day) | KNN | Methane content (%); Daily pH change (×100); Reference-pH deviation (×100); Daily oxidation–reduction potential change (mV); Daily methane content change (%) |
+| Pilot scale — stage 2; Methane production rate (L/L/day) | DT | pH; Methane content (%); Daily oxidation–reduction potential change (mV) |
+
 ## Run
 
 ```bash
 pip install -e .
-python -m hydrogen_gra
+python -m hydrogen_gra --protocol both
 python -m unittest discover -s tests -v
 ```
 
@@ -20,9 +83,11 @@ Options:
 python -m hydrogen_gra --data Data/Data.xlsx --output results/images --artifacts .analysis --test-fraction 0.2
 ```
 
-`--skip-explanations` omits SHAP/GRA importance images for a faster model-only run. CPU execution, seed 42. Hyperparameters are fixed in `hydrogen_gra/models.py`; the current search selects the model and the GRA prefix length, not hyperparameters.
+`--protocol paper` runs only the paper-method retrospective benchmark. `--protocol chronological` runs only the temporal project extension. The default is `--protocol both`. `--test-fraction` applies to the chronological extension; the paper benchmark retains its reported 80/20 ratio.
 
-## What the analyses mean
+`--skip-explanations` skips SHAP computations (and the optional chronological importance figures). CPU execution, project seed 42. Chronological configurations are fixed in `hydrogen_gra/models.py`; paper-benchmark configurations are explicit in `hydrogen_gra/paper.py`. Neither is a recovered author hyperparameter search. See [the audit](PAPER_METHOD_AUDIT.md) before describing methodological compliance.
+
+## What the chronological project-extension analyses mean
 
 ### Current-observation prediction
 
@@ -58,7 +123,9 @@ Compare phase 2 alone against phase 2 plus that upstream predicted Label on **id
 
 ## Individual image outputs
 
-Each dataset has `current_observation/` and `one_observation_ahead/` folders:
+The paper benchmark has its own `paper_benchmark/<dataset>/` folder with named GRA/SHAP charts, separate MSE and R² random-test curves, one univariate scatter per predictor, five separate predicted-versus-measured scatters, five individual full-series timelines, and an all-input model-comparison table image.
+
+The chronological extension keeps `current_observation/` and `one_observation_ahead/` folders for each dataset:
 
 - MSE versus feature count and R² versus feature count, as separate charts, computed from pooled forward-validation predictions.
 - Held-out MSE and held-out R² model comparisons, each in a separate image.
@@ -66,7 +133,7 @@ Each dataset has `current_observation/` and `one_observation_ahead/` folders:
 - One predicted-versus-experimental scatter for the validation-selected predictor.
 - Current-observation GRA ranking, GRA stability, all-feature RF SHAP beeswarm, SHAP importance bars, and selected-predictor held-out SHAP beeswarm.
 
-Second-stage folders also contain `phase_link/`: separate evaluation charts for each input configuration plus a single comparison chart. R² can be negative and is not truncated to resemble the reference images. MSE uses `(L/L/d)²`; production and SHAP values use `L/L/d`. All charts are generated from the current workbook; no reference scores are reused.
+Second-stage folders also contain `phase_link/`: separate evaluation charts for each input configuration plus a single comparison chart. R² can be negative and is not truncated to resemble the reference images. Chronological MSE uses `(L/L/day)²`; production and SHAP contributions use `L/L/day`. Paper-benchmark input-count MSE is instead computed on the normalized response and is dimensionless. All charts are generated from the current workbook; no reference scores are reused.
 
 ## Predict new observations
 
@@ -99,7 +166,7 @@ python -m hydrogen_gra.target .analysis/lab_scale_2l_1st_stage/current_observati
 
 The experiment owner clarified that every first-stage target is HPR and every second-stage target is MPR. The loader applies that definition to the Label description, while retaining original Label headers in internal provenance metadata. In particular, the pilot first-stage source header says methane; its target is now interpreted as HPR by explicit owner correction. Recorded numerical values, Feature names, and the original workbook are unchanged. Pilot first-stage Feature headers that say CH4 still require sensor-identity confirmation; correcting the target does not silently redefine those measurements.
 
-No artificial observations or linear interpolation are introduced. Recorded zeros are retained. Missing predictor values are median-filled using training rows; roughly 56% missingness in some assays limits their interpretation. Acquisition order is retained, including the pilot restart. Small test sets, changing operating regimes and repeated measurements limit generalization. Current-observation selected predictors have negative held-out R² in the supplied data; feature prioritization and target matching must not be mistaken for established predictive reliability.
+In the chronological extension, no artificial observations or linear interpolation are introduced. Recorded zeros are retained, and missing predictors are median-filled using training rows. The separate paper benchmark uses the explicitly documented linear interpolation and unresolved-row exclusions; roughly 56% missingness in some assays limits their interpretation. Acquisition order is retained, including the pilot restart. Small test sets, changing operating regimes and repeated measurements limit generalization. Current-observation selected predictors have negative held-out R² in the supplied data; feature prioritization and target matching must not be mistaken for established predictive reliability.
 
 The current phase link worsens the lab second-stage test MSE and only slightly improves pilot second-stage test MSE. These are exploratory comparisons, not evidence that the physical cascade relationship is established. Additional independent runs, explicit reactor-transfer metadata, and controllable-input definitions are needed before testing a causal optimization strategy. Multi-step forecasting, lag selection and lagged cross-correlation can follow once actual transfer delays and sampling intervals are established.
 
@@ -292,7 +359,7 @@ A reliable claim needs more than R² > 0: specify an acceptable error in L/L/d, 
 
 ### 6. What the current outputs actually show
 
-The following are snapshots of the revised workflow, not results of the proposed future-MPR A–D experiment. Model and prefix count are selected by forward-validation MSE, not by choosing the best test result.
+The following are snapshots of the chronological extension, not the new paper-method random-split benchmark and not results of the proposed future-MPR A–D experiment. Model and prefix count are selected by forward-validation MSE, not by choosing the best test result.
 
 | Current-observation task | Selected model | Input-column count | Held-out observations | Test R² |
 |---|---|---:|---:|---:|
@@ -342,6 +409,9 @@ Optional later work is whole-system energy recovery rather than HPR alone. Conve
 
 ## Code layout
 
+- `names.py`: direct readable measurement/response names, without changing workbook keys.
+- `paper.py`: the audited retrospective paper-method benchmark and explicit missing-setting choices.
+
 - `core.py`: workbook Feature/Label mapping, reactor-run IDs and GRA.
 - `models.py`: fixed regression candidates and persistence baseline.
 - `evaluation.py`: chronological evaluation, lag construction and causal phase alignment.
@@ -350,4 +420,4 @@ Optional later work is whole-system energy recovery rather than HPR alone. Conve
 - `predict.py`: apply a saved model to new measurements.
 - `target.py`: locate observed feature profiles near a desired Label.
 
-Earlier exploratory figures remain in their original folders for reference. `results/images/` is the output of the revised workflow; obsolete standalone presentation/export scripts have been removed.
+Earlier exploratory figures remain in their original folders for reference. `results/images/paper_benchmark/` is the new paper-method output, while the existing dataset folders under `results/images/` contain chronological extensions; obsolete standalone presentation/export scripts have been removed.
