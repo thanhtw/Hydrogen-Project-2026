@@ -1,5 +1,7 @@
 # Experimental Label prediction and feature priorities
 
+For a question-first explanation with figures, read [Research results: HPR, MPR and stage-1 information](RESEARCH_RESULTS.md). For the output directory map, use [Results: start here](results/README.md).
+
 Predict the column marked **Label** from columns marked **Feature** in `Data/Data.xlsx`. Compare five regressors (SVM/SVR, DT, RF, XGBoost, KNN), identify a useful number of features, and examine which measurements deserve experimental attention.
 
 The workflow exports **one chart per PNG** to `results/images/`. It does not create presentations, PDFs, ZIP archives, galleries, or CSV exports. Saved estimators and machine-readable evaluation metadata live separately in `.analysis/` so they can be reused for prediction.
