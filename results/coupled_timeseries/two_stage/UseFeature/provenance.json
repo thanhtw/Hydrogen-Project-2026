@@ -15,7 +15,20 @@
     "missing_values": "Past-only within-run forward fill for measurements; assay ages included; daily changes are not forward-filled; remaining missing inputs require training-only imputation",
     "alignment": "Exact run and cultivation day, never Excel row; all configurations share common eligible target dates",
     "daily_change_reconstruction": "Gas content, pH1 and ORP changes recomputed from observed adjacent days; no restart crossing; normalization retains x100",
-    "physical_delay_warning": "Candidate lag is predictive alignment, not an established reactor residence time"
+    "physical_delay_warning": "Candidate lag is predictive alignment, not an established reactor residence time",
+    "flagged_labels": {
+      "stage1_HPR": [
+        {
+          "excel_row": 61,
+          "cultivation_day": 58.0,
+          "remark": "\u6392\u6c23\u7ba1\u7dda\u672a\u63a5\uff0c\u6578\u64da\u7f3a\u5931",
+          "excluded": true
+        }
+      ],
+      "stage2_MPR": [],
+      "policy": "Remark-flagged production values are treated as missing: as inputs they are imputed from training rows; as targets the date is dropped",
+      "dropped_forecast_rows": 0
+    }
   },
   "split_index": 60,
   "development_target_days": [

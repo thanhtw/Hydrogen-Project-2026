@@ -1,4 +1,4 @@
-"""Run V2 stage × Feature/UseFeature interpretation and individual figures."""
+"""Run the stage × Feature/UseFeature feature-group analysis and individual figures."""
 
 from .group_workflow import main
 

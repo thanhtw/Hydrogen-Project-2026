@@ -129,15 +129,20 @@ def run_sweep(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("results/v2"))
-    parser.add_argument("--artifacts", type=Path, default=Path(".analysis/v2"))
+    parser.add_argument("--output", type=Path, default=Path("results/feature_groups"))
+    parser.add_argument("--artifacts", type=Path, default=Path(".analysis/feature_groups"))
+    parser.add_argument(
+        "--keep-flagged-labels",
+        action="store_true",
+        help="Keep production values whose remark declares missing data (excluded by default)",
+    )
     args = parser.parse_args()
     try:
         source = resolve_workbook(args.data)
     except FileNotFoundError as error:
         parser.error(str(error))
     print(f"Workbook actually read: {source.resolve()}", flush=True)
-    for dataset in load_stage_groups(source):
+    for dataset in load_stage_groups(source, not args.keep_flagged_labels):
         frame, _, train, test, _ = prepare_group_cohort(dataset)
         slug = dataset.sheet.lower().replace(" ", "_").replace("(", "").replace(")", "")
         for group in FEATURE_GROUPS:

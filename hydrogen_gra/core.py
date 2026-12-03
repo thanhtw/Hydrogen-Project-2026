@@ -108,3 +108,40 @@ def gra(X, y, xi=0.5, normalization="minmax"):
     )
     ranks.insert(0, "rank", range(1, len(ranks) + 1))
     return ranks, normalized, pd.Series(reference, index=X.index), coefficients
+
+
+def gra_sensitivity(X, y, xi=0.5):
+    """Compare the reported min-max+mean GRA with plain min-max GRA.
+
+    Per-sequence mean division inflates a nearly constant sequence with one
+    spike (min-max mean near 0). That spike can dominate the global Δmax, so
+    every coefficient approaches 1 and grades stop discriminating. The ratio
+    Δmax / median Δ exposes this. Deng GRA is also sign-blind: a strong
+    negative association scores as dissimilar, so Pearson r is listed too.
+    """
+    from scipy.stats import spearmanr
+
+    table, diagnostics = [], {}
+    for method in ("minmax_mean", "minmax"):
+        ranks, normalized, reference, _ = gra(X, y, xi, normalization=method)
+        delta = np.abs(normalized.to_numpy() - reference.to_numpy()[:, None])
+        median = float(np.median(delta))
+        diagnostics[method] = {
+            "delta_max": float(delta.max()),
+            "delta_median": median,
+            "delta_max_to_median": float(delta.max() / median) if median else np.inf,
+            "grade_range": float(np.ptp(ranks.grey_grade)),
+        }
+        table.append(ranks.add_prefix(f"{method}_"))
+    out = pd.concat(table, axis=1)
+    out["pearson_r"] = [
+        float(np.corrcoef(X[f].astype(float), np.asarray(y, float))[0, 1])
+        for f in out.index
+    ]
+    out["rank_change"] = out.minmax_rank - out.minmax_mean_rank
+    diagnostics["spearman_rank_agreement"] = (
+        float(spearmanr(out.minmax_mean_rank, out.minmax_rank)[0])
+        if len(out) > 2
+        else np.nan
+    )
+    return out, diagnostics

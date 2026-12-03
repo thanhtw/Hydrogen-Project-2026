@@ -1,4 +1,4 @@
-"""V2 grouped feature interpretation: stage × Feature/UseFeature, one chart per file."""
+"""Feature-group analysis: stage × Feature/UseFeature, one chart per file."""
 
 import argparse
 import hashlib
@@ -25,8 +25,8 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
-from .data import FEATURE_GROUPS, DEFAULT_DATA, load_stage_groups, resolve_workbook
-from .core import gra
+from .data import FEATURE_GROUPS, load_stage_groups, resolve_workbook
+from .core import gra, gra_sensitivity
 from .preprocessing import prepare_group_cohort as prepare_stage
 from .evaluation import score
 from .names import feature_name, dataset_name, chart_feature_name
@@ -76,9 +76,19 @@ def fit_group(frame, features, target, train, test):
     )
 
 
-def run_groups(data, output, artifacts, shade=True):
+def export_gra_sensitivity(frame, features, target, folder):
+    """Write both GRA normalizations side by side; ranking used is unchanged."""
+    table, diagnostics = gra_sensitivity(frame[features], frame[target])
+    table = table.rename(index=chart_feature_name)
+    table.index.name = "Feature"
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    table.to_csv(Path(folder) / "gra_sensitivity.csv", encoding="utf-8-sig")
+    return diagnostics
+
+
+def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
     """Export only requested PNGs; store machine provenance separately."""
-    datasets = load_stage_groups(data)
+    datasets = load_stage_groups(data, exclude_flagged)
     source_hash = hashlib.sha256(Path(data).read_bytes()).hexdigest()
     for dataset in datasets:
         frame, observed, train, test, missing = prepare_stage(dataset)
@@ -93,6 +103,9 @@ def run_groups(data, output, artifacts, shade=True):
                 frame, features, dataset.target, train, test
             )
             excluded = [f for f in features if f not in ranking.index]
+            sensitivity = export_gra_sensitivity(
+                frame, features, dataset.target, folder
+            )
             ranking_chart(ranking, folder, title, dataset.target, excluded)
             shap_chart(
                 values,
@@ -148,6 +161,11 @@ def run_groups(data, output, artifacts, shade=True):
                 ],
                 "GRA_method": "Min-max followed by per-sequence mean division; xi=0.5; global difference extrema within this group",
                 "GRA_scope": "All common retained rows; descriptive association, not a forecast score",
+                "GRA_sensitivity": {
+                    "file": "gra_sensitivity.csv",
+                    "ranking_used_for_prefixes": "minmax_mean",
+                    **sensitivity,
+                },
                 "preprocessing": missing,
                 "shared_cohort_excel_rows": frame.excel_row.astype(int).tolist(),
                 "training_excel_rows": frame.iloc[train].excel_row.astype(int).tolist(),
@@ -187,7 +205,8 @@ def run_groups(data, output, artifacts, shade=True):
             print(
                 f"{dataset.sheet} | {group}: {len(features)} inputs, "
                 f"{len(frame)}/{len(dataset.frame)} common rows, "
-                f"{len(features)+13} individual charts plus CSV exports; target {target_name(dataset.target)}",
+                f"{len(features)+13} individual charts plus CSV exports; target {target_name(dataset.target)}; "
+                f"GRA min-max-only rank agreement ρ={sensitivity['spearman_rank_agreement']:.2f}",
                 flush=True,
             )
     return datasets
@@ -196,18 +215,18 @@ def run_groups(data, output, artifacts, shade=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--data", type=Path, help="Workbook; prefer Data/V2-Data.xlsx when omitted"
+        "--data", type=Path, help="Workbook; Data/Data.xlsx when omitted"
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("results/v2"),
+        default=Path("results/feature_groups"),
         help="Individual PNG charts and CSV tables",
     )
     parser.add_argument(
         "--artifacts",
         type=Path,
-        default=Path(".analysis/v2"),
+        default=Path(".analysis/feature_groups"),
         help="Internal model/provenance files",
     )
     parser.add_argument(
@@ -215,18 +234,24 @@ def main():
         action="store_true",
         help="Omit descriptive green bands from observed scatter plots",
     )
+    parser.add_argument(
+        "--keep-flagged-labels",
+        action="store_true",
+        help="Keep production values whose remark declares missing data (excluded by default)",
+    )
     args = parser.parse_args()
     try:
         data = resolve_workbook(args.data)
     except FileNotFoundError as error:
         parser.error(str(error))
     print(f"Workbook actually read: {data.resolve()}", flush=True)
-    if args.data is None and data != DEFAULT_DATA:
-        print(
-            f"Note: {DEFAULT_DATA} is absent; using the available workbook above, without renaming or copying it.",
-            flush=True,
-        )
-    run_groups(data, args.output, args.artifacts, not args.no_shading)
+    run_groups(
+        data,
+        args.output,
+        args.artifacts,
+        not args.no_shading,
+        not args.keep_flagged_labels,
+    )
 
 
 if __name__ == "__main__":

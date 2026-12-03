@@ -1,0 +1,32 @@
+{
+  "started_utc": "2026-12-03T07:33:36+00:00",
+  "source_workbook": "/home/selab/Desktop/Thomas/Hydrogen-Project-2026/Data/Data.xlsx",
+  "source_sha256": "0efb21446159adfa71077cb35521a28a1e2ccd04e7da1ab2e5640e07b3f879eb",
+  "exclude_flagged_labels": true,
+  "steps": {
+    "feature_groups": {
+      "output": "results/feature_groups",
+      "seconds": 10.8,
+      "png": 77,
+      "csv": 28
+    },
+    "coupled": {
+      "output": "results/coupled_timeseries",
+      "seconds": 17.4,
+      "overall_selected_by_validation": {
+        "Feature": "persistence",
+        "UseFeature": "persistence"
+      },
+      "png": 36,
+      "csv": 26
+    }
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0",
+    "shap": "0.49.1"
+  },
+  "finished_utc": "2026-12-03T07:34:05+00:00"
+}

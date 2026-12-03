@@ -1,8 +1,8 @@
 upstream_variable,delay_days,correlation,first_difference_correlation,observed_pairs,difference_pairs,scope
-HPR,0,-0.08829559797677015,0.07857192019674386,60,59,Development rows only; delays relative to decision day; descriptive association
-HPR,1,-0.13797694361219315,-0.00695029939031066,60,59,Development rows only; delays relative to decision day; descriptive association
-HPR,2,-0.17753036765318703,-0.11586881580321949,60,59,Development rows only; delays relative to decision day; descriptive association
-HPR,3,-0.22684352073050562,-0.09242240648519928,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,0,-0.09750864872776341,0.0797173680622857,59,57,Development rows only; delays relative to decision day; descriptive association
+HPR,1,-0.15006218046447947,-0.00823560439955541,59,57,Development rows only; delays relative to decision day; descriptive association
+HPR,2,-0.1897009388722817,-0.11551639451750997,59,57,Development rows only; delays relative to decision day; descriptive association
+HPR,3,-0.24120107106371358,-0.09718258896142998,59,57,Development rows only; delays relative to decision day; descriptive association
 S1 ΔH₂ content,0,0.2144844019853525,-0.07107550929739209,60,59,Development rows only; delays relative to decision day; descriptive association
 S1 ΔCO₂ content,0,-0.20167249101286733,-0.192262673354802,60,59,Development rows only; delays relative to decision day; descriptive association
 S1 ΔpH1,0,0.07111547972151153,0.1648143831239959,60,59,Development rows only; delays relative to decision day; descriptive association

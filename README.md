@@ -1,15 +1,61 @@
 # Hydrogen and methane production analysis
 
-The connected next-day Methane-production experiment is now implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
+**Run all results at once:** `python -m hydrogen_gra.pipeline` (see [Section 0](#0-run-all-results-with-one-command)).
+
+The connected next-day Methane-production experiment is implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` alone for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
 
 
 Compare **Feature** and **UseFeature** separately for **Hydrogen production rate** in stage 1 and **Methane production rate** in stage 2. The current workflow exports individual GRA/SHAP/variable charts, five-model feature-count comparisons, CSV tables, per-model prediction scatters, an R² model comparison and a 3D production timeline.
 
-- [V2_RESULTS.md](V2_RESULTS.md): figure/CSV index and current scores.
-- [RESEARCH_RESULTS.md](RESEARCH_RESULTS.md): what the results do and do not establish.
-- [PAPER_METHOD_AUDIT.md](PAPER_METHOD_AUDIT.md): reference-paper methods and explicit project adaptations.
+- [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md): every feature-group figure/CSV, current scores, and what the results do and do not establish.
+- [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md): the next-day Methane forecasting experiment.
 
-## 1. Run and source workbook
+## 0. Run all results with one command
+
+The project has exactly two result sets, and one pipeline produces both:
+
+| Step | Result folder | What it contains | Documentation |
+|---|---|---|---|
+| 1. Feature-group analysis | `results/feature_groups/` | Stage × Feature/UseFeature GRA, SHAP, variable scatters, five-model feature-count tables, prediction scatters, 3D timelines | [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md) |
+| 2. Coupled time series | `results/coupled_timeseries/` | Next-day Methane forecasts with upstream stage-1 inputs, forward validation, ablations, delay/ACF diagnostics, SHAP | [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md) |
+
+**First time only:** install the project from the project folder, using the same Python you will run it with:
+
+```bash
+cd Hydrogen-Project-2026
+pip install -e .
+```
+
+**Run everything:**
+
+```bash
+python -m hydrogen_gra.pipeline
+# or, after pip install -e ., the equivalent console command:
+hydrogen-pipeline
+```
+
+The run takes about 30 seconds. It reads the workbook once, runs step 1 and then step 2, and prints where every file went. It overwrites the existing files in `results/feature_groups/` and `results/coupled_timeseries/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
+
+Common options:
+
+```bash
+python -m hydrogen_gra.pipeline --data Data/Data.xlsx     # choose the workbook explicitly
+python -m hydrogen_gra.pipeline --only feature_groups     # rerun only results/feature_groups
+python -m hydrogen_gra.pipeline --only coupled            # rerun only results/coupled_timeseries
+python -m hydrogen_gra.pipeline --keep-flagged-labels     # keep the remark-flagged day-58 value (Section 3)
+python -m hydrogen_gra.pipeline --no-shading              # no green bands in feature-group variable scatters
+python -m hydrogen_gra.pipeline --results out --artifacts out_internal   # write somewhere else
+```
+
+Current expected output: **77 PNG + 28 CSV** in `results/feature_groups/` and **36 PNG + 26 CSV** in `results/coupled_timeseries/` (18 PNG + 13 CSV per input group). Check the code afterwards with:
+
+```bash
+python -m pytest -q        # or: python -m unittest discover -s tests -v
+```
+
+The individual commands below still work for running a single step, but the pipeline is the recommended way to regenerate results.
+
+## 1. Run the feature-group step alone and source workbook
 
 ```bash
 pip install -e .
@@ -22,14 +68,12 @@ ML tables, CSVs, curves and prediction figures only, without rerunning SHAP:
 python -m hydrogen_gra.feature_sweep
 ```
 
-Both commands accept `--data`, `--output` and `--artifacts`. Default outputs are `results/v2/` and internal provenance/models under `.analysis/v2/`. The full workflow additionally accepts `--no-shading` for variable scatter plots. The ML-only command does not import SHAP.
+Both commands accept `--data`, `--output`, `--artifacts` and `--keep-flagged-labels`. Default outputs are `results/feature_groups/` and internal provenance/models under `.analysis/feature_groups/`. The full workflow additionally accepts `--no-shading` for variable scatter plots. The ML-only command does not import SHAP. `--keep-flagged-labels` reproduces the earlier behavior that used remark-flagged production values (see Section 3); it is off by default.
 
-The preferred source is `Data/V2-Data.xlsx`, followed by root-level `V2-Data.xlsx`, then `Data/Data.xlsx`. **The current available workbook is `Data/Data.xlsx`; the V2-named file is absent.** The actual absolute path is printed and its SHA-256 is recorded. No source file is copied or renamed. An explicit missing path is an error.
+The source workbook is `Data/Data.xlsx` unless `--data PATH` names another file. The actual absolute path is printed and its SHA-256 is recorded. No source file is copied or renamed. A missing workbook is an error.
 
 ```bash
 python -m hydrogen_gra --data Data/Data.xlsx
-# When the V2-named file exists:
-python -m hydrogen_gra --data Data/V2-Data.xlsx
 ```
 
 Row 1 specifies `Feature`, `UseFeature` and `Label`; row 2 contains names/units. Group membership follows those markers exactly. UseFeature is not combined with Feature or assumed to contain only daily differences. Numeric cultivation time identifies observations, original row order is preserved, and a time reset identifies a separate run. The response is Hydrogen production rate for stage 1 and Methane production rate for stage 2.
@@ -38,24 +82,40 @@ Row 1 specifies `Feature`, `UseFeature` and `Label`; row 2 contains names/units.
 
 | Stage | Response | Input group | Inputs | Retained observations | PNGs | CSVs |
 |---|---|---|---:|---:|---:|---:|
-| 1 | Hydrogen production rate | Feature | 5 | 79 | 18 | 6 |
-| 1 | Hydrogen production rate | UseFeature | 7 | 79 | 20 | 6 |
-| 2 | Methane production rate | Feature | 6 | 79 | 19 | 6 |
-| 2 | Methane production rate | UseFeature | 7 | 79 | 20 | 6 |
+| 1 | Hydrogen production rate | Feature | 5 | 78 | 18 | 7 |
+| 1 | Hydrogen production rate | UseFeature | 7 | 78 | 20 | 7 |
+| 2 | Methane production rate | Feature | 6 | 79 | 19 | 7 |
+| 2 | Methane production rate | UseFeature | 7 | 79 | 20 | 7 |
 
-The current two-sheet workbook produces **77 individual PNG figures and 24 CSV files**. Counts follow the actual workbook if sheets, markers or run counts change. Each image contains one chart/table. There are no ZIP, PDF or slide exports.
+The current two-sheet workbook produces **77 individual PNG figures and 28 CSV files**. Counts follow the actual workbook if sheets, markers or run counts change. Each image contains one chart/table. There are no ZIP, PDF or slide exports.
 
 ## 3. Preprocessing and experimental names
 
 The loader retains numeric measured Labels, including zeros; it does not interpolate the production response. For each stage, predictor columns from both groups are linearly interpolated within each run, with pandas' default forward direction. Rows with unresolved leading/all-missing predictors are excluded. Both groups then use the same common retained observations. The union is used only to establish that common cohort, not as a combined model-input group.
 
-The current data contain 81 labeled daily observations per stage. Days 2–80 remain after excluding unresolved leading assays: **79 common observations**, randomly split into **63 training and 16 test observations** using seed 42. COD/sugar assays have only 35 genuinely observed points in this cohort; interpolating them does not create additional experimental measurements.
+**Remark-flagged production values.** The loader reads the operator remark column (`備註`) and flags a row when its remark declares missing data (`數據缺失`, `缺失`, "missing data"). In the current workbook exactly one row is flagged: stage 1, Excel row 61, day 58, remark `排氣管線未接，數據缺失` ("exhaust line not connected, data missing"). Its biogas rate was entered by hand (43.55 L/d, whereas the meter difference is 6.82 L/d), so its Hydrogen production rate is not a measurement. By default the flagged Label is treated as missing. The row's measured inputs still take part in within-run interpolation, but the day is not a training or test observation. Process remarks such as `pH改5.5` or `酸劑管線洩漏` (acid line leak) do not flag a row. Flagged rows and their remarks are recorded in `analysis.json` under `preprocessing.flagged_label_rows`.
+
+The current data contain 81 labeled daily observations per stage. Days 2–80 remain after excluding unresolved leading assays. **Stage 1 keeps 78 observations** (day 58 removed as flagged), randomly split into **62 training and 16 test observations**. **Stage 2 keeps 79 observations**, split **63/16**. Both use seed 42, and both input groups of a stage share the same rows and split. Because stage 1 lost one row, its seed-42 split differs from the earlier 79-row split, so stage-1 scores are not directly comparable with older outputs. COD/sugar assays have only 35 genuinely observed points in each cohort; interpolating them does not create additional experimental measurements.
 
 Source keys are preserved internally. Figure labels are concise, with no parenthesized units or stage/group suffixes. Group identity is in the folders; production and SHAP units are L/L/d. The aliases `COD` and `Sugar` denote **COD-removal percentage** and **total-sugar-removal percentage**, not concentrations. `Residual COD` and `Residual sugar` remain distinct. `H₂ content`, `CO₂ content` and `CH₄ content` are gas percentages. `ORP`/`ΔORP` use mV. `ΔpH1` is daily pH change, while `ΔpH2` is deviation from the workbook's reference pH, not a second time difference. The normalization columns retain their stored ×100 values even though that annotation is omitted from charts.
 
 ## 4. GRA, SHAP and variable scatter plots
 
 GRA uses min–max scaling followed by division of each sequence by its own mean, then Deng coefficients with ξ = 0.5 and global difference extrema within the group. Grades are averaged and ranked. Constant/unrankable inputs are recorded and excluded from the grade calculation. Grades from different input groups are not a calibrated common importance scale.
+
+**GRA sensitivity check (`gra_sensitivity.csv`).** The prefix order still uses min–max + mean division, but each group also exports a min–max-only ranking, each input's Pearson r with production, and the rank change between the two. `analysis.json` (`GRA_sensitivity`) records Δmax, median Δ, their ratio, the grade range and Spearman rank agreement. Two known weaknesses make this necessary:
+
+- **Mean division amplifies spikes.** A nearly constant sequence with one spike has a min–max mean near 0, and dividing by it inflates the spike. Stage-2 H₂ content is about 0.9 % except 2.63 % on day 3; after mean division Δmax = 49.7 while the median Δ is 0.51. ξΔmax then dominates every coefficient, and all six stage-2 Feature grades fall between 0.961 and 0.990. The order is decided by differences of a few thousandths. Min–max-only grades spread from 0.52 to 0.74. A Δmax/median ratio far above about 10 signals this problem.
+- **Deng GRA ignores sign.** A strong negative association looks dissimilar. Residual COD has the strongest stage-2 association (r = −0.85) but ranks 4th of 6, and complementary columns get different grades (stage 1: Residual COD 0.727 versus COD = 100 − Residual COD 0.811).
+
+| Stage / group | Spearman agreement (min–max+mean vs min–max) | Δmax / median Δ, min–max+mean | Main disagreement |
+|---|---:|---:|---|
+| 1 / Feature | 1.00 | 6.9 | none |
+| 1 / UseFeature | 0.14 | 7.0 | Sugar 1st versus 7th |
+| 2 / Feature | 0.94 | 96.6 | grades nearly flat (range 0.029) |
+| 2 / UseFeature | 0.86 | 14.9 | Sugar 6th versus 4th |
+
+Feature-count conclusions for stage-1 UseFeature and stage-2 Feature therefore depend on the GRA preprocessing choice.
 
 Each group's SHAP model is a 100-tree Random Forest using all its marked inputs. Feature and target MinMaxScalers are fitted on the shared training rows only. Tree SHAP explains all retained observations, so the beeswarm includes fitted-training and test observations. Contributions are converted to L/L/d and numerically checked to reconstruct predictions. Choosing RF for SHAP is a project decision; the paper does not identify its exact SHAP estimator.
 
@@ -65,7 +125,7 @@ Each variable scatter uses only actually observed feature/production pairs in th
 
 Test **SVM/SVR, Decision Tree, Random Forest, XGBoost and KNN** at k = 1 through every marked input in each group. A prefix uses the first k names in descending GRA order. Constant/unrankable columns, if any, are appended last so the final experiment still includes every marked input. Within the chosen set, original workbook column order is preserved; this makes the all-input RF identical to the group's SHAP RF.
 
-Every model/prefix uses the same 63/16 split within the current stage. Both input groups share these dates. A fresh feature and target MinMaxScaler is fitted on training rows for each candidate. KNN uses five uniformly weighted neighbors; the other explicit model settings are project choices where the reference does not fully specify them. Parameters are recorded in internal metadata.
+Every model/prefix uses the same split within the current stage (62/16 in stage 1, 63/16 in stage 2). Both input groups share these dates. A fresh feature and target MinMaxScaler is fitted on training rows for each candidate. KNN uses five uniformly weighted neighbors; the other explicit model settings are project choices where the reference does not fully specify them. Parameters are recorded in internal metadata.
 
 ```text
 MSE = mean((measured - predicted)^2)
@@ -89,7 +149,7 @@ Each model has a separate random-test scatter, grey measured/predicted pairs, re
 
 ## 7. Files written per stage/group
 
-All files below live in `results/v2/<sheet>/<Feature-or-UseFeature>/`.
+All files below live in `results/feature_groups/<sheet>/<Feature-or-UseFeature>/`.
 
 | File | Contents |
 |---|---|
@@ -103,16 +163,17 @@ All files below live in `results/v2/<sheet>/<Feature-or-UseFeature>/`.
 | `production_timeline_3d.png` | One full-series experimental/predicted 3D chart per run |
 | `feature_count_metrics.csv` | Every model/prefix score and exact chosen feature list |
 | `feature_order.csv` | GRA addition order, short names and source-column keys |
+| `gra_sensitivity.csv` | Min–max+mean and min–max-only GRA rank/grade, Pearson r and rank change per input |
 | `all_feature_model_metrics.csv` | All-input test metrics and scatter fit coefficients |
 | `predictions_all_features.csv` | Excel row, cultivation day, run, training/test partition, measured production and all five all-input predictions |
 
-CSV files use UTF-8 with BOM for Excel compatibility and retain unrounded numeric scores. Internal `analysis.json`, `machine_learning.json` and the explanatory RF model remain under `.analysis/v2/<sheet>/<group>/`. They record source path/hash, names, row membership, exclusions, model settings, SHAP checks, prefix scores and prediction-figure policy.
+CSV files use UTF-8 with BOM for Excel compatibility and retain unrounded numeric scores. Internal `analysis.json`, `machine_learning.json` and the explanatory RF model remain under `.analysis/feature_groups/<sheet>/<group>/`. They record source path/hash, names, row membership, exclusions, model settings, SHAP checks, prefix scores and prediction-figure policy.
 
 ## 8. Interpretation and reference-paper relationship
 
 This is a **retrospective paper-style comparison**. Within-run interpolation and full-cohort GRA precede the random split and can use information from observations later assigned to the test set. Reusing that test set to inspect many prefixes or choose the 3D model does not independently validate the selected minimum. The full-series timeline must not be called an unseen future forecast.
 
-The reference supplies the five-model framework, GRA sequence processing, random 80/20 split, five-neighbor KNN and MSE/R² metrics. Our input groups, two production responses, common-cohort comparison, train-only model scalers, explicit RF explanation and all-input scatter policy are stated adaptations. See the [method audit](PAPER_METHOD_AUDIT.md).
+The reference supplies the five-model framework, GRA sequence processing, random 80/20 split, five-neighbor KNN and MSE/R² metrics. Our input groups, two production responses, common-cohort comparison, train-only model scalers, explicit RF explanation and all-input scatter policy are stated adaptations.
 
 A reliable minimum measurement set or causal operating recommendation still requires training-only/temporal selection and preferably a new experimental run. Derived inputs may share one sensor or assay. Stage-1 information improving future stage-2 MPR remains a different, not-yet-implemented forecasting experiment; the current pipeline does not establish that claim.
 
@@ -120,6 +181,7 @@ A reliable minimum measurement set or causal operating recommendation still requ
 
 | Module | Responsibility |
 |---|---|
+| `pipeline.py` | **One-command run of both result sets** (`results/feature_groups`, `results/coupled_timeseries`) and `results/run_manifest.json` |
 | `data.py` | Source selection, stage/target definitions and exact group markers |
 | `preprocessing.py` | Common stage cohort, run-aware interpolation and shared split |
 | `core.py` | Grey relational analysis |
@@ -129,13 +191,14 @@ A reliable minimum measurement set or causal operating recommendation still requ
 | `feature_sweep.py` | Every ranked prefix, all-input predictions and ML-only CLI |
 | `sweep_plots.py`, `sweep_exports.py` | Metric tables/curves and matching CSV exports |
 | `prediction_outputs.py` | Test scatters, R² bar, 3D timelines and prediction CSVs |
+| `coupled.py`, `coupled_data.py`, `coupled_evaluation.py`, `coupled_plots.py`, `coupled_explain.py` | Coupled next-day Methane forecasting: causal alignment, forward validation, diagnostics, figures, SHAP |
 
 ```bash
 python -m unittest discover -s tests -v
 ruff check hydrogen_gra tests
 ```
 
-The tests cover group isolation, same-row splits, known GRA calculations, metric definitions, exact CSV values, SHAP reconstruction, all-input RF consistency and separate timelines across reactor restarts. Earlier chronological/target-search modules remain advanced historical code; their results are not represented as outputs of the current grouped default workflow.
+The tests cover group isolation, same-row splits, known GRA calculations, GRA spike/sign sensitivity diagnostics, remark-flagged Label exclusion, metric definitions, exact CSV values, SHAP reconstruction, all-input RF consistency and separate timelines across reactor restarts. Only `results/feature_groups/` and `results/coupled_timeseries/` are current results. Older modules (`workflow.py`, `paper.py`, `target.py`, `figures.py`, `predict.py`, and `evaluate()` in `evaluation.py`) are historical code that the pipeline does not run; none of their outputs are current results.
 
 ## Troubleshooting: missing SHAP
 

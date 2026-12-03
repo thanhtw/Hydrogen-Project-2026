@@ -53,9 +53,9 @@ class CoupledDataset:
         return selected
 
 
-def stage_pairs(path):
+def stage_pairs(path, exclude_flagged=True):
     paired = {}
-    for data in load_stage_groups(path):
+    for data in load_stage_groups(path, exclude_flagged):
         key = (
             re.sub(
                 r"1st stage|2nd stage|2sd stage|stage\s*[12]", "", data.sheet.lower()
@@ -286,6 +286,15 @@ def build_coupled(
             row[spec["feature"]] = value
         rows.append(row)
     all_rows = pd.DataFrame(rows).reset_index(drop=True)
+    # Persistence needs today's MPR; a flagged (unreliable) MPR target date is
+    # neither a training/test row nor an unobserved future forecast.
+    flagged_mpr = second.frame.set_index(["run_id", "cultivation_day"]).label_flagged
+    target_flagged = [
+        bool(flagged_mpr.get((r, d), False))
+        for r, d in zip(all_rows.run_id, all_rows.target_day)
+    ]
+    dropped = all_rows.current_MPR.isna() | pd.Series(target_flagged)
+    all_rows = all_rows.loc[~dropped].reset_index(drop=True)
     frame = all_rows.loc[all_rows.target_MPR.notna()].reset_index(drop=True)
     future_frame = all_rows.loc[all_rows.target_MPR.isna()].reset_index(drop=True)
     if len(frame) < 30:
@@ -309,6 +318,12 @@ def build_coupled(
             "alignment": "Exact run and cultivation day, never Excel row; all configurations share common eligible target dates",
             "daily_change_reconstruction": "Gas content, pH1 and ORP changes recomputed from observed adjacent days; no restart crossing; normalization retains x100",
             "physical_delay_warning": "Candidate lag is predictive alignment, not an established reactor residence time",
+            "flagged_labels": {
+                "stage1_HPR": first.frame.attrs.get("flagged_label_rows", []),
+                "stage2_MPR": second.frame.attrs.get("flagged_label_rows", []),
+                "policy": "Remark-flagged production values are treated as missing: as inputs they are imputed from training rows; as targets the date is dropped",
+                "dropped_forecast_rows": int(dropped.sum()),
+            },
         },
         future_frame,
     )

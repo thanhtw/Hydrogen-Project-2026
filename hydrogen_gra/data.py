@@ -8,7 +8,11 @@ import pandas as pd
 import openpyxl
 
 FEATURE_GROUPS = ("Feature", "UseFeature")
-DEFAULT_DATA = Path("Data/V2-Data.xlsx")
+DEFAULT_DATA = Path("Data/Data.xlsx")
+# Operator remarks that declare the day's recorded production unreliable.
+# 數據缺失 = "data missing" (e.g. 1st stage day 58: exhaust line disconnected,
+# the production value was typed in by hand rather than metered).
+MISSING_LABEL_MARKERS = ("數據缺失", "缺失", "missing data", "data missing")
 
 
 @dataclass
@@ -22,16 +26,15 @@ class StageData:
 
 
 def resolve_workbook(requested=None):
-    """Prefer V2; disclose an explicitly named updated Data.xlsx fallback."""
+    """Use an explicit workbook path, otherwise Data/Data.xlsx."""
     if requested is not None:
         path = Path(requested)
         if not path.is_file():
             raise FileNotFoundError(f"Workbook not found: {path}")
         return path
-    for path in (DEFAULT_DATA, Path("V2-Data.xlsx"), Path("Data/Data.xlsx")):
-        if path.is_file():
-            return path
-    raise FileNotFoundError("Provide Data/V2-Data.xlsx or specify --data PATH")
+    if DEFAULT_DATA.is_file():
+        return DEFAULT_DATA
+    raise FileNotFoundError(f"Provide {DEFAULT_DATA} or specify --data PATH")
 
 
 def infer_stage(sheet):
@@ -43,11 +46,29 @@ def infer_stage(sheet):
     raise ValueError(f"{sheet}: expected a stage-1 or stage-2 worksheet name")
 
 
-def load_stage_groups(path):
+def remark_flags(sheet, row, ignored_columns):
+    """Return (note text, label unreliable?) from unmarked text cells of a row."""
+    notes = [
+        str(cell.value).strip()
+        for cell in sheet[row]
+        if cell.column not in ignored_columns
+        and isinstance(cell.value, str)
+        and cell.value.strip() not in ("", "-")
+    ]
+    text = "; ".join(notes)
+    flagged = any(marker in text.casefold() for marker in MISSING_LABEL_MARKERS)
+    return text, flagged
+
+
+def load_stage_groups(path, exclude_flagged=True):
     """Use row-1 markers, row-2 names and original cultivation-time row order.
 
     Inputs belong only to the group marked in the workbook. UseFeature is not
     assumed to mean a union with Feature or to contain only daily differences.
+
+    Rows whose operator remark declares missing data keep their row and
+    measured inputs, but their production Label is set to missing when
+    ``exclude_flagged`` is true. ``label_flagged`` / ``remark`` record this.
     """
     workbook = openpyxl.load_workbook(path, data_only=True)
     datasets = []
@@ -86,9 +107,14 @@ def load_stage_groups(path):
             if not isinstance(day, (int, float)) or not np.isfinite(day):
                 continue
             values = {keys[c]: sheet.cell(row, c).value for c in columns}
+            remark, flagged = remark_flags(
+                sheet, row, {*columns, labels[0], time_column}
+            )
             values.update(
                 excel_row=row,
                 cultivation_day=day,
+                remark=remark,
+                label_flagged=flagged,
                 **{target: sheet.cell(row, labels[0]).value},
             )
             rows.append(values)
@@ -99,8 +125,23 @@ def load_stage_groups(path):
             frame[key] = pd.to_numeric(frame[key], errors="coerce")
         frame = frame.replace([np.inf, -np.inf], np.nan)
         frame["run_id"] = frame.cultivation_day.diff().lt(0).cumsum().astype(int)
-        frame = frame.dropna(subset=[target]).reset_index(drop=True)
-        if frame.empty:
+        # Unflagged rows without a numeric Label are dropped as before; flagged
+        # rows stay (Label missing) so their measured inputs remain usable.
+        frame = frame.loc[
+            frame[target].notna() | frame.label_flagged
+        ].reset_index(drop=True)
+        if exclude_flagged:
+            frame.loc[frame.label_flagged, target] = np.nan
+        frame.attrs["flagged_label_rows"] = [
+            {
+                "excel_row": int(r.excel_row),
+                "cultivation_day": float(r.cultivation_day),
+                "remark": r.remark,
+                "excluded": bool(exclude_flagged),
+            }
+            for r in frame.loc[frame.label_flagged].itertuples()
+        ]
+        if frame[target].notna().sum() == 0:
             raise ValueError(f"{sheet.title}: no numeric production-rate target values")
         datasets.append(
             StageData(

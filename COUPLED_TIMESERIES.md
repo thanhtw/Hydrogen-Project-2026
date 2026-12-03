@@ -13,16 +13,18 @@ All production rates and their errors use the original **L/L/d** scale: MSE has 
 ```bash
 pip install -e .
 python -m hydrogen_gra.coupled
-# Explicit alternative source:
-python -m hydrogen_gra.coupled --data Data/V2-Data.xlsx
+# Explicit workbook:
+python -m hydrogen_gra.coupled --data Data/Data.xlsx
+# Reproduce the earlier behavior that used remark-flagged production values:
+python -m hydrogen_gra.coupled --keep-flagged-labels
 ```
 
-The current run reads **Data/Data.xlsx**, sheets **1st stage** and **2nd stage**. A V2-named workbook is not present. Automatic resolution prefers V2 when supplied. Each group has a separate directory:
+The current run reads **Data/Data.xlsx**, sheets **1st stage** and **2nd stage**. Each group has a separate directory:
 
 - [Feature results](results/coupled_timeseries/two_stage/Feature/selected_models.csv)
 - [UseFeature results](results/coupled_timeseries/two_stage/UseFeature/selected_models.csv)
 
-Each directory contains 18 separate PNG figures, 13 CSV files and provenance JSON. Models are stored separately under `.analysis/coupled_timeseries/`; no ZIP is created. Re-running overwrites the corresponding outputs. Existing `results/v2` figures and tables are unchanged.
+Each directory contains 18 separate PNG figures, 13 CSV files and provenance JSON. Models are stored separately under `.analysis/coupled_timeseries/`; no ZIP is created. Re-running overwrites the corresponding outputs. The feature-group results in `results/feature_groups/` are produced by a separate step; `python -m hydrogen_gra.pipeline` regenerates both.
 
 ## What data answer the question?
 
@@ -49,7 +51,8 @@ Figure labels shorten Total COD to **COD** and Total sugar removal to **Sugar**,
 2. Measurements carry forward only from earlier days within the same run. There is no backward fill or interpolation using future assays. Assay age records days since the last actual observation. There is currently no maximum carry-forward age; large ages must be reviewed before deployment.
 3. Daily gas, ΔpH1 and ΔORP changes are reconstructed from **observed adjacent-day values**, without crossing a run restart or missing day. Daily changes are not forward-filled. Remaining missing inputs use training-fold medians. Missing target labels are never filled.
 4. A candidate uses 1, 2 or 3 consecutive days of history. Upstream delay candidates are 0, 1, 2 or 3 days relative to decision day. For example, delay 3 with history 3 uses upstream days t−3, t−4 and t−5 to predict Methane at t+1. It does **not** mean a proven three-day residence time.
-5. Matching same-day stages remains the provisional physical alignment. Delay search tests predictive alignments; it does not identify transport causality. No within-run date gaps are bridged by history construction.
+5. Production values whose workbook remark declares missing data are treated as missing. Currently this is only stage-1 day 58 (Excel row 61, `排氣管線未接，數據缺失`, "exhaust line not connected, data missing"), whose HPR was typed in by hand rather than metered. As an upstream **input**, the missing HPR is filled with the training-fold median inside the pipeline. If a flagged value were a stage-2 **target** or today's MPR, that forecast date would be dropped, not reported as a future forecast. No stage-2 value is flagged, so all 75 forecast rows remain. `provenance.json` records the flags under `preparation.flagged_labels`.
+6. Matching same-day stages remains the provisional physical alignment. Delay search tests predictive alignments; it does not identify transport causality. No within-run date gaps are bridged by history construction.
 
 All candidates use the same 75 completed forecast rows, with targets on days **6–80**. The largest history/delay requires six available prior/current daily keys, hence the first target is day 6. `forecast_design.csv` exports the constructed table, original Excel row references and all available delayed inputs for audit.
 
@@ -81,9 +84,9 @@ Forecasts are rolling **one-step** forecasts: an actual measured Methane result 
 | Persistence | Persistence | 0.01333 | 0.01809 | −0.0705 |
 | MPR history | Ridge | 0.06814 | 0.01644 | 0.0268 |
 | Stage 2 | XGBoost | 0.09307 | 0.07402 | −3.3807 |
-| + HPR | XGBoost | 0.08615 | 0.07422 | −3.3927 |
+| + HPR | XGBoost | 0.08614 | 0.07384 | −3.3701 |
 | + Process | Ridge | 0.06144 | 0.12408 | −6.3435 |
-| + Both | Ridge | 0.05771 | 0.11710 | −5.9306 |
+| + Both | Ridge | 0.05763 | 0.11705 | −5.9275 |
 
 Adding Hydrogen production does not improve Feature test performance. Extra process inputs worsen it substantially. Large negative R² values expose poor temporal generalization that random splits can conceal.
 
@@ -96,11 +99,11 @@ Adding Hydrogen production does not improve Feature test performance. Extra proc
 | Persistence | Persistence | 0.01333 | 0.01809 | −0.0705 |
 | MPR history | Ridge | 0.06814 | 0.01644 | 0.0268 |
 | Stage 2 | Ridge | 0.07856 | 0.02241 | −0.3262 |
-| + HPR | Ridge | 0.07433 | 0.01423 | 0.1580 |
+| + HPR | Ridge | 0.07450 | 0.01413 | 0.1636 |
 | + Process | Ridge | 0.07926 | 0.11920 | −6.0550 |
-| + Both | Ridge | 0.06613 | 0.10897 | −5.4494 |
+| + Both | Ridge | 0.06612 | 0.10942 | −5.4758 |
 
-Adding HPR lowers held-out MSE by approximately **36.5%** against the selected Stage-2-only comparator and **21.3%** against persistence. However, validation still selects persistence overall. The +HPR configuration uses three days of history and delay 3, with **33 expanded inputs**, including measurement ages. That is not 33 independent laboratory measurements or proof of a minimal sensor set. Hyperparameter/window selection is allowed to differ across ablations, so the result compares independently tuned workflows, not a fixed-model causal treatment effect.
+Adding HPR lowers held-out MSE by approximately **36.9%** against the selected Stage-2-only comparator and **21.9%** against persistence. However, validation still selects persistence overall. The +HPR configuration uses three days of history and delay 3, with **33 expanded inputs**, including measurement ages. That is not 33 independent laboratory measurements or proof of a minimal sensor set. Hyperparameter/window selection is allowed to differ across ablations, so the result compares independently tuned workflows, not a fixed-model causal treatment effect.
 
 ![UseFeature test MSE](results/coupled_timeseries/two_stage/UseFeature/test_mse_comparison.png)
 
@@ -108,7 +111,7 @@ Adding HPR lowers held-out MSE by approximately **36.5%** against the selected S
 
 ![Validation delay comparison](results/coupled_timeseries/two_stage/UseFeature/delay_validation_mse.png)
 
-The paired moving-block bootstrap compares squared errors on identical test dates, with block length 3 and 1,000 resamples. For UseFeature +HPR the mean MSE benefit against Stage 2 is **0.00818**, with an exploratory percentile interval approximately **0.00457–0.01370**. Feature +HPR has a slightly negative benefit and an interval spanning zero. Fifteen correlated observations and one reactor run are insufficient for a robust generalization claim; this interval does not account for upstream model-selection uncertainty and is not causal evidence.
+The paired moving-block bootstrap compares squared errors on identical test dates, with block length 3 and 1,000 resamples. For UseFeature +HPR the mean MSE benefit against Stage 2 is **0.00828**, with an exploratory percentile interval of approximately **0.00480–0.01372**. Feature +HPR has a negligible benefit (0.00018) with an interval spanning zero (−0.00006 to 0.00035). Fifteen correlated observations and one reactor run are insufficient for a robust generalization claim; this interval does not account for upstream model-selection uncertainty and is not causal evidence.
 
 ![Paired improvement uncertainty](results/coupled_timeseries/two_stage/UseFeature/upstream_benefit_uncertainty.png)
 
@@ -164,6 +167,6 @@ After all evaluation, the validation-selected specification is used for an unobs
 
 ## Relationship to the example paper and next research steps
 
-The example paper motivates feature comparison, MSE/R² reporting and model explanation. Its random train/test split and full-series interpolation are not suitable evidence of future performance. This extension deliberately changes those steps to chronological evaluation and past-only preparation. It does not claim these temporal methods were used by the paper. See [the paper-method audit](PAPER_METHOD_AUDIT.md).
+The example paper motivates feature comparison, MSE/R² reporting and model explanation. Its random train/test split and full-series interpolation are not suitable evidence of future performance. This extension deliberately changes those steps to chronological evaluation and past-only preparation. It does not claim these temporal methods were used by the paper.
 
 The immediate research result is an honest ablation: upstream HPR is promising in the UseFeature formulation, while adding the available process variables is harmful on this holdout. A minimum measurement claim requires a separate development-only group-selection experiment, keeping all lags and ages of one laboratory measurement together, and a new independent test run. Current input counts should not be repurposed as measurement counts. More independent runs, assay availability timestamps, measured transfer/residence time and operating-condition metadata would make that experiment stronger. Deep recurrent models and causal/Granger claims are not justified merely by having daily rows; this one-run series is very small.

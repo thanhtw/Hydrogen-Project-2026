@@ -44,7 +44,7 @@ class GroupAnalysisTests(unittest.TestCase):
 
     def test_markers_define_disjoint_groups_and_explicit_targets(self):
         with TemporaryDirectory() as folder:
-            path = Path(folder) / "V2-Data.xlsx"
+            path = Path(folder) / "Data.xlsx"
             self.create_workbook(path)
             stages = load_stage_groups(path)
         self.assertEqual(len(stages), 2)
@@ -60,7 +60,7 @@ class GroupAnalysisTests(unittest.TestCase):
 
     def test_groups_share_cohort_and_train_test_membership(self):
         with TemporaryDirectory() as folder:
-            path = Path(folder) / "V2-Data.xlsx"
+            path = Path(folder) / "Data.xlsx"
             self.create_workbook(path)
             data = load_stage_groups(path)[0]
         frame, observed, train, test, audit = prepare_stage(data)
@@ -110,6 +110,55 @@ class GroupAnalysisTests(unittest.TestCase):
             self.assertFalse(
                 set(data.groups["Feature"]) & set(data.groups["UseFeature"])
             )
+
+    def test_remark_flagged_label_is_excluded_but_inputs_are_kept(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "Data.xlsx"
+            self.create_workbook(path)
+            workbook = openpyxl.load_workbook(path)
+            for sheet in workbook:
+                sheet.cell(2, 7, "備註")
+                sheet.cell(12, 7, "排氣管線未接，數據缺失")  # day 9
+                sheet.cell(14, 7, "pH改5.5")  # process note, not a data flag
+            workbook.save(path)
+            data = load_stage_groups(path)[0]
+            kept = load_stage_groups(path, exclude_flagged=False)[0]
+        flagged = data.frame.set_index("cultivation_day")
+        self.assertTrue(flagged.loc[9, "label_flagged"])
+        self.assertFalse(flagged.loc[11, "label_flagged"])
+        self.assertTrue(np.isnan(flagged.loc[9, data.target]))
+        self.assertFalse(flagged.loc[9, data.groups["Feature"]].isna().any())
+        self.assertEqual(data.frame.attrs["flagged_label_rows"][0]["excel_row"], 12)
+        frame, _, train, test, audit = prepare_stage(data)
+        self.assertNotIn(12, frame.excel_row.tolist())
+        self.assertEqual(audit["excluded_flagged_label_excel_rows"], [12])
+        self.assertEqual(len(frame), 18)
+        self.assertFalse(frame[data.target].isna().any())
+        self.assertEqual(len(prepare_stage(kept)[0]), 19)
+
+    def test_gra_sensitivity_exposes_single_spike_flattening(self):
+        from hydrogen_gra.core import gra_sensitivity
+
+        x = np.arange(40, dtype=float)
+        y = x + 3 * np.sin(x)
+        spike = np.full(40, 0.9)
+        spike[3] = 2.6
+        X = pd.DataFrame({"trend": x, "inverse": -x, "spike": spike})
+        table, diagnostics = gra_sensitivity(X, y)
+        self.assertGreater(diagnostics["minmax_mean"]["delta_max_to_median"], 20)
+        self.assertLess(diagnostics["minmax"]["delta_max_to_median"], 20)
+        self.assertLess(table.loc["inverse", "pearson_r"], -0.9)
+        self.assertEqual(
+            set(table.columns),
+            {
+                "minmax_mean_rank",
+                "minmax_mean_grey_grade",
+                "minmax_rank",
+                "minmax_grey_grade",
+                "pearson_r",
+                "rank_change",
+            },
+        )
 
     def test_explicit_missing_source_is_not_silently_replaced(self):
         with self.assertRaises(FileNotFoundError):

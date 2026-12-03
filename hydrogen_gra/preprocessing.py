@@ -38,6 +38,14 @@ def prepare_group_cohort(dataset):
         for column in dataset.groups[group]
     ]
     prepared, audit = interpolate_features(dataset.frame, columns)
+    # Flagged rows inform feature interpolation but never act as a Label.
+    unlabeled = prepared[dataset.target].isna()
+    audit["excluded_flagged_label_excel_rows"] = (
+        prepared.loc[unlabeled, "excel_row"].astype(int).tolist()
+    )
+    audit["flagged_label_rows"] = dataset.frame.attrs.get("flagged_label_rows", [])
+    prepared = prepared.loc[~unlabeled].reset_index(drop=True)
+    audit["retained_rows"] = len(prepared)
     observed = (
         dataset.frame.set_index("excel_row").loc[prepared.excel_row].reset_index()
     )
