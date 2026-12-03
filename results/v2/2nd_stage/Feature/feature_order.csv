@@ -1,0 +1,7 @@
+﻿Rank,Feature,Source column
+1,pH,O: pH
+2,CH₄ content,G: CH4 content (%)
+3,Residual sugar,Z: Residual total sugar (%)
+4,Residual COD,AD: Residual COD (%)
+5,ORP,T: ORP (mV)
+6,H₂ content,D: H2 content (%)

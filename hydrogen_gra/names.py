@@ -44,3 +44,29 @@ def dataset_name(title):
         .replace("1st stage", "stage 1")
         .replace("2nd stage", "stage 2")
     )
+
+
+def chart_feature_name(key):
+    """Concise figure labels; preserve full names/units in source metadata."""
+    raw = re.sub(r"^[A-Z]+:\s*", "", str(key)).strip()
+    aliases = {
+        "ΔpH1_normalization": "ΔpH1",
+        "ΔpH2_normalization": "ΔpH2",
+        "ΔpH1": "ΔpH1",
+        "ΔpH2": "ΔpH2",
+        "ΔORP": "ΔORP",
+        "ORP (mV)": "ORP",
+        "Total COD (%)": "COD",
+        "Residual COD (%)": "Residual COD",
+        "Residual total sugar (%)": "Residual sugar",
+        "Total sugar removal (%)": "Sugar",
+    }
+    if raw in aliases:
+        return aliases[raw]
+    name = re.sub(r"\s*\([^)]*\)", "", raw).replace("conetnt", "content")
+    return name.replace("CH4", "CH₄").replace("CO2", "CO₂").replace("H2", "H₂").strip()
+
+
+def chart_target_name(key):
+    """Production response without parenthesized units or column identifiers."""
+    return re.sub(r"\s*\([^)]*\)", "", label_name(key)).strip()

@@ -1,0 +1,8 @@
+﻿Rank,Feature,Source column
+1,Sugar,W: Total sugar removal (%)
+2,COD,AA: Total COD (%)
+3,ΔpH1,M: ΔpH1_normalization
+4,ΔH₂ content,E: ΔH2 conetnt (%)
+5,ΔORP,Q: ΔORP
+6,ΔCO₂ content,I: ΔCO2 conetnt (%)
+7,ΔpH2,O: ΔpH2_normalization

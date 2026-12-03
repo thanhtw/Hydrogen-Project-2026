@@ -20,36 +20,12 @@ import matplotlib.pyplot as plt
 import shap
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
-from sklearn.svm import SVR
-from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.neighbors import KNeighborsRegressor
-from xgboost import XGBRegressor
 from .core import load_datasets, gra
+from .preprocessing import interpolate_features
 from .evaluation import score
-from .models import MODEL_NAMES
+from .models import MODEL_NAMES, paper_regressor as paper_model
 from .names import feature_name, label_name, dataset_name
 from .figures import save, COLORS, MARKERS
-
-
-def paper_model(name):
-    """KNN k=5 is reported; other settings are transparent project choices."""
-    return {
-        "SVM": lambda: SVR(),
-        "DT": lambda: DecisionTreeRegressor(random_state=42),
-        "RF": lambda: RandomForestRegressor(
-            n_estimators=100, random_state=42, n_jobs=1
-        ),
-        "XGBoost": lambda: XGBRegressor(
-            n_estimators=100,
-            max_depth=6,
-            learning_rate=0.3,
-            objective="reg:squarederror",
-            random_state=42,
-            n_jobs=1,
-        ),
-        "KNN": lambda: KNeighborsRegressor(n_neighbors=5, weights="uniform"),
-    }[name]()
 
 
 @dataclass
@@ -66,32 +42,6 @@ class PaperPredictor:
         return self.label_scaler.inverse_transform(
             np.asarray(prediction).reshape(-1, 1)
         ).ravel()
-
-
-def interpolate_features(frame, features):
-    """pandas linear interpolation within each run, never inventing Labels.
-
-    Default forward direction matches pandas interpolate(): leading gaps and
-    wholly missing run-level assays remain missing. Exclude unresolved rows;
-    neither use an unreported backward fill nor switch to median imputation.
-    """
-    out = frame.copy()
-    before = out[features].isna().sum().to_dict()
-    for _, inds in out.groupby("run_id", sort=False).groups.items():
-        out.loc[inds, features] = out.loc[inds, features].interpolate(method="linear")
-    unresolved = out[features].isna().any(axis=1)
-    excluded = out.loc[unresolved, "excel_row"].astype(int).tolist()
-    out = out.loc[~unresolved].reset_index(drop=True)
-    if len(out) < 10:
-        raise ValueError("Too few rows remain after paper-method interpolation")
-    return out, {
-        "missing_before": before,
-        "excluded_unresolved_excel_rows": excluded,
-        "retained_rows": len(out),
-        "source_rows": len(frame),
-        "run_boundary_adaptation": "Interpolate within runs; never join a pilot restart",
-        "edge_policy": "pandas default forward direction; exclude unresolved leading/all-missing rows",
-    }
 
 
 def paper_plots(

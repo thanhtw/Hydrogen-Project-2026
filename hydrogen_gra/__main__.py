@@ -1,6 +1,6 @@
-"""CLI entry point: python -m hydrogen_gra."""
+"""Run V2 stage × Feature/UseFeature interpretation and individual figures."""
 
-from .workflow import main
+from .group_workflow import main
 
 if __name__ == "__main__":
     main()

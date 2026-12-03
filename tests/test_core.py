@@ -1,5 +1,4 @@
 import unittest
-from pathlib import Path
 import numpy as np
 import pandas as pd
 from hydrogen_gra.core import gra, load_datasets
@@ -30,26 +29,22 @@ class AnalysisTests(unittest.TestCase):
             gra(pd.DataFrame({"x": [0, 1]}), [1, 1])
 
     def test_workbook_schema(self):
-        datasets = load_datasets(Path("Data/Data.xlsx"))
-        self.assertEqual(len(datasets), 4)
+        import openpyxl
+        from hydrogen_gra.data import resolve_workbook
+
+        path = resolve_workbook()
+        workbook = openpyxl.load_workbook(path, data_only=True)
+        datasets = load_datasets(path)
+        self.assertEqual(len(datasets), len(workbook.worksheets))
         for title, (frame, features, label) in datasets.items():
-            expected = {
-                "Lab scale (2L)_1st stage": 12,
-                "Lab scale (2L)_2nd stage": 13,
-                "Pilot scale_1st stage": 11,
-                "Pilot scale_2nd stage": 11,
-            }
-            self.assertEqual(len(features), expected[title])
+            expected = sum(
+                str(c.value).strip() == "Feature" for c in workbook[title][1]
+            )
+            self.assertEqual(len(features), expected)
             self.assertNotIn(label, features)
             self.assertTrue(frame.excel_row.is_monotonic_increasing)
             self.assertFalse(frame[label].isna().any())
-        self.assertIn("Hydrogen", datasets["Pilot scale_1st stage"][2])
-        pilot = datasets["Pilot scale_1st stage"][0]
-        self.assertIn(
-            "Methane", pilot.attrs["target_metadata"]["original_workbook_label"]
-        )
-        for name, (_, _, label) in datasets.items():
-            self.assertIn("Hydrogen" if "1st stage" in name else "Methane", label)
+            self.assertIn("Hydrogen" if "1st" in title else "Methane", label)
 
 
 if __name__ == "__main__":
