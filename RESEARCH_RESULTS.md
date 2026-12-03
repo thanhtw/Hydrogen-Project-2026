@@ -1,5 +1,8 @@
 # What the current production results answer
 
+The connected next-day Methane-production experiment is now implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
+
+
 The current workbook has stage 1, **Hydrogen production rate**, and stage 2, **Methane production rate**, with separately marked Feature and UseFeature groups. This file interprets the current grouped analysis. The [illustrated result guide](V2_RESULTS.md) links every current figure and CSV; the [README](README.md) defines the executable workflow.
 
 ## 1. Which analyses are completed?
@@ -11,7 +14,7 @@ The current workbook has stage 1, **Hydrogen production rate**, and stage 2, **M
 | How does input count affect scores? | Five algorithms, every GRA prefix, identical random test rows | Observed feature-count tradeoff on this split |
 | How do the five all-input models compare? | Separate test scatters, R² bar and full-precision CSVs | Comparable all-input retrospective test results |
 | How do predictions follow cultivation time? | Separate experimental/predicted 3D ribbons | Full-series visualization containing fitted training observations |
-| Does stage 1 improve future stage-2 MPR? | No combined upstream-history → future-MPR experiment in this workflow | This remains unanswered |
+| Does stage 1 improve future stage-2 MPR? | Implemented in the separate chronological coupled workflow | UseFeature +HPR improves the final test comparator; validation selects persistence; see COUPLED_TIMESERIES.md |
 | What is the reliable minimum measurement set? | Best observed prefixes are identified on a reused test set | Candidates exist, but reliability/minimum sensor count is not established |
 
 ## 2. Data used and sample availability
@@ -45,7 +48,7 @@ The full-series interpolation can use a later assay to fill an earlier gap, and 
 
 A minimum measurement claim also needs grouping of derived quantities: pH, ΔpH1 and reference-pH deviation share pH measurements; gas fractions and their changes share gas measurements; residual COD and COD-removal percentages are complements. SHAP cannot show that independently adjusting those algebraically linked inputs will cause the desired change. Gas composition may also enter the formula defining the production response.
 
-## 5. Next experiment for future Methane production rate
+## 5. Implemented extension for future Methane production rate
 
 At the end of day t, predict **Methane production rate at t+1**. Compare these candidates on identical future target dates, separately within scale and run:
 
@@ -59,7 +62,7 @@ At the end of day t, predict **Methane production rate at t+1**. Compare these c
 
 Choose model, input groups and plausible transfer delays inside chronological training/validation. Keep a later run for confirmation. If Hydrogen production is unavailable at prediction time, generate its substitute using strictly earlier information; do not pass a model fitted on the entire experiment into downstream validation.
 
-Verify actual transfer timing, liquid storage/dilution, flow/HRT, assay reporting times and controllable operating setpoints. Same-day cultivation alignment is only a provisional assumption. The current workflow does not implement this combined future-target experiment, and its same-observation scores cannot be used to answer it.
+Verify actual transfer timing, liquid storage/dilution, flow/HRT, assay reporting times and controllable operating setpoints. Same-day cultivation alignment is only a provisional assumption. The separate coupled workflow now implements this combined future-target experiment; see [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). The retrospective same-observation scores below cannot answer it.
 
 ## 6. Reporting and reproducing the figures
 

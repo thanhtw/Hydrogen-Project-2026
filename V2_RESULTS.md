@@ -1,5 +1,8 @@
 # Current results: separate figures and downloadable tables
 
+The connected next-day Methane-production experiment is now implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
+
+
 The current run reads `Data/Data.xlsx`, because `Data/V2-Data.xlsx` is absent. The code still prefers the V2-named workbook when present. Both stages contain Feature and UseFeature markers, analyzed separately. All charts use concise names with no parenthesized units or stage/group title suffixes; folders identify the analysis.
 
 **Current output: 77 separate PNGs and 24 CSV files.** Production and SHAP quantities use L/L/d. `COD`/`Sugar` denote removal percentages; their residual counterparts are separate variables. See [README.md](README.md) for calculation details and [RESEARCH_RESULTS.md](RESEARCH_RESULTS.md) for interpretation.

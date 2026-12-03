@@ -1,0 +1,41 @@
+upstream_variable,delay_days,correlation,first_difference_correlation,observed_pairs,difference_pairs,scope
+HPR,0,-0.08829559797677015,0.07857192019674386,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,1,-0.13797694361219315,-0.00695029939031066,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,2,-0.17753036765318703,-0.11586881580321949,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,3,-0.22684352073050562,-0.09242240648519928,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔH₂ content,0,0.2144844019853525,-0.07107550929739209,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔCO₂ content,0,-0.20167249101286733,-0.192262673354802,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH1,0,0.07111547972151153,0.1648143831239959,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH2,0,0.1185576834932401,-0.09007893638401653,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔORP,0,-0.005473329069271384,-0.13841609008965314,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Sugar,0,0.555967257344112,-0.2553996055814226,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 COD,0,0.23125887909940296,0.23237052536424663,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,0,-0.49136014982328025,-0.3974453892477675,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,0,-0.6362005047802297,0.2807703126693357,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔH₂ content,1,0.17801520765178527,0.010116420689381851,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔCO₂ content,1,-0.09299771055637682,0.05724291501252332,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH1,1,-0.030499306343466936,-0.1917929541725011,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH2,1,0.19490446065604178,0.1826102908549174,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔORP,1,0.07564519930508912,0.18157363840438334,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Sugar,1,0.6626826680590292,0.1020095711608156,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 COD,1,0.1530008471775864,-0.018428320424449966,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,1,-0.4683493273132929,0.1841170310449184,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,1,-0.7348126445518041,-0.10450907785273085,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔH₂ content,2,0.24429480703419792,0.15320851315115416,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔCO₂ content,2,-0.0965662711605059,-0.03867605089436074,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH1,2,0.05489599093520293,0.1697866523987482,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH2,2,0.1622016513232012,-0.13400775134834836,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔORP,2,0.05078382024297027,-0.004769782894492751,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Sugar,2,0.7443147755114298,0.13693175844372982,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 COD,2,0.12635260089107417,-0.05355865527159105,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,2,-0.5097132010487798,-0.03572922867909924,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,2,-0.8093969338712146,-0.1791013172897289,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔH₂ content,3,0.14364771154616462,-0.08385368908115393,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔCO₂ content,3,-0.07782765382530417,0.10451137999372882,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH1,3,-0.019293564296521216,-0.0799560274507637,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔpH2,3,0.22157872019902736,0.14638311751911276,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 ΔORP,3,0.06661327268732746,-0.04187913412823754,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Sugar,3,0.7971633500228861,0.12813063210568137,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 COD,3,0.121776767610009,-0.07300393302899844,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,3,-0.5387483289354476,0.10507892931569485,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,3,-0.8477299043346007,-0.10039658555021927,60,59,Development rows only; delays relative to decision day; descriptive association

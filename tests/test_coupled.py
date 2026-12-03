@@ -1,0 +1,80 @@
+"""Temporal invariants for the connected-reactor experiment."""
+
+from copy import deepcopy
+import numpy as np
+import pandas as pd
+from hydrogen_gra.coupled_data import stage_pairs, build_coupled, causal_measurements
+from hydrogen_gra.coupled_evaluation import evaluate_coupled
+
+
+def dataset():
+    path = "Data/Data.xlsx"
+    pair, first, second = stage_pairs(path)[0]
+    return build_coupled(path, pair, first, second, "UseFeature"), first, second
+
+
+def test_exact_alignment_and_future_separation():
+    data, _, second = dataset()
+    measured = second.frame.set_index("cultivation_day")[second.target]
+    assert len(data.frame) == 75
+    assert (data.frame.target_day == data.frame.decision_day + 1).all()
+    np.testing.assert_allclose(
+        data.frame.target_MPR, measured.loc[data.frame.target_day]
+    )
+    np.testing.assert_allclose(
+        data.frame["MPR t"], measured.loc[data.frame.decision_day]
+    )
+    assert data.future_frame.target_day.tolist() == [81]
+    assert data.future_frame.target_MPR.isna().all()
+    assert all(data.dictionary.offset >= 0)
+
+
+def test_daily_changes_are_not_carried_forward():
+    _, first, _ = dataset()
+    prepared, _, definitions, _ = causal_measurements(
+        "Data/Data.xlsx", first, "UseFeature", 1
+    )
+    assert np.isnan(prepared["S1 ΔORP"].iloc[0])
+    definition = next(d for d in definitions if d["variable"] == "S1 ΔORP")
+    assert "no forward-fill" in definition["preprocessing"]
+
+
+def test_selection_ignores_heldout_targets(monkeypatch):
+    import hydrogen_gra.coupled_evaluation as module
+
+    monkeypatch.setattr(module, "FORECAST_MODELS", ("Ridge",))
+    data, _, _ = dataset()
+    a = evaluate_coupled(data, histories=(1,), delays=(0,))
+    changed = deepcopy(data)
+    changed.frame.loc[a.split :, "target_MPR"] += 100
+    b = evaluate_coupled(changed, histories=(1,), delays=(0,))
+    assert a.overall == b.overall
+    pd.testing.assert_frame_equal(a.candidates, b.candidates)
+    assert a.predictions.target_day.tolist() == b.predictions.target_day.tolist()
+    for fold in a.folds:
+        assert max(fold["train_indices"]) + 1 < min(fold["validation_indices"])
+        assert max(fold["validation_indices"]) < a.split
+
+
+def test_future_measurements_cannot_change_earlier_inputs(monkeypatch):
+    import hydrogen_gra.coupled_data as module
+
+    _, first, _ = dataset()
+    original = module.raw_measurements
+    before, _, _, _ = module.causal_measurements(
+        "Data/Data.xlsx", first, "UseFeature", 1
+    )
+
+    def modified(path, stage):
+        raw = original(path, stage)
+        future = raw.cultivation_day.gt(40)
+        for column in raw:
+            if ": " in column:
+                raw.loc[future, column] = 99999
+        return raw
+
+    monkeypatch.setattr(module, "raw_measurements", modified)
+    after, _, _, _ = module.causal_measurements(
+        "Data/Data.xlsx", first, "UseFeature", 1
+    )
+    pd.testing.assert_frame_equal(before.iloc[:41], after.iloc[:41])

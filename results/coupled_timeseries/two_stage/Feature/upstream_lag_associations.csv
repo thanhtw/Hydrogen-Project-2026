@@ -1,0 +1,33 @@
+upstream_variable,delay_days,correlation,first_difference_correlation,observed_pairs,difference_pairs,scope
+HPR,0,-0.08829559797677015,0.07857192019674386,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,1,-0.13797694361219315,-0.00695029939031066,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,2,-0.17753036765318703,-0.11586881580321949,60,59,Development rows only; delays relative to decision day; descriptive association
+HPR,3,-0.22684352073050562,-0.09242240648519928,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 H₂ content,0,-0.3183725284725998,-0.06081863616548844,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 CO₂ content,0,-0.5307197357702587,-0.1861107447804433,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 pH,0,-0.11855768349324013,0.09007893638401648,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual sugar,0,-0.5559672573441121,0.25539960558142105,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual COD,0,-0.23125887909940243,-0.2323705253642463,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,0,-0.49136014982328025,-0.3974453892477675,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,0,-0.6362005047802297,0.2807703126693357,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 H₂ content,1,-0.4112562285150637,0.03804657077098964,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 CO₂ content,1,-0.39000663987504297,0.1354181411784514,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 pH,1,-0.19490446065604175,-0.1826102908549175,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual sugar,1,-0.6626826680590286,-0.10200957116081479,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual COD,1,-0.1530008471775861,0.01842832042444998,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,1,-0.4683493273132929,0.1841170310449184,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,1,-0.7348126445518041,-0.10450907785273085,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 H₂ content,2,-0.4950996631593162,0.023026375744423812,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 CO₂ content,2,-0.32230274939539866,0.03929025369018148,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 pH,2,-0.16220165132320138,0.1340077513483483,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual sugar,2,-0.7443147755114293,-0.1369317584437289,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual COD,2,-0.12635260089107403,0.05355865527159067,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,2,-0.5097132010487798,-0.03572922867909924,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,2,-0.8093969338712146,-0.1791013172897289,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 H₂ content,3,-0.5995434692621432,-0.19353339309973477,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 CO₂ content,3,-0.25171025084692317,0.10456332998542987,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 pH,3,-0.22157872019902716,-0.14638311751911276,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual sugar,3,-0.7971633500228857,-0.12813063210568149,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Residual COD,3,-0.12177676761000876,0.07300393302899846,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet COD,3,-0.5387483289354476,0.10507892931569485,60,59,Development rows only; delays relative to decision day; descriptive association
+S1 Outlet sugar,3,-0.8477299043346007,-0.10039658555021927,60,59,Development rows only; delays relative to decision day; descriptive association

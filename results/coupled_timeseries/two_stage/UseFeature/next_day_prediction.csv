@@ -1,0 +1,2 @@
+run_id,decision_day,target_day,predicted_MPR,selected_model,status
+0,80,81,1.2231570000003587,persistence,Unobserved next-day forecast; not evaluated

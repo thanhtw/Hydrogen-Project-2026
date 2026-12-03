@@ -1,5 +1,8 @@
 # Reference-paper audit for the current grouped workflow
 
+The connected next-day Methane-production experiment is now implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
+
+
 ## 1. Reference and scope
 
 Wang et al. (2024), **Integration of the grey relational analysis with machine learning for sucrose anaerobic hydrogen production prediction**, *International Journal of Hydrogen Energy*, 68, 388–397. DOI `10.1016/j.ijhydene.2024.04.242`.

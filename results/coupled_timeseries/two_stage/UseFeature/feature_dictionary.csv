@@ -1,0 +1,115 @@
+feature,block,variable,offset,source_key,source_sheet,role,preprocessing
+MPR t,mpr,MPR,0,J: Methane production rate (L/L/d),2nd stage,past measured production,Observed Label only
+MPR t-1,mpr,MPR,1,J: Methane production rate (L/L/d),2nd stage,past measured production,Observed Label only
+MPR t-2,mpr,MPR,2,J: Methane production rate (L/L/d),2nd stage,past measured production,Observed Label only
+S2 ΔH₂ content t,stage2,S2 ΔH₂ content,0,E: ΔH2 conetnt (%),2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔCH₄ content t,stage2,S2 ΔCH₄ content,0,H: ΔCH4 conetnt (%),2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔpH1 t,stage2,S2 ΔpH1,0,Q: ΔpH1_normalization,2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔpH2 t,stage2,S2 ΔpH2,0,S: ΔpH2_normalization,2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 ΔORP t,stage2,S2 ΔORP,0,U: ΔORP,2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 Sugar t,stage2,S2 Sugar,0,AA: Total sugar removal (%),2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 Sugar age t,stage2,S2 Sugar age,0,AA: Total sugar removal (%),2nd stage,measurement age in days,Days since last actually observed within-run assay
+S2 COD t,stage2,S2 COD,0,AE: Total COD (%),2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 COD age t,stage2,S2 COD age,0,AE: Total COD (%),2nd stage,measurement age in days,Days since last actually observed within-run assay
+S2 ΔH₂ content t-1,stage2,S2 ΔH₂ content,1,E: ΔH2 conetnt (%),2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔCH₄ content t-1,stage2,S2 ΔCH₄ content,1,H: ΔCH4 conetnt (%),2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔpH1 t-1,stage2,S2 ΔpH1,1,Q: ΔpH1_normalization,2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔpH2 t-1,stage2,S2 ΔpH2,1,S: ΔpH2_normalization,2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 ΔORP t-1,stage2,S2 ΔORP,1,U: ΔORP,2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 Sugar t-1,stage2,S2 Sugar,1,AA: Total sugar removal (%),2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 Sugar age t-1,stage2,S2 Sugar age,1,AA: Total sugar removal (%),2nd stage,measurement age in days,Days since last actually observed within-run assay
+S2 COD t-1,stage2,S2 COD,1,AE: Total COD (%),2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 COD age t-1,stage2,S2 COD age,1,AE: Total COD (%),2nd stage,measurement age in days,Days since last actually observed within-run assay
+S2 ΔH₂ content t-2,stage2,S2 ΔH₂ content,2,E: ΔH2 conetnt (%),2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔCH₄ content t-2,stage2,S2 ΔCH₄ content,2,H: ΔCH4 conetnt (%),2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔpH1 t-2,stage2,S2 ΔpH1,2,Q: ΔpH1_normalization,2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 ΔpH2 t-2,stage2,S2 ΔpH2,2,S: ΔpH2_normalization,2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 ΔORP t-2,stage2,S2 ΔORP,2,U: ΔORP,2nd stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S2 Sugar t-2,stage2,S2 Sugar,2,AA: Total sugar removal (%),2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 Sugar age t-2,stage2,S2 Sugar age,2,AA: Total sugar removal (%),2nd stage,measurement age in days,Days since last actually observed within-run assay
+S2 COD t-2,stage2,S2 COD,2,AE: Total COD (%),2nd stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S2 COD age t-2,stage2,S2 COD age,2,AE: Total COD (%),2nd stage,measurement age in days,Days since last actually observed within-run assay
+HPR t,upstream_hpr,HPR,0,G: Hydrogen production rate (L/L/d),1st stage,upstream measured production,Observed Label only
+HPR t-1,upstream_hpr,HPR,1,G: Hydrogen production rate (L/L/d),1st stage,upstream measured production,Observed Label only
+HPR t-2,upstream_hpr,HPR,2,G: Hydrogen production rate (L/L/d),1st stage,upstream measured production,Observed Label only
+HPR t-3,upstream_hpr,HPR,3,G: Hydrogen production rate (L/L/d),1st stage,upstream measured production,Observed Label only
+HPR t-4,upstream_hpr,HPR,4,G: Hydrogen production rate (L/L/d),1st stage,upstream measured production,Observed Label only
+HPR t-5,upstream_hpr,HPR,5,G: Hydrogen production rate (L/L/d),1st stage,upstream measured production,Observed Label only
+S1 ΔH₂ content t,upstream_process,S1 ΔH₂ content,0,E: ΔH2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔCO₂ content t,upstream_process,S1 ΔCO₂ content,0,I: ΔCO2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH1 t,upstream_process,S1 ΔpH1,0,M: ΔpH1_normalization,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH2 t,upstream_process,S1 ΔpH2,0,O: ΔpH2_normalization,1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 ΔORP t,upstream_process,S1 ΔORP,0,Q: ΔORP,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 Sugar t,upstream_process,S1 Sugar,0,W: Total sugar removal (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 Sugar age t,upstream_process,S1 Sugar age,0,W: Total sugar removal (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 COD t,upstream_process,S1 COD,0,AA: Total COD (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 COD age t,upstream_process,S1 COD age,0,AA: Total COD (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet COD t,upstream_process,S1 Outlet COD,0,Y: Out COD (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet COD age t,upstream_process,S1 Outlet COD age,0,Y: Out COD (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet sugar t,upstream_process,S1 Outlet sugar,0,U: Out total sugar (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet sugar age t,upstream_process,S1 Outlet sugar age,0,U: Out total sugar (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 ΔH₂ content t-1,upstream_process,S1 ΔH₂ content,1,E: ΔH2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔCO₂ content t-1,upstream_process,S1 ΔCO₂ content,1,I: ΔCO2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH1 t-1,upstream_process,S1 ΔpH1,1,M: ΔpH1_normalization,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH2 t-1,upstream_process,S1 ΔpH2,1,O: ΔpH2_normalization,1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 ΔORP t-1,upstream_process,S1 ΔORP,1,Q: ΔORP,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 Sugar t-1,upstream_process,S1 Sugar,1,W: Total sugar removal (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 Sugar age t-1,upstream_process,S1 Sugar age,1,W: Total sugar removal (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 COD t-1,upstream_process,S1 COD,1,AA: Total COD (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 COD age t-1,upstream_process,S1 COD age,1,AA: Total COD (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet COD t-1,upstream_process,S1 Outlet COD,1,Y: Out COD (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet COD age t-1,upstream_process,S1 Outlet COD age,1,Y: Out COD (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet sugar t-1,upstream_process,S1 Outlet sugar,1,U: Out total sugar (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet sugar age t-1,upstream_process,S1 Outlet sugar age,1,U: Out total sugar (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 ΔH₂ content t-2,upstream_process,S1 ΔH₂ content,2,E: ΔH2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔCO₂ content t-2,upstream_process,S1 ΔCO₂ content,2,I: ΔCO2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH1 t-2,upstream_process,S1 ΔpH1,2,M: ΔpH1_normalization,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH2 t-2,upstream_process,S1 ΔpH2,2,O: ΔpH2_normalization,1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 ΔORP t-2,upstream_process,S1 ΔORP,2,Q: ΔORP,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 Sugar t-2,upstream_process,S1 Sugar,2,W: Total sugar removal (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 Sugar age t-2,upstream_process,S1 Sugar age,2,W: Total sugar removal (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 COD t-2,upstream_process,S1 COD,2,AA: Total COD (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 COD age t-2,upstream_process,S1 COD age,2,AA: Total COD (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet COD t-2,upstream_process,S1 Outlet COD,2,Y: Out COD (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet COD age t-2,upstream_process,S1 Outlet COD age,2,Y: Out COD (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet sugar t-2,upstream_process,S1 Outlet sugar,2,U: Out total sugar (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet sugar age t-2,upstream_process,S1 Outlet sugar age,2,U: Out total sugar (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 ΔH₂ content t-3,upstream_process,S1 ΔH₂ content,3,E: ΔH2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔCO₂ content t-3,upstream_process,S1 ΔCO₂ content,3,I: ΔCO2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH1 t-3,upstream_process,S1 ΔpH1,3,M: ΔpH1_normalization,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH2 t-3,upstream_process,S1 ΔpH2,3,O: ΔpH2_normalization,1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 ΔORP t-3,upstream_process,S1 ΔORP,3,Q: ΔORP,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 Sugar t-3,upstream_process,S1 Sugar,3,W: Total sugar removal (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 Sugar age t-3,upstream_process,S1 Sugar age,3,W: Total sugar removal (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 COD t-3,upstream_process,S1 COD,3,AA: Total COD (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 COD age t-3,upstream_process,S1 COD age,3,AA: Total COD (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet COD t-3,upstream_process,S1 Outlet COD,3,Y: Out COD (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet COD age t-3,upstream_process,S1 Outlet COD age,3,Y: Out COD (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet sugar t-3,upstream_process,S1 Outlet sugar,3,U: Out total sugar (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet sugar age t-3,upstream_process,S1 Outlet sugar age,3,U: Out total sugar (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 ΔH₂ content t-4,upstream_process,S1 ΔH₂ content,4,E: ΔH2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔCO₂ content t-4,upstream_process,S1 ΔCO₂ content,4,I: ΔCO2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH1 t-4,upstream_process,S1 ΔpH1,4,M: ΔpH1_normalization,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH2 t-4,upstream_process,S1 ΔpH2,4,O: ΔpH2_normalization,1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 ΔORP t-4,upstream_process,S1 ΔORP,4,Q: ΔORP,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 Sugar t-4,upstream_process,S1 Sugar,4,W: Total sugar removal (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 Sugar age t-4,upstream_process,S1 Sugar age,4,W: Total sugar removal (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 COD t-4,upstream_process,S1 COD,4,AA: Total COD (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 COD age t-4,upstream_process,S1 COD age,4,AA: Total COD (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet COD t-4,upstream_process,S1 Outlet COD,4,Y: Out COD (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet COD age t-4,upstream_process,S1 Outlet COD age,4,Y: Out COD (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet sugar t-4,upstream_process,S1 Outlet sugar,4,U: Out total sugar (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet sugar age t-4,upstream_process,S1 Outlet sugar age,4,U: Out total sugar (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 ΔH₂ content t-5,upstream_process,S1 ΔH₂ content,5,E: ΔH2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔCO₂ content t-5,upstream_process,S1 ΔCO₂ content,5,I: ΔCO2 conetnt (%),1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH1 t-5,upstream_process,S1 ΔpH1,5,M: ΔpH1_normalization,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 ΔpH2 t-5,upstream_process,S1 ΔpH2,5,O: ΔpH2_normalization,1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 ΔORP t-5,upstream_process,S1 ΔORP,5,Q: ΔORP,1st stage,UseFeature,Difference of measured adjacent-day values within run; no forward-fill of daily changes
+S1 Sugar t-5,upstream_process,S1 Sugar,5,W: Total sugar removal (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 Sugar age t-5,upstream_process,S1 Sugar age,5,W: Total sugar removal (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 COD t-5,upstream_process,S1 COD,5,AA: Total COD (%),1st stage,UseFeature,"Measured value, within-run past-only carry-forward"
+S1 COD age t-5,upstream_process,S1 COD age,5,AA: Total COD (%),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet COD t-5,upstream_process,S1 Outlet COD,5,Y: Out COD (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet COD age t-5,upstream_process,S1 Outlet COD age,5,Y: Out COD (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay
+S1 Outlet sugar t-5,upstream_process,S1 Outlet sugar,5,U: Out total sugar (g/L),1st stage,outlet concentration,"Measured value, within-run past-only carry-forward"
+S1 Outlet sugar age t-5,upstream_process,S1 Outlet sugar age,5,U: Out total sugar (g/L),1st stage,measurement age in days,Days since last actually observed within-run assay

@@ -1,5 +1,8 @@
 # Hydrogen and methane production analysis
 
+The connected next-day Methane-production experiment is now implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
+
+
 Compare **Feature** and **UseFeature** separately for **Hydrogen production rate** in stage 1 and **Methane production rate** in stage 2. The current workflow exports individual GRA/SHAP/variable charts, five-model feature-count comparisons, CSV tables, per-model prediction scatters, an R² model comparison and a 3D production timeline.
 
 - [V2_RESULTS.md](V2_RESULTS.md): figure/CSV index and current scores.
