@@ -1,5 +1,7 @@
 # Sensor and operating-range design for the next run
 
+*Vietnamese translation: [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md).*
+
 ## Purpose and short answer
 
 The next experiment should test a new sensor or measurement setup and chosen operating values. This analysis uses the current run to decide **what to measure** and **which values to test**. It answers three questions:
@@ -9,6 +11,8 @@ The next experiment should test a new sensor or measurement setup and chosen ope
 | **A.** Can existing online sensors replace the slow COD/sugar lab assays? | **No.** No soft-sensor estimate beat simply reusing the previous lab result (about 2 days old) for any of the 6 assays. The organic load leaving stage 1 is not visible to the current sensors, so it needs its own online measurement. |
 | **B.** Which values of each variable go with high Hydrogen (HPR) or Methane (MPR) production? | Few associations survive inside one operating condition. The clearest are **stage-1 ORP** (more negative → more H₂), **stage-1 feed strength** (more inlet sugar/COD → more H₂) and, weakly, **stage-2 ORP**. Many whole-run "good ranges", for example high stage-2 COD removal and pH, only reflect the run's upward trend. |
 | **C.** What happened when operators changed a setting? | HPR was highest at **60 % molasses with stage-1 pH ≈ 6** (8.6 L/L/d). It fell by 84 % at the **feed-line fault** (day 66) and stayed low after **pH 5.5** (day 69), but the two events overlap. MPR was highest in that last period (1.21 L/L/d). |
+
+For the role of GRA rankings and SHAP in a patent application, see [PATENT_GRA_SHAP_VI.md](PATENT_GRA_SHAP_VI.md) (Vietnamese).
 
 **What this establishes.** These are **hypotheses for designed experiments, not proven setpoints**. The evidence is one reactor run, 81 days, and 35 lab-assay days, with every operating change made once and confounded with time. A patent claim needs the controlled tests listed in [Hypotheses to test next](#hypotheses-to-test-in-the-next-run).
 
