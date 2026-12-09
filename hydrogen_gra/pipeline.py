@@ -5,6 +5,7 @@
 Outputs (defaults):
     results/feature_groups/       stage × Feature/UseFeature GRA, SHAP, model sweeps
     results/coupled_timeseries/   next-day Methane forecasting with upstream inputs
+    results/sensor_design/        soft sensors, good-value ranges, operating-change effects
     results/run_manifest.json     source hash, settings, versions, timings, file counts
 Internal models/provenance go to .analysis/feature_groups/ and .analysis/coupled_timeseries/.
 """
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from .data import resolve_workbook
 
-STEPS = ("feature_groups", "coupled")
+STEPS = ("feature_groups", "coupled", "sensor_design")
 
 
 def count_files(folder):
@@ -56,7 +57,7 @@ def run_pipeline(
         from .group_workflow import run_groups
 
         print(
-            "\n=== [1/2] Feature-group analysis -> results/feature_groups ===",
+            "\n=== [1/3] Feature-group analysis -> results/feature_groups ===",
             flush=True,
         )
         start = time.perf_counter()
@@ -71,7 +72,7 @@ def run_pipeline(
         from .coupled import run as run_coupled
 
         print(
-            "\n=== [2/2] Coupled time series -> results/coupled_timeseries ===",
+            "\n=== [2/3] Coupled time series -> results/coupled_timeseries ===",
             flush=True,
         )
         start = time.perf_counter()
@@ -85,6 +86,21 @@ def run_pipeline(
             "overall_selected_by_validation": {
                 s["group"]: s["selected"] for s in summaries
             },
+            **count_files(output),
+        }
+    if "sensor_design" in steps:
+        from .sensor_design import run as run_sensor_design
+
+        print(
+            "\n=== [3/3] Sensor and operating-range design -> results/sensor_design ===",
+            flush=True,
+        )
+        start = time.perf_counter()
+        output = results / "sensor_design"
+        run_sensor_design(source, output, exclude_flagged)
+        manifest["steps"]["sensor_design"] = {
+            "output": str(output),
+            "seconds": round(time.perf_counter() - start, 1),
             **count_files(output),
         }
     manifest["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -124,7 +140,7 @@ def main():
         choices=STEPS,
         nargs="+",
         default=list(STEPS),
-        help="Run only the named step(s); default runs both",
+        help="Run only the named step(s); default runs all three",
     )
     parser.add_argument(
         "--keep-flagged-labels",

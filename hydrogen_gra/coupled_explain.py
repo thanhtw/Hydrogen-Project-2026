@@ -5,11 +5,11 @@ import pandas as pd
 from .coupled_plots import save
 
 
-def explain_coupled(evaluation, folder):
+def explain_coupled(evaluation, folder, configuration="stage2_both", prefix="coupled_shap"):
     import shap
     import matplotlib.pyplot as plt
 
-    row = evaluation.selected[evaluation.selected.configuration.eq("stage2_both")].iloc[
+    row = evaluation.selected[evaluation.selected.configuration.eq(configuration)].iloc[
         0
     ]
     key = row.prediction_column
@@ -45,7 +45,7 @@ def explain_coupled(evaluation, folder):
     shap.plots.beeswarm(explanation, max_display=min(16, len(columns)), show=False)
     plt.gca().set_title("Coupled Methane prediction: " + row.model)
     plt.gca().set_xlabel("SHAP value in Methane production rate units")
-    save(plt.gcf(), folder, "coupled_shap_beeswarm")
+    save(plt.gcf(), folder, prefix + "_beeswarm")
     importance = pd.DataFrame(
         {"feature": columns, "mean_absolute_SHAP": np.abs(values).mean(axis=0)}
     ).sort_values("mean_absolute_SHAP", ascending=False)
@@ -56,12 +56,12 @@ def explain_coupled(evaluation, folder):
         title="Coupled Methane prediction: feature importance",
         xlabel="Mean absolute SHAP value",
     )
-    save(fig, folder, "coupled_shap_importance")
-    importance.to_csv(folder / "coupled_shap_importance.csv", index=False)
+    save(fig, folder, prefix + "_importance")
+    importance.to_csv(folder / (prefix + "_importance.csv"), index=False)
     contributions = pd.DataFrame(values, columns=columns)
     contributions.insert(
         0, "target_day", frame.target_day.iloc[evaluation.split :].to_numpy()
     )
     contributions.insert(1, "base_value", base)
-    contributions.to_csv(folder / "coupled_shap_values.csv", index=False)
+    contributions.to_csv(folder / (prefix + "_values.csv"), index=False)
     return key

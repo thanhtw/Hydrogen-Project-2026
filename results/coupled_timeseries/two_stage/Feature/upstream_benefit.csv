@@ -2,6 +2,7 @@ configuration,reference,MSE_benefit_vs_stage2,bootstrap_lower,bootstrap_upper,te
 persistence,stage2,0.05592836614232229,0.02039058158593273,0.0926089695057589,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
 mpr_history,stage2,0.057572485437080115,0.018845189338121654,0.09493450010809876,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
 stage2,stage2,0.0,0.0,0.0,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
-stage2_hpr,stage2,0.00017795808744705216,-5.518449902927461e-05,0.0003502757067391281,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage2_hpr,stage2,0.00017794956365163266,-5.518616622518464e-05,0.0003502602536765559,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
 stage2_process,stage2,-0.05006067971142684,-0.08774672105844178,-0.02076567538908633,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
 stage2_both,stage2,-0.04303213484277181,-0.07795391978690226,-0.017131979832238565,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage1_stage2_selected,stage2,-0.013627047405039752,-0.033093759660107254,-0.004182876791840452,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"

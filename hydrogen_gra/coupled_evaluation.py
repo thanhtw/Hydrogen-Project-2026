@@ -1,6 +1,7 @@
 """Nested chronological selection for coupled next-day Methane production."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from itertools import product
 import math
 import numpy as np
 import pandas as pd
@@ -13,7 +14,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import TimeSeriesSplit
 from xgboost import XGBRegressor
 from .evaluation import score
-from .coupled_data import CONFIGURATIONS
+from .coupled_data import CONFIGURATIONS, SELECTED
+from .coupled_importance import rank_variables, selected_columns, candidate_variables
 
 FORECAST_MODELS = ("Ridge", "RF", "XGBoost")
 
@@ -56,6 +58,8 @@ class ForecastEvaluation:
     feature_sets: dict
     overall: str
     folds: list
+    ranking: pd.DataFrame | None = None
+    fold_rankings: list = field(default_factory=list)
 
 
 def metric_row(actual, predicted):
@@ -69,6 +73,7 @@ def evaluate_coupled(
     test_fraction=0.2,
     cv_splits=3,
     gap=1,
+    top_k=tuple(range(1, 9)),
 ):
     frame = dataset.frame
     target = frame.target_MPR
@@ -85,34 +90,54 @@ def evaluate_coupled(
     folds = list(TimeSeriesSplit(n_splits=cv_splits, gap=gap).split(frame.iloc[:split]))
     if min(len(train) for train, _ in folds) < 8:
         raise ValueError("Too few rows in the first training fold")
-    records = []
+    # Importance ranking is recomputed inside every training fold, so selecting
+    # the top-k measurements never sees validation targets; the final ranking
+    # uses development rows only and never sees test targets.
+    fold_rankings = [rank_variables(dataset, train) for train, _ in folds]
+    final_ranking = rank_variables(dataset, np.arange(split))
+    available = len(candidate_variables(dataset))
+
+    def columns_for(configuration, history, delay, k, ranking):
+        if configuration == SELECTED:
+            variables = ranking.variable.head(int(k)).tolist()
+            return selected_columns(dataset, variables, history, delay)
+        return dataset.columns(configuration, history, delay)
+
+    grid = []
     for configuration in CONFIGURATIONS:
         lag_options = delays if configuration.startswith("stage2_") else (0,)
         for history in histories:
             for delay in lag_options:
-                columns = dataset.columns(configuration, history, delay)
-                for name in FORECAST_MODELS:
-                    actual = []
-                    predicted = []
-                    for train, valid in folds:
-                        estimator = forecast_model(name).fit(
-                            frame.iloc[train][columns], target.iloc[train]
-                        )
-                        actual.extend(target.iloc[valid])
-                        predicted.extend(estimator.predict(frame.iloc[valid][columns]))
-                    metrics = metric_row(actual, predicted)
-                    records.append(
-                        {
-                            "configuration": configuration,
-                            "model": name,
-                            "history_days": history,
-                            "upstream_delay_days": delay,
-                            "input_count": len(columns),
-                            "CV_MSE": metrics["MSE"],
-                            "CV_R2": metrics["R2"],
-                            "validation_observations": len(actual),
-                        }
-                    )
+                grid.append((configuration, history, delay, np.nan))
+    for history, delay, k in product(histories, delays, top_k):
+        if k <= available:
+            grid.append((SELECTED, history, delay, k))
+    records = []
+    for configuration, history, delay, k in grid:
+        for name in FORECAST_MODELS:
+            actual = []
+            predicted = []
+            for (train, valid), ranking in zip(folds, fold_rankings):
+                columns = columns_for(configuration, history, delay, k, ranking)
+                estimator = forecast_model(name).fit(
+                    frame.iloc[train][columns], target.iloc[train]
+                )
+                actual.extend(target.iloc[valid])
+                predicted.extend(estimator.predict(frame.iloc[valid][columns]))
+            metrics = metric_row(actual, predicted)
+            records.append(
+                {
+                    "configuration": configuration,
+                    "model": name,
+                    "history_days": history,
+                    "upstream_delay_days": delay,
+                    "top_k": k,
+                    "input_count": len(columns),
+                    "CV_MSE": metrics["MSE"],
+                    "CV_R2": metrics["R2"],
+                    "validation_observations": len(actual),
+                }
+            )
     candidates = pd.DataFrame(records)
     prediction = frame[
         [
@@ -131,7 +156,7 @@ def evaluate_coupled(
     fitted = {}
     feature_sets = {}
     chosen_ids = []
-    for configuration in CONFIGURATIONS:
+    for configuration in (*CONFIGURATIONS, SELECTED):
         for name in FORECAST_MODELS:
             subset = candidates[
                 candidates.configuration.eq(configuration) & candidates.model.eq(name)
@@ -140,8 +165,12 @@ def evaluate_coupled(
                 ["CV_MSE", "input_count", "upstream_delay_days", "history_days"],
                 kind="stable",
             ).iloc[0]
-            columns = dataset.columns(
-                configuration, int(best.history_days), int(best.upstream_delay_days)
+            columns = columns_for(
+                configuration,
+                int(best.history_days),
+                int(best.upstream_delay_days),
+                best.top_k,
+                final_ranking,
             )
             estimator = forecast_model(name).fit(
                 frame.iloc[:split][columns], target.iloc[:split]
@@ -155,6 +184,11 @@ def evaluate_coupled(
                 {
                     **best.to_dict(),
                     "prediction_column": key,
+                    "selected_variables": "; ".join(
+                        final_ranking.variable.head(int(best.top_k))
+                    )
+                    if configuration == SELECTED
+                    else "",
                     **test_score,
                     "training_observations": split,
                     "test_observations": len(frame) - split,
@@ -223,6 +257,8 @@ def evaluate_coupled(
         feature_sets,
         overall,
         fold_rows,
+        final_ranking,
+        fold_rankings,
     )
 
 

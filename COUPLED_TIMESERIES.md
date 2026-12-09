@@ -11,7 +11,8 @@ Key findings on the current data:
 1. **No learned model beats simply repeating today's MPR ("persistence") by the validation rule.** Persistence has by far the lowest forward-validation error (0.0133, against 0.057–0.093 for learned models), so it is the overall choice for both input groups. This is driven almost entirely by the first validation fold, which trains on only 14 start-up days (see [Why validation selects persistence](#why-validation-selects-persistence)).
 2. **Upstream Hydrogen production (HPR) helps in the UseFeature formulation.** On the 15 held-out days, +HPR has test MSE 0.01413 and R² 0.164. That is 36.9 % lower error than the Stage-2-only model and 21.9 % lower than persistence, and its bootstrap interval stays above zero. In the Feature formulation, HPR adds essentially nothing.
 3. **Adding stage-1 process inputs makes forecasts much worse** (test R² −5.5 to −6.3). The held-out period is a different operating regime: MPR is higher than ever before, and stage-1 sugar removal and HPR have collapsed. Models that learned development-period relationships from these inputs extrapolate and predict about 0.28–0.30 L/L/d too low on every test day (see [Why the process-input models fail](#why-the-process-input-models-fail-the-test-period-is-a-new-regime)).
-4. **These results do not establish a reliable minimum measurement set** or a generally superior coupled model. One reactor run and 15 correlated test days are too few.
+4. **Ranking stage-1 and stage-2 measurements by importance and keeping only the top ones does not help either** (new "Selected S1+S2" input set, [section below](#cross-stage-correlation-importance-rate-and-selected-feature-forecasts)). The ranking puts stage-1 outlet sugar and sugar removal first, which are the relationships that break in the test period. The selected model has the lowest validation error of any learned model in UseFeature (0.054) but a test MSE of 0.156.
+5. **These results do not establish a reliable minimum measurement set** or a generally superior coupled model. One reactor run and 15 correlated test days are too few.
 
 All production rates and errors use the original **L/L/d** scale. MSE has squared L/L/d units, RMSE and MAE have L/L/d units, and R² is dimensionless.
 
@@ -30,7 +31,7 @@ The run reads **Data/Data.xlsx**, sheets **1st stage** and **2nd stage**. Each i
 - [Feature results](results/coupled_timeseries/two_stage/Feature/) — summary: [selected_models.csv](results/coupled_timeseries/two_stage/Feature/selected_models.csv)
 - [UseFeature results](results/coupled_timeseries/two_stage/UseFeature/) — summary: [selected_models.csv](results/coupled_timeseries/two_stage/UseFeature/selected_models.csv)
 
-Each folder contains 18 PNG figures, 13 CSV files and `provenance.json`. Fitted models are stored under `.analysis/coupled_timeseries/`. Re-running overwrites the outputs. The feature-group results in `results/feature_groups/` come from a separate step; `python -m hydrogen_gra.pipeline` regenerates both.
+Each folder contains 25 PNG figures, 18 CSV files and `provenance.json`. Fitted models are stored under `.analysis/coupled_timeseries/`. Re-running overwrites the outputs. The feature-group results in `results/feature_groups/` come from a separate step; `python -m hydrogen_gra.pipeline` regenerates both.
 
 ## Key terms
 
@@ -89,6 +90,7 @@ All candidates use the same **75 forecast rows, targets on days 6–80**. The la
 | + HPR | Stage 2 + stage-1 HPR history | Does upstream hydrogen production add information? |
 | + Process | Stage 2 + stage-1 group inputs + outlet COD/sugar | Do upstream process/liquid measurements add information? |
 | + Both | Stage 2 + HPR + upstream process inputs | Everything combined |
+| Selected S1+S2 | MPR history + top-*k* measurements from both stages by importance rank | Does keeping only the most important stage-1/stage-2 measurements help? ([details](#cross-stage-correlation-importance-rate-and-selected-feature-forecasts)) |
 
 ```text
 target day:  6 ─────────────────────────────── 65 | 66 ──────── 80 | 81
@@ -101,7 +103,7 @@ fold 3: train 6–49  (44 rows) → validate 51–65      (one-row gap before ea
 Each learned configuration tries Ridge (alpha 10), Random Forest (80 trees, depth 3, leaf 3) and XGBoost (60 trees, depth 2, learning rate 0.05, lambda 5). Imputation, input standardization and target standardization are fitted inside each training fold, and predictions are converted back to L/L/d before scoring. Seeds are fixed at 42.
 
 Selection is a fixed, test-blind rule:
-1. For each model × configuration, choose history and delay with the lowest pooled CV MSE (126 learned candidates per group).
+1. For each model × configuration, choose history and delay with the lowest pooled CV MSE (126 learned candidates per group for the fixed input sets, plus 288 for Selected S1+S2: 3 histories × 4 delays × k = 1–8 × 3 models).
 2. For each configuration, keep the model with the lowest CV MSE.
 3. The overall choice, including persistence, is the lowest CV MSE.
 
@@ -197,7 +199,7 @@ The same 18 charts exist for both groups. Images below are from UseFeature unles
 
 ### Model comparison charts
 
-**`validation_mse_comparison.png`, `test_mse_comparison.png`, `test_r2_comparison.png`**: one bar per input configuration, using the validation-selected model for each. Bar colours are fixed per configuration (grey persistence, purple MPR history, blue Stage 2, green + HPR, orange + Process, red + Both).
+**`validation_mse_comparison.png`, `test_mse_comparison.png`, `test_r2_comparison.png`**: one bar per input configuration, using the validation-selected model for each. Bar colours are fixed per configuration (grey persistence, purple MPR history, blue Stage 2, green + HPR, orange + Process, red + Both, dark blue Selected S1+S2).
 - *Validation MSE* is what the selection used; lower is better. Persistence's bar is lowest for the reason explained above.
 - *Test MSE* is the honest held-out score; lower is better. Compare every bar with the grey persistence bar: only bars below it beat the trivial forecast. In UseFeature, only MPR history and + HPR do.
 - *Test R²*: higher is better; zero is the line "as good as the test-period average". Bars far below zero signal systematic bias.
@@ -293,6 +295,72 @@ These rankings describe a model with poor test accuracy. They are **not** valida
 
 ![Coupled SHAP importance](results/coupled_timeseries/two_stage/UseFeature/coupled_shap_importance.png)
 
+## Cross-stage correlation, importance rate and selected-feature forecasts
+
+This part asks two questions: (1) how stage-1 and stage-2 measurements relate to each other and to next-day MPR, and (2) whether a forecast that uses only the most important measurements from both stages works better than using all of them.
+
+### Step 1: correlation and importance rate (development days only)
+
+**`cross_stage_correlation.png` / `cross_stage_difference_correlation.png`**: Pearson r between every stage-1 measurement (rows, including HPR and outlet COD/sugar) and every stage-2 measurement (columns, including MPR), on the same day. The CSV also contains stage-1 lags of 1–3 days. The first chart uses levels; the second uses day-to-day changes, which removes shared slow trends.
+
+Strongest UseFeature associations:
+
+| Stage-1 | Stage-2 | Stage-1 lag | Level r | Change r |
+|---|---|---:|---:|---:|
+| S1 Outlet sugar | MPR | 3 | −0.82 | −0.19 |
+| S1 Sugar removal | MPR | 3 | +0.76 | +0.15 |
+| S1 Outlet COD | S2 ΔpH2 | 0 | +0.78 | +0.29 |
+| S1 Outlet sugar | S2 Sugar removal | 0 | +0.73 | +0.46 |
+| S1 Outlet COD | S2 COD removal | 0 | −0.12 | **+0.83** |
+| S1 Outlet sugar | S2 COD removal | 0 | −0.58 | −0.69 |
+
+Stage-1 outlet sugar and sugar removal track MPR strongly at the level scale but hardly day to day: a shared trend, not a fast response. Stage-1 outlet COD and stage-2 COD removal show the opposite pattern: weak level correlation but strong same-day change correlation (+0.83). This is the clearest day-to-day coupling between the stages. HPR is only weakly correlated with every stage-2 measurement (|r| ≤ 0.19).
+
+**`feature_importance_rate.png`** ranks each stage-1 and stage-2 measurement for next-day MPR. MPR history is always in the model and is not ranked; assay ages are not ranked. All lags of a measurement count as one measurement. The score averages three components, each scaled to 0–1 by its maximum:
+
+- **level**: largest |Spearman ρ| with next-day MPR over the lags the model may use;
+- **change**: largest |Pearson r| between day-to-day changes;
+- **forest**: Random Forest (300 trees, depth 4) impurity importance summed over the measurement's lags.
+
+**Importance rate (%)** is that score divided by the total, so the rates sum to 100. Components and best lags are in `feature_importance_rate.csv`.
+
+| Rank | Feature | Rate | UseFeature | Rate |
+|---:|---|---:|---|---:|
+| 1 | S2 ORP | 14.0 % | S1 Outlet sugar | 12.2 % |
+| 2 | S2 H₂ content | 8.8 % | S1 Sugar removal | 11.0 % |
+| 3 | S1 Outlet sugar | 8.6 % | S2 COD removal | 8.8 % |
+| 4 | S2 Residual COD | 8.5 % | S2 ΔpH2 | 8.7 % |
+| 5 | S2 pH | 8.0 % | S1 Outlet COD | 7.1 % |
+| … | HPR (last, 14th) | 3.1 % | HPR (15th of 17) | 3.5 % |
+
+The ranking is **not stable over time**. Recomputed on each fold's training rows (`fold_feature_rankings.csv`), the top three are completely different in fold 1 (start-up days 6–19) and fold 2. Treat the ranking as a description of the development period, not as a fixed measurement priority.
+
+![Importance rate](results/coupled_timeseries/two_stage/UseFeature/feature_importance_rate.png)
+
+![Cross-stage correlation](results/coupled_timeseries/two_stage/UseFeature/cross_stage_correlation.png)
+
+### Step 2: forecasting with the selected measurements
+
+The **Selected S1+S2** input set is MPR history plus the top-*k* ranked measurements, from either stage, with all their lags. Stage-2 lags start at *t*; stage-1 lags start at *t* − delay, as in the other upstream input sets. *k* (1–8), history (1–3), delay (0–3) and model are chosen by the same forward-validation rule as every other input set. Selection does not peek at validation or test days:
+
+- **inside each validation fold, the ranking is recomputed from that fold's training rows only**, and the top *k* of that fold's ranking are used;
+- the final model uses the ranking from all 60 development rows and is scored once on the 15 test days.
+
+| Group | Model | k | History / delay | Selected measurements | Inputs | CV MSE | Test MSE | Test R² | Test bias |
+|---|---|---:|---|---|---:|---:|---:|---:|---:|
+| Feature | Ridge | 4 | 2 / 3 | S2 ORP, S2 H₂ content, S1 Outlet sugar, S2 Residual COD | 10 | 0.0661 | 0.0876 | −4.19 | −0.24 |
+| UseFeature | Ridge | 1 | 3 / 3 | S1 Outlet sugar | 6 | **0.0542** | 0.1556 | −8.21 | −0.33 |
+
+**`selected_k_validation_mse.png`** shows the best validation MSE for each *k*. In UseFeature, Ridge with k = 1–3 beats every all-input configuration in validation, and validation still prefers persistence overall. **`timeline_stage1_stage2_selected.png`** shows the held-out result: after day 69 the forecast drops to ≈ 0.75–0.85 while measured MPR rises to 1.1–1.4.
+
+**Why it fails.** The importance ranking rewards whatever tracked MPR best during development, and that was stage-1 sugar. In the test regime, stage-1 sugar removal collapses and outlet sugar rises while MPR keeps rising (see [the regime section](#why-the-process-input-models-fail-the-test-period-is-a-new-regime)). With fewer inputs, the model leans even more heavily on that one relationship, so its bias is larger than for + Both. The paired bootstrap confirms the loss against Stage 2: −0.133 (−0.221 to −0.044) in UseFeature and −0.014 (−0.033 to −0.004) in Feature. `selected_shap_beeswarm.png` shows this directly: S1 Outlet sugar (lags t−3 to t−5) adds +0.06 on test days 66–69. From day 70 it pulls the forecast down, by −0.20 to −0.28 L/L/d from day 73 onwards.
+
+**What this means.** On this run, importance-based selection of upstream measurements finds the variables that drift with MPR, not the ones that drive it. Of the upstream information, only HPR in UseFeature (+ HPR) improved held-out forecasts, and HPR ranks near the bottom by importance. A better use of the ranking would need training data that include the new operating regime (more runs), or a ranking based only on day-to-day changes. That variant should be fixed **before** looking at a new run's test period; choosing it now, after seeing these test results, would not be test-blind.
+
+![Validation versus k](results/coupled_timeseries/two_stage/UseFeature/selected_k_validation_mse.png)
+
+![Selected S1+S2 timeline](results/coupled_timeseries/two_stage/UseFeature/timeline_stage1_stage2_selected.png)
+
 ## Next unobserved day
 
 After evaluation, the overall selection forecasts day 81. Learned winners would be refitted on all 75 rows in a separate deployment model that is never used for historical scores. Persistence wins both groups, so the forecast is today's measured MPR: **1.22316 L/L/d**. This is an unverified forecast with no calibrated uncertainty interval. See `next_day_prediction.csv`.
@@ -301,7 +369,7 @@ After evaluation, the overall selection forecasts day 81. Learned winners would 
 
 | File | Content |
 |---|---|
-| `model_candidates.csv` | All 126 history/delay/model candidates with development CV errors (source of the delay chart) |
+| `model_candidates.csv` | All 414 history/delay/k/model candidates with development CV errors (source of the delay chart) |
 | `model_test_metrics.csv` | Development-selected specification for each model × configuration, plus persistence: MSE/RMSE/MAE/R² and skill vs persistence |
 | `selected_models.csv` | One validation-selected model per configuration plus persistence (source of the comparison charts and tables above) |
 | `predictions.csv` | Measured target, decision/target days, partition and every selected forecast. Development rows are in-sample fits, not validation estimates |
@@ -311,13 +379,22 @@ After evaluation, the overall selection forecasts day 81. Learned winners would 
 | `upstream_lag_associations.csv` | Development level/change correlations with pair counts (source of the heatmaps) |
 | `development_mpr_acf.csv`, `test_residual_acf.csv` | Autocorrelations with pair counts |
 | `coupled_shap_importance.csv`, `coupled_shap_values.csv` | + Both mean importance and per-test-day contributions with base value |
+| `selected_shap_importance.csv`, `selected_shap_values.csv` | The same for the Selected S1+S2 model |
+| `cross_stage_correlation.csv` | Stage-1 × stage-2 level and change correlations at stage-1 lags 0–3, development only |
+| `feature_importance_rate.csv` | Development-only importance ranking and importance rate (%) of every stage-1/stage-2 measurement |
+| `fold_feature_rankings.csv` | The same ranking recomputed on each validation fold's training rows (the ranking actually used during selection) |
 | `next_day_prediction.csv` | Day-81 forecast, explicitly unscored |
 
 - `hydrogen_gra/coupled_data.py`: stage alignment, causal measurement preparation, flagged-label handling, delayed feature dictionary.
 - `hydrogen_gra/coupled_evaluation.py`: forward-validation selection, held-out scoring, bootstrap, ACF and associations.
 - `hydrogen_gra/coupled_plots.py`: each comparison and diagnostic as a separate figure.
 - `hydrogen_gra/coupled_explain.py`: physical-unit SHAP with additivity check.
+- `hydrogen_gra/coupled_importance.py`: cross-stage correlation, importance ranking and top-k column selection.
 - `hydrogen_gra/coupled.py`: orchestration, CSV exports, models and provenance.
+
+## Related: sensor and operating-range design
+
+[SENSOR_DESIGN.md](SENSOR_DESIGN.md) uses the same workbook for a different question: which measurements a new sensor should cover and which operating values to test in the next run. Its soft-sensor test shows that the stage-1 outlet organic load, the strongest daily cross-stage link found here, cannot be estimated from the current online sensors.
 
 ## Relationship to the example paper and next research steps
 

@@ -6,7 +6,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from .coupled_data import CONFIG_LABELS
+from .coupled_data import CONFIG_LABELS, SELECTED
 
 COLORS = {
     "persistence": "#777777",
@@ -15,7 +15,9 @@ COLORS = {
     "stage2_hpr": "#39A47D",
     "stage2_process": "#D79B32",
     "stage2_both": "#C75C5C",
+    SELECTED: "#2F4B9A",
 }
+STAGE_COLORS = {"Stage 1": "#D79B32", "Stage 2": "#257F99"}
 
 
 def save(fig, folder, name):
@@ -58,7 +60,7 @@ def performance_plots(evaluation, folder):
                 "R2": "test_r2_comparison",
             }[metric],
         )
-    fig, ax = plt.subplots(figsize=(11, 3.8))
+    fig, ax = plt.subplots(figsize=(11, 4.2))
     ax.axis("off")
     rows = [
         [
@@ -104,7 +106,15 @@ def performance_plots(evaluation, folder):
 
 def timeline_plots(evaluation, folder):
     data = evaluation.predictions.iloc[evaluation.split :]
-    for configuration in ["stage2", "stage2_hpr", "stage2_process", "stage2_both"]:
+    for configuration in [
+        "stage2",
+        "stage2_hpr",
+        "stage2_process",
+        "stage2_both",
+        SELECTED,
+    ]:
+        if configuration not in set(evaluation.selected.configuration):
+            continue
         row = evaluation.selected.set_index("configuration").loc[configuration]
         fig, ax = plt.subplots(figsize=(10, 4.7))
         for j, (_, run) in enumerate(data.groupby("run_id", sort=False)):
@@ -195,7 +205,7 @@ def timeline_plots(evaluation, folder):
 
 def delay_plot(evaluation, folder):
     fig, ax = plt.subplots(figsize=(8.5, 5))
-    for configuration in ["stage2_hpr", "stage2_process", "stage2_both"]:
+    for configuration in ["stage2_hpr", "stage2_process", "stage2_both", SELECTED]:
         subset = evaluation.candidates[
             evaluation.candidates.configuration.eq(configuration)
         ]
@@ -286,3 +296,119 @@ def benefit_plot(bootstrap, folder):
     )
     ax.grid(axis="y", color="#DDDDDD", lw=0.6)
     save(fig, folder, "upstream_benefit_uncertainty")
+
+
+def importance_plot(ranking, folder):
+    """Importance rate (%) of every stage-1/stage-2 measurement, development only."""
+    shown = ranking.iloc[::-1]
+    fig, ax = plt.subplots(figsize=(9, max(4, 0.42 * len(shown))))
+    bars = ax.barh(
+        shown.variable,
+        shown.importance_rate_percent,
+        color=[STAGE_COLORS[s] for s in shown.stage],
+    )
+    ax.bar_label(bars, fmt="%.1f%%", padding=3, fontsize=8)
+    from matplotlib.patches import Patch
+
+    ax.legend(
+        handles=[Patch(color=c, label=s) for s, c in STAGE_COLORS.items()],
+        loc="lower right",
+    )
+    ax.set(
+        title="Importance rate for next-day Methane production\n"
+        "Development days only; mean of level, change and forest scores",
+        xlabel="Importance rate (%)",
+    )
+    ax.grid(axis="x", color="#DDDDDD", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.margins(x=0.15)
+    save(fig, folder, "feature_importance_rate")
+
+
+def cross_stage_plots(table, folder, lag=0):
+    """Stage-1 (rows) versus stage-2 (columns) correlation heatmaps."""
+    subset = table[table.stage1_lag_days.eq(lag)]
+    for metric, name, label in [
+        ("correlation", "cross_stage_correlation", "level"),
+        (
+            "first_difference_correlation",
+            "cross_stage_difference_correlation",
+            "day-to-day change",
+        ),
+    ]:
+        grid = subset.pivot(
+            index="stage1_variable", columns="stage2_variable", values=metric
+        )
+        grid = grid.reindex(
+            index=list(dict.fromkeys(subset.stage1_variable)),
+            columns=list(dict.fromkeys(subset.stage2_variable)),
+        )
+        fig, ax = plt.subplots(
+            figsize=(1.0 * len(grid.columns) + 3, 0.5 * len(grid) + 2.2)
+        )
+        im = ax.imshow(grid.to_numpy(), vmin=-1, vmax=1, cmap="RdBu_r", aspect="auto")
+        ax.set_yticks(range(len(grid)))
+        ax.set_yticklabels(grid.index, fontsize=9)
+        ax.set_xticks(range(len(grid.columns)))
+        ax.set_xticklabels(grid.columns, rotation=35, ha="right", fontsize=9)
+        for i in range(len(grid)):
+            for j in range(len(grid.columns)):
+                value = grid.iloc[i, j]
+                if np.isfinite(value):
+                    ax.text(
+                        j,
+                        i,
+                        f"{value:.2f}",
+                        ha="center",
+                        va="center",
+                        fontsize=8,
+                        color="white" if abs(value) > 0.6 else "black",
+                    )
+        ax.set(
+            title=f"Stage 1 versus stage 2 {label} correlation (same day)\n"
+            "Development days only",
+            xlabel="Stage-2 measurement",
+            ylabel="Stage-1 measurement",
+        )
+        fig.colorbar(im, ax=ax, label="Pearson r")
+        save(fig, folder, name)
+
+
+def top_k_plot(evaluation, folder):
+    """Best forward-validation MSE for each number of selected measurements."""
+    subset = evaluation.candidates[evaluation.candidates.configuration.eq(SELECTED)]
+    if subset.empty:
+        return
+    reference = evaluation.selected.set_index("configuration")
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+    for model, marker in zip(sorted(subset.model.unique()), "osD"):
+        best = subset[subset.model.eq(model)].groupby("top_k").CV_MSE.min()
+        ax.plot(best.index, best.values, marker=marker, label=model)
+    for configuration, style in [("stage2", "--"), ("stage2_both", ":")]:
+        ax.axhline(
+            reference.loc[configuration, "CV_MSE"],
+            ls=style,
+            color=COLORS[configuration],
+            label=CONFIG_LABELS[configuration] + " (all inputs)",
+        )
+    ax.axhline(
+        reference.loc["persistence", "CV_MSE"],
+        ls="-.",
+        color=COLORS["persistence"],
+        label="Persistence",
+    )
+    chosen = reference.loc[SELECTED]
+    ax.scatter(
+        [chosen.top_k], [chosen.CV_MSE], s=160, facecolors="none", edgecolors="red",
+        lw=1.6, zorder=5, label="Selected",
+    )
+    ax.set(
+        title="Validation error versus number of selected measurements\n"
+        "Top-k ranked stage-1 + stage-2 measurements plus MPR history",
+        xlabel="Number of selected measurements (k)",
+        ylabel="Forward-validation MSE",
+    )
+    ax.set_xticks(sorted(subset.top_k.unique()))
+    ax.grid(color="#DDDDDD", lw=0.6)
+    ax.legend(fontsize=8)
+    save(fig, folder, "selected_k_validation_mse")

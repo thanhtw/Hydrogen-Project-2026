@@ -78,3 +78,40 @@ def test_future_measurements_cannot_change_earlier_inputs(monkeypatch):
         "Data/Data.xlsx", first, "UseFeature", 1
     )
     pd.testing.assert_frame_equal(before.iloc[:41], after.iloc[:41])
+
+
+def test_importance_ranking_uses_only_given_rows():
+    from hydrogen_gra.coupled_importance import rank_variables, candidate_variables
+
+    data, _, _ = dataset()
+    rows = np.arange(40)
+    before = rank_variables(data, rows)
+    changed = deepcopy(data)
+    changed.frame.loc[40:, "target_MPR"] += 100
+    for column in changed.frame.columns:
+        if column.startswith("S1 ") or column.startswith("S2 "):
+            changed.frame.loc[40:, column] = 99999
+    after = rank_variables(changed, rows)
+    pd.testing.assert_frame_equal(before, after)
+    assert len(before) == len(candidate_variables(data))
+    assert abs(before.importance_rate_percent.sum() - 100) < 1e-9
+    assert not before.variable.str.endswith(" age").any()
+
+
+def test_selected_configuration_is_test_blind(monkeypatch):
+    import hydrogen_gra.coupled_evaluation as module
+    from hydrogen_gra.coupled_data import SELECTED
+
+    monkeypatch.setattr(module, "FORECAST_MODELS", ("Ridge",))
+    data, _, _ = dataset()
+    a = evaluate_coupled(data, histories=(1,), delays=(0, 2), top_k=(1, 3))
+    changed = deepcopy(data)
+    changed.frame.loc[a.split :, "target_MPR"] += 100
+    b = evaluate_coupled(changed, histories=(1,), delays=(0, 2), top_k=(1, 3))
+    pd.testing.assert_frame_equal(a.ranking, b.ranking)
+    row = a.selected.set_index("configuration").loc[SELECTED]
+    columns = a.feature_sets[row.prediction_column]
+    chosen = row.selected_variables.split("; ")
+    assert len(chosen) == int(row.top_k)
+    assert chosen == a.ranking.variable.head(int(row.top_k)).tolist()
+    assert sum(c.startswith("MPR ") for c in columns) == 1

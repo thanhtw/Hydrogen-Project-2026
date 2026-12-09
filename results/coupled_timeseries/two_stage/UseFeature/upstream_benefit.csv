@@ -5,3 +5,4 @@ stage2,stage2,0.0,0.0,0.0,15,3,1000,"Positive benefit means lower error than sta
 stage2_hpr,stage2,0.008275913046540639,0.004798048466411823,0.013717724381607658,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
 stage2_process,stage2,-0.09679394962555635,-0.1605304075140718,-0.03843097831010695,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
 stage2_both,stage2,-0.08700809717129418,-0.14551832801031495,-0.03809098025803061,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage1_stage2_selected,stage2,-0.13315699543306306,-0.22084059919760252,-0.044208709229947254,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"

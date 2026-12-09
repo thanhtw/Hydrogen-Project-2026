@@ -1,0 +1,73 @@
+assay,test,method,MAE,R2,n,MAE_vs_carry_forward,inputs
+S1 Outlet sugar,leave_one_period_out,Carry-forward,0.39558823529411763,0.7156488348158303,34,1.0,online + settings
+S1 Outlet sugar,leave_one_period_out,Ridge,6.070652789153876,-99.92385427393907,34,15.345888091541399,online + settings
+S1 Outlet sugar,leave_one_period_out,RF,1.4369118856343543,-0.6847742425348904,34,3.632342313127736,online + settings
+S1 Outlet sugar,chronological,Carry-forward,0.8857142857142859,-0.292888948859803,7,1.0,online + settings
+S1 Outlet sugar,chronological,Ridge,4.861228799341261,-27.04887318869476,7,5.48848412828852,online + settings
+S1 Outlet sugar,chronological,RF,2.9482719558219563,-9.657519567460067,7,3.32869414366995,online + settings
+S1 Sugar removal,leave_one_period_out,Carry-forward,1.684074774148244,0.7671364714655627,34,1.0,online + settings
+S1 Sugar removal,leave_one_period_out,Ridge,25.686308441175076,-85.85377184528865,34,15.252475029896734,online + settings
+S1 Sugar removal,leave_one_period_out,RF,6.0211010786163435,-0.3970586930562494,34,3.575316946162109,online + settings
+S1 Sugar removal,chronological,Carry-forward,4.390323241196502,-1.4729143203341137,7,1.0,online + settings
+S1 Sugar removal,chronological,Ridge,20.75013918138038,-38.39194615877638,7,4.726335178847858,online + settings
+S1 Sugar removal,chronological,RF,13.985156930954037,-16.98483805667775,7,3.185450401402025,online + settings
+S1 Outlet COD,leave_one_period_out,Carry-forward,1.1317647058823535,0.23990130732602089,34,1.0,online + settings
+S1 Outlet COD,leave_one_period_out,Ridge,8.1169236119853,-124.6700196206988,34,7.171917952377861,online + settings
+S1 Outlet COD,leave_one_period_out,RF,1.7958224671728504,-0.5525803231163569,34,1.5867454231776739,online + settings
+S1 Outlet COD,chronological,Carry-forward,0.7514285714285727,0.10826977035137786,7,1.0,online + settings
+S1 Outlet COD,chronological,Ridge,3.6253471731856215,-7.225127342522638,7,4.824606504239412,online + settings
+S1 Outlet COD,chronological,RF,1.7725053416238288,-1.2635185231369523,7,2.3588474128073726,online + settings
+S1 COD removal,leave_one_period_out,Carry-forward,4.197197209033075,-0.11042955605678961,34,1.0,online + settings
+S1 COD removal,leave_one_period_out,Ridge,19.27182122832315,-78.63228345886841,34,4.591592977057868,online + settings
+S1 COD removal,leave_one_period_out,RF,5.174935951393817,-0.3366447015095908,34,1.2329503937190474,online + settings
+S1 COD removal,chronological,Carry-forward,1.9085078654259016,-1.2920999938615183,7,1.0,online + settings
+S1 COD removal,chronological,Ridge,9.373796233025692,-38.46090755271653,7,4.911583757572747,online + settings
+S1 COD removal,chronological,RF,8.77811320362645,-32.59445251746084,7,4.599463991031303,online + settings
+S2 Outlet COD,leave_one_period_out,Carry-forward,0.6647058823529413,0.9473624994323425,34,1.0,online + settings
+S2 Outlet COD,leave_one_period_out,Ridge,3.460922887317168,-1.2685062262411377,34,5.206698149061225,online + settings
+S2 Outlet COD,leave_one_period_out,RF,2.0014891537216144,0.6282490006205048,34,3.0110898772803045,online + settings
+S2 Outlet COD,chronological,Carry-forward,0.44000000000000006,0.6745533825179842,7,1.0,online + settings
+S2 Outlet COD,chronological,Ridge,2.579937339371842,-7.673633125337865,7,5.863493953117822,online + settings
+S2 Outlet COD,chronological,RF,3.9399260621521335,-18.033757960786676,7,8.95437741398212,online + settings
+S2 COD removal,leave_one_period_out,Carry-forward,4.918853585020999,0.8638977546076391,34,1.0,online + settings
+S2 COD removal,leave_one_period_out,Ridge,17.219630005379557,-1.1620453571544074,34,3.5007405094994395,online + settings
+S2 COD removal,leave_one_period_out,RF,9.691297293181513,0.5647167144032887,34,1.9702349593599746,online + settings
+S2 COD removal,chronological,Carry-forward,2.7136770291943253,0.5605693138096695,7,1.0,online + settings
+S2 COD removal,chronological,Ridge,17.810964275587217,-10.79050958784034,7,6.563406066371571,online + settings
+S2 COD removal,chronological,RF,19.65279514537499,-13.063831796218855,7,7.242127539108731,online + settings
+S1 Outlet sugar,leave_one_period_out,Carry-forward,0.39558823529411763,0.7156488348158303,34,1.0,online only
+S1 Outlet sugar,leave_one_period_out,Ridge,2.0622128150443655,-2.7236380218440632,34,5.213028677435571,online only
+S1 Outlet sugar,leave_one_period_out,RF,1.4282983501068316,-0.685662659603242,34,3.61056831997266,online only
+S1 Outlet sugar,chronological,Carry-forward,0.8857142857142859,-0.292888948859803,7,1.0,online only
+S1 Outlet sugar,chronological,Ridge,4.880293948269193,-27.218189193403553,7,5.510009296432958,online only
+S1 Outlet sugar,chronological,RF,3.0132988063721995,-10.127637950325408,7,3.4021115555815147,online only
+S1 Sugar removal,leave_one_period_out,Carry-forward,1.684074774148244,0.7671364714655627,34,1.0,online only
+S1 Sugar removal,leave_one_period_out,Ridge,8.709533109627936,-2.0746110046486272,34,5.171702137770554,online only
+S1 Sugar removal,leave_one_period_out,RF,5.957266346528008,-0.43948335393806803,34,3.5374120187395004,online only
+S1 Sugar removal,chronological,Carry-forward,4.390323241196502,-1.4729143203341137,7,1.0,online only
+S1 Sugar removal,chronological,Ridge,20.617259835244887,-37.877715451813444,7,4.696068763635279,online only
+S1 Sugar removal,chronological,RF,14.818228639577512,-19.18835501039791,7,3.375202194802193,online only
+S1 Outlet COD,leave_one_period_out,Carry-forward,1.1317647058823535,0.23990130732602089,34,1.0,online only
+S1 Outlet COD,leave_one_period_out,Ridge,1.722955119961723,-0.7535588935387294,34,1.5223615924817713,online only
+S1 Outlet COD,leave_one_period_out,RF,1.8331269799286236,-0.6147211985475423,34,1.6197067909972238,online only
+S1 Outlet COD,chronological,Carry-forward,0.7514285714285727,0.10826977035137786,7,1.0,online only
+S1 Outlet COD,chronological,Ridge,2.362197578200461,-2.792707131663275,7,3.143608944373232,online only
+S1 Outlet COD,chronological,RF,1.7851398408151142,-1.3134086217601273,7,2.3756613851151673,online only
+S1 COD removal,leave_one_period_out,Carry-forward,4.197197209033075,-0.11042955605678961,34,1.0,online only
+S1 COD removal,leave_one_period_out,Ridge,5.559695348068229,-0.6867589738503426,34,1.324620948499353,online only
+S1 COD removal,leave_one_period_out,RF,5.1450739117522195,-0.3214978604452585,34,1.2258356363811436,online only
+S1 COD removal,chronological,Carry-forward,1.9085078654259016,-1.2920999938615183,7,1.0,online only
+S1 COD removal,chronological,Ridge,9.880666871753224,-42.89824173184179,7,5.177168536084738,online only
+S1 COD removal,chronological,RF,8.801386257891537,-32.78422506663859,7,4.61165836271124,online only
+S2 Outlet COD,leave_one_period_out,Carry-forward,0.6647058823529413,0.9473624994323425,34,1.0,online only
+S2 Outlet COD,leave_one_period_out,Ridge,1.7047303700676721,0.7549145295686729,34,2.5646386098363205,online only
+S2 Outlet COD,leave_one_period_out,RF,2.267041525146806,0.5249348483551894,34,3.4105934449111235,online only
+S2 Outlet COD,chronological,Carry-forward,0.44000000000000006,0.6745533825179842,7,1.0,online only
+S2 Outlet COD,chronological,Ridge,2.552128431283523,-7.897736040950418,7,5.800291889280733,online only
+S2 Outlet COD,chronological,RF,4.142653445522732,-20.000602214216304,7,9.415121467097116,online only
+S2 COD removal,leave_one_period_out,Carry-forward,4.918853585020999,0.8638977546076391,34,1.0,online only
+S2 COD removal,leave_one_period_out,Ridge,9.809251790576349,0.6445725809731173,34,1.9942150383267552,online only
+S2 COD removal,leave_one_period_out,RF,11.1434173718065,0.45169926531181426,34,2.265450105231975,online only
+S2 COD removal,chronological,Carry-forward,2.7136770291943253,0.5605693138096695,7,1.0,online only
+S2 COD removal,chronological,Ridge,14.1303621821048,-6.3720132203187925,7,5.2070906117741,online only
+S2 COD removal,chronological,RF,20.2366812069753,-13.879026528230218,7,7.4572917076220575,online only

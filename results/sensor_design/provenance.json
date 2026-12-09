@@ -1,0 +1,274 @@
+{
+  "source": "/home/selab/Desktop/Thomas/Hydrogen-Project-2026/Data/Data.xlsx",
+  "source_sha256": "0efb21446159adfa71077cb35521a28a1e2ccd04e7da1ab2e5640e07b3f879eb",
+  "sheets": [
+    "1st stage",
+    "2nd stage"
+  ],
+  "exclude_flagged_labels": true,
+  "variables": [
+    {
+      "variable": "S1 pH",
+      "sheet": "1st stage",
+      "source_column": "K: pH"
+    },
+    {
+      "variable": "S1 ORP",
+      "sheet": "1st stage",
+      "source_column": "P: ORP (mV)"
+    },
+    {
+      "variable": "S1 H₂ content",
+      "sheet": "1st stage",
+      "source_column": "D: H2 conetnt (%)"
+    },
+    {
+      "variable": "S1 CO₂ content",
+      "sheet": "1st stage",
+      "source_column": "H: CO2 conetnt (%)"
+    },
+    {
+      "variable": "S1 Biogas rate",
+      "sheet": "1st stage",
+      "source_column": "C: biogas production rate (L/d)"
+    },
+    {
+      "variable": "HPR",
+      "sheet": "1st stage",
+      "source_column": "G: Hydrogen production rate (L/L/d)"
+    },
+    {
+      "variable": "S1 Inlet sugar",
+      "sheet": "1st stage",
+      "source_column": "T: In total sugar (g/L)"
+    },
+    {
+      "variable": "S1 Outlet sugar",
+      "sheet": "1st stage",
+      "source_column": "U: Out total sugar (g/L)"
+    },
+    {
+      "variable": "S1 Sugar removal",
+      "sheet": "1st stage",
+      "source_column": "W: Total sugar removal (%)"
+    },
+    {
+      "variable": "S1 Inlet COD",
+      "sheet": "1st stage",
+      "source_column": "X: In COD (g/L)"
+    },
+    {
+      "variable": "S1 Outlet COD",
+      "sheet": "1st stage",
+      "source_column": "Y: Out COD (g/L)"
+    },
+    {
+      "variable": "S1 COD removal",
+      "sheet": "1st stage",
+      "source_column": "AA: Total COD (%)"
+    },
+    {
+      "variable": "S2 pH",
+      "sheet": "2nd stage",
+      "source_column": "O: pH"
+    },
+    {
+      "variable": "S2 ORP",
+      "sheet": "2nd stage",
+      "source_column": "T: ORP (mV)"
+    },
+    {
+      "variable": "S2 CH₄ content",
+      "sheet": "2nd stage",
+      "source_column": "G: CH4 content (%)"
+    },
+    {
+      "variable": "S2 H₂ content",
+      "sheet": "2nd stage",
+      "source_column": "D: H2 content (%)"
+    },
+    {
+      "variable": "S2 CO₂ content",
+      "sheet": "2nd stage",
+      "source_column": "M: CO2 content (%)"
+    },
+    {
+      "variable": "S2 N₂ content",
+      "sheet": "2nd stage",
+      "source_column": "K: Nitrogen concentration (%)"
+    },
+    {
+      "variable": "S2 Biogas rate",
+      "sheet": "2nd stage",
+      "source_column": "C: biogas production rate (L/d)"
+    },
+    {
+      "variable": "MPR",
+      "sheet": "2nd stage",
+      "source_column": "J: Methane production rate (L/L/d)"
+    },
+    {
+      "variable": "S2 HRT",
+      "sheet": "2nd stage",
+      "source_column": "V: HRT(hr)"
+    },
+    {
+      "variable": "S2 Outlet sugar",
+      "sheet": "2nd stage",
+      "source_column": "Y: Out total sugar (g/L)"
+    },
+    {
+      "variable": "S2 Sugar removal",
+      "sheet": "2nd stage",
+      "source_column": "AA: Total sugar removal (%)"
+    },
+    {
+      "variable": "S2 Outlet COD",
+      "sheet": "2nd stage",
+      "source_column": "AC: Out COD (g/L)"
+    },
+    {
+      "variable": "S2 COD removal",
+      "sheet": "2nd stage",
+      "source_column": "AE: Total COD (%)"
+    },
+    {
+      "variable": "Molasses",
+      "sheet": "1st stage",
+      "source_column": "Remarks (20%/40%/60%糖蜜)"
+    }
+  ],
+  "operating_periods": [
+    {
+      "name": "Start-up, 0 % molasses",
+      "first_day": 0,
+      "last_day": 12
+    },
+    {
+      "name": "S2 HRT 144 h",
+      "first_day": 13,
+      "last_day": 19
+    },
+    {
+      "name": "20 % molasses",
+      "first_day": 20,
+      "last_day": 36
+    },
+    {
+      "name": "40 % molasses",
+      "first_day": 37,
+      "last_day": 50
+    },
+    {
+      "name": "60 % molasses, S1 pH ≈ 6",
+      "first_day": 51,
+      "last_day": 65
+    },
+    {
+      "name": "Feed-line fault",
+      "first_day": 66,
+      "last_day": 68
+    },
+    {
+      "name": "60 % molasses, S1 pH 5.5",
+      "first_day": 69,
+      "last_day": 80
+    }
+  ],
+  "period_remark_checks": [
+    {
+      "period": "S2 HRT 144 h",
+      "stage": 2,
+      "day": 13,
+      "remark": "減緩HRT",
+      "found": true
+    },
+    {
+      "period": "20 % molasses",
+      "stage": 2,
+      "day": 20,
+      "remark": "恢復HRT",
+      "found": true
+    },
+    {
+      "period": "40 % molasses",
+      "stage": 1,
+      "day": 37,
+      "remark": "40%糖蜜",
+      "found": true
+    },
+    {
+      "period": "60 % molasses, S1 pH ≈ 6",
+      "stage": 1,
+      "day": 51,
+      "remark": "60%糖蜜",
+      "found": true
+    },
+    {
+      "period": "Feed-line fault",
+      "stage": 1,
+      "day": 67,
+      "remark": "更換進料管線",
+      "found": true
+    },
+    {
+      "period": "60 % molasses, S1 pH 5.5",
+      "stage": 1,
+      "day": 69,
+      "remark": "pH改5.5",
+      "found": true
+    },
+    {
+      "period": "20 % molasses",
+      "stage": 1,
+      "day": 15,
+      "remark": "20%糖蜜",
+      "found": true
+    },
+    {
+      "period": "40 % molasses",
+      "stage": 1,
+      "day": 37,
+      "remark": "40%糖蜜",
+      "found": true
+    },
+    {
+      "period": "60 % molasses",
+      "stage": 1,
+      "day": 51,
+      "remark": "60%糖蜜",
+      "found": true
+    }
+  ],
+  "soft_sensor": {
+    "inputs": [
+      "S1 pH",
+      "S1 ORP",
+      "S1 H₂ content",
+      "S1 CO₂ content",
+      "S1 Biogas rate",
+      "HPR",
+      "S2 pH",
+      "S2 ORP",
+      "S2 CH₄ content",
+      "S2 H₂ content",
+      "S2 CO₂ content",
+      "S2 N₂ content",
+      "S2 Biogas rate",
+      "MPR",
+      "Molasses",
+      "S2 HRT"
+    ],
+    "models": {
+      "Ridge": "alpha 3",
+      "RF": "200 trees, depth 3, leaf 3"
+    },
+    "chronological_split_day": 65,
+    "baseline": "previous real lab result carried forward"
+  },
+  "good_ranges": {
+    "high_production": "top quartile of observed production",
+    "within_period": "Spearman on values minus each operating period's mean",
+    "interval": "95 % moving-block bootstrap, block 3, inside periods, 1000 repeats, seed 42"
+  }
+}

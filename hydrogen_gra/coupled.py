@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import joblib
 from .data import resolve_workbook
-from .coupled_data import stage_pairs, build_coupled
+import pandas as pd
+from .coupled_data import stage_pairs, build_coupled, SELECTED
+from .coupled_importance import cross_stage_correlation
 from .coupled_evaluation import (
     evaluate_coupled,
     paired_block_bootstrap,
@@ -21,6 +23,9 @@ from .coupled_plots import (
     correlation_plots,
     acf_plot,
     benefit_plot,
+    importance_plot,
+    cross_stage_plots,
+    top_k_plot,
 )
 from .coupled_explain import explain_coupled
 
@@ -53,6 +58,14 @@ def run(
             residual = autocorrelation_table(
                 test, test.target_MPR - test[result.overall]
             )
+            cross = cross_stage_correlation(dataset, range(result.split))
+            fold_rankings = pd.concat(
+                [
+                    ranking.assign(fold=i + 1)
+                    for i, ranking in enumerate(result.fold_rankings)
+                ],
+                ignore_index=True,
+            )
             tables = {
                 "model_candidates": result.candidates,
                 "model_test_metrics": result.metrics,
@@ -60,6 +73,9 @@ def run(
                 "predictions": result.predictions,
                 "upstream_benefit": benefit,
                 "upstream_lag_associations": associations,
+                "cross_stage_correlation": cross,
+                "feature_importance_rate": result.ranking,
+                "fold_feature_rankings": fold_rankings,
                 "development_mpr_acf": acf,
                 "test_residual_acf": residual,
                 "feature_dictionary": dataset.dictionary,
@@ -84,7 +100,13 @@ def run(
                 "test_residual_acf",
                 "Held-out forecast-residual autocorrelation",
             )
+            importance_plot(result.ranking, folder)
+            cross_stage_plots(cross, folder)
+            top_k_plot(result, folder)
             explained = explain_coupled(result, folder)
+            explained_selected = explain_coupled(
+                result, folder, SELECTED, "selected_shap"
+            )
             chosen = result.selected.set_index("prediction_column").loc[result.overall]
             future = dataset.future_frame.copy()
             future = future[future.target_day.gt(dataset.frame.target_day.max())].copy()
@@ -133,6 +155,15 @@ def run(
                 ],
                 "overall_selected_by_CV": result.overall,
                 "explained_coupled_model": explained,
+                "explained_selected_model": explained_selected,
+                "selected_feature_configuration": result.selected.set_index(
+                    "configuration"
+                )
+                .loc[SELECTED, ["model", "history_days", "upstream_delay_days", "top_k", "selected_variables"]]
+                .to_dict(),
+                "fold_top_variables": [
+                    ranking.variable.tolist() for ranking in result.fold_rankings
+                ],
                 "folds": result.folds,
             }
             (folder / "provenance.json").write_text(
@@ -149,7 +180,7 @@ def run(
             )
             print(
                 result.selected[
-                    ["configuration", "model", "CV_MSE", "MSE", "R2"]
+                    ["configuration", "model", "top_k", "CV_MSE", "MSE", "R2"]
                 ].to_string(index=False),
                 flush=True,
             )

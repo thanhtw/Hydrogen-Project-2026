@@ -9,15 +9,17 @@ Compare **Feature** and **UseFeature** separately for **Hydrogen production rate
 
 - [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md): every feature-group figure/CSV, current scores, and what the results do and do not establish.
 - [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md): the next-day Methane forecasting experiment.
+- [SENSOR_DESIGN.md](SENSOR_DESIGN.md): which measurements a new sensor should cover, which variable values go with high production, and what each operating change did. Hypotheses for the next run.
 
 ## 0. Run all results with one command
 
-The project has exactly two result sets, and one pipeline produces both:
+The project has three result sets, and one pipeline produces all of them:
 
 | Step | Result folder | What it contains | Documentation |
 |---|---|---|---|
 | 1. Feature-group analysis | `results/feature_groups/` | Stage × Feature/UseFeature GRA, SHAP, variable scatters, five-model feature-count tables, prediction scatters, 3D timelines | [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md) |
-| 2. Coupled time series | `results/coupled_timeseries/` | Next-day Methane forecasts with upstream stage-1 inputs, forward validation, ablations, delay/ACF diagnostics, SHAP | [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md) |
+| 2. Coupled time series | `results/coupled_timeseries/` | Next-day Methane forecasts with upstream stage-1 inputs, forward validation, ablations, delay/ACF diagnostics, SHAP, cross-stage importance and selected-feature forecasts | [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md) |
+| 3. Sensor design | `results/sensor_design/` | Soft-sensor test for lab assays, good-value ranges with within-period checks, operating-change effects | [SENSOR_DESIGN.md](SENSOR_DESIGN.md) |
 
 **First time only:** install the project from the project folder, using the same Python you will run it with:
 
@@ -34,7 +36,7 @@ python -m hydrogen_gra.pipeline
 hydrogen-pipeline
 ```
 
-The run takes about 30 seconds. It reads the workbook once, runs step 1 and then step 2, and prints where every file went. It overwrites the existing files in `results/feature_groups/` and `results/coupled_timeseries/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
+The run takes about 75 seconds. It reads the workbook once, runs steps 1, 2 and 3 in order, and prints where every file went. It overwrites the existing files in `results/feature_groups/`, `results/coupled_timeseries/` and `results/sensor_design/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
 
 Common options:
 
@@ -42,12 +44,13 @@ Common options:
 python -m hydrogen_gra.pipeline --data Data/Data.xlsx     # choose the workbook explicitly
 python -m hydrogen_gra.pipeline --only feature_groups     # rerun only results/feature_groups
 python -m hydrogen_gra.pipeline --only coupled            # rerun only results/coupled_timeseries
+python -m hydrogen_gra.pipeline --only sensor_design      # rerun only results/sensor_design
 python -m hydrogen_gra.pipeline --keep-flagged-labels     # keep the remark-flagged day-58 value (Section 3)
 python -m hydrogen_gra.pipeline --no-shading              # no green bands in feature-group variable scatters
 python -m hydrogen_gra.pipeline --results out --artifacts out_internal   # write somewhere else
 ```
 
-Current expected output: **77 PNG + 28 CSV** in `results/feature_groups/` and **36 PNG + 26 CSV** in `results/coupled_timeseries/` (18 PNG + 13 CSV per input group). Check the code afterwards with:
+Current expected output: **77 PNG + 28 CSV** in `results/feature_groups/` and **50 PNG + 36 CSV** in `results/coupled_timeseries/` (25 PNG + 18 CSV per input group), and **13 PNG + 8 CSV** in `results/sensor_design/`. Check the code afterwards with:
 
 ```bash
 python -m pytest -q        # or: python -m unittest discover -s tests -v

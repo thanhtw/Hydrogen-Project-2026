@@ -15,6 +15,8 @@ CONFIGURATIONS = (
     "stage2_process",
     "stage2_both",
 )
+# Top-k stage-1 + stage-2 measurements chosen by fold-local importance ranking.
+SELECTED = "stage1_stage2_selected"
 CONFIG_LABELS = {
     "persistence": "Persistence",
     "mpr_history": "MPR history",
@@ -22,6 +24,7 @@ CONFIG_LABELS = {
     "stage2_hpr": "+ HPR",
     "stage2_process": "+ Process",
     "stage2_both": "+ Both",
+    SELECTED: "Selected S1+S2",
 }
 
 

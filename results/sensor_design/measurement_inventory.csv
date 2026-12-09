@@ -1,0 +1,27 @@
+variable,unit,type,measured_days,of_days
+S1 pH,,online measurement,81,81
+S1 ORP,mV,online measurement,81,81
+S1 H₂ content,%,online measurement,81,81
+S1 CO₂ content,%,online measurement,81,81
+S1 Biogas rate,L/d,online measurement,80,81
+HPR,L/L/d,online measurement,80,81
+S1 Inlet sugar,g/L,lab assay,35,81
+S1 Outlet sugar,g/L,lab assay,35,81
+S1 Sugar removal,%,lab assay,35,81
+S1 Inlet COD,g/L,lab assay,35,81
+S1 Outlet COD,g/L,lab assay,35,81
+S1 COD removal,%,lab assay,35,81
+S2 pH,,online measurement,81,81
+S2 ORP,mV,online measurement,81,81
+S2 CH₄ content,%,online measurement,81,81
+S2 H₂ content,%,online measurement,81,81
+S2 CO₂ content,%,online measurement,81,81
+S2 N₂ content,%,online measurement,81,81
+S2 Biogas rate,L/d,online measurement,81,81
+MPR,L/L/d,online measurement,81,81
+S2 HRT,h,operating setting,81,81
+S2 Outlet sugar,g/L,lab assay,35,81
+S2 Sugar removal,%,online measurement,35,81
+S2 Outlet COD,g/L,lab assay,35,81
+S2 COD removal,%,lab assay,35,81
+Molasses,%,operating setting,81,81

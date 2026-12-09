@@ -41,6 +41,64 @@
   ],
   "overall_selected_by_CV": "persistence",
   "explained_coupled_model": "stage2_both__Ridge",
+  "explained_selected_model": "stage1_stage2_selected__Ridge",
+  "selected_feature_configuration": {
+    "model": "Ridge",
+    "history_days": 2,
+    "upstream_delay_days": 3,
+    "top_k": 4.0,
+    "selected_variables": "S2 ORP; S2 H\u2082 content; S1 Outlet sugar; S2 Residual COD"
+  },
+  "fold_top_variables": [
+    [
+      "S1 CO\u2082 content",
+      "S2 H\u2082 content",
+      "S2 CH\u2084 content",
+      "S1 pH",
+      "S1 Outlet COD",
+      "S1 Residual COD",
+      "S2 Residual COD",
+      "HPR",
+      "S1 Residual sugar",
+      "S1 Outlet sugar",
+      "S2 pH",
+      "S1 H\u2082 content",
+      "S2 ORP",
+      "S2 Residual sugar"
+    ],
+    [
+      "S1 Outlet sugar",
+      "S1 pH",
+      "S1 Residual sugar",
+      "S2 ORP",
+      "S2 pH",
+      "S1 H\u2082 content",
+      "S1 CO\u2082 content",
+      "S2 Residual COD",
+      "S2 H\u2082 content",
+      "S1 Outlet COD",
+      "S2 Residual sugar",
+      "HPR",
+      "S1 Residual COD",
+      "S2 CH\u2084 content"
+    ],
+    [
+      "S2 ORP",
+      "S2 Residual COD",
+      "S1 Outlet sugar",
+      "S1 Residual sugar",
+      "S2 H\u2082 content",
+      "S2 pH",
+      "S1 Outlet COD",
+      "S1 H\u2082 content",
+      "S1 pH",
+      "S2 CH\u2084 content",
+      "S1 CO\u2082 content",
+      "S2 Residual sugar",
+      "S1 Residual COD",
+      "HPR"
+    ]
+  ],
   "folds": [
     {
       "fold": 1,
