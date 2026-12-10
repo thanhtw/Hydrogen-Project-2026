@@ -63,11 +63,11 @@ Các phân tích trong [SENSOR_DESIGN.md](SENSOR_DESIGN.md) gần với yêu c�
 
 | Câu hỏi của sáng chế | Phân tích đã có | Kết quả hiện tại |
 |---|---|---|
-| Cần đặt cảm biến mới ở đâu? | **A. Soft sensor**: thử ước lượng 6 chỉ tiêu COD/đường từ các cảm biến online | Không mô hình nào tốt hơn việc dùng lại kết quả phòng thí nghiệm gần nhất. Vì vậy cần **đo trực tiếp tải hữu cơ giữa hai bể** (liên hệ giữa hai giai đoạn r = +0,83). |
-| Giữ biến nào, theo chiều nào? | **B. Liên hệ trong từng giai đoạn vận hành** (đã loại xu hướng thời gian, có khoảng tin cậy bootstrap) | Giai đoạn 1: ORP âm hơn đi cùng H₂ cao hơn (ρ = −0,41); nước vào giàu đường/COD hơn đi cùng H₂ cao hơn (ρ = +0,39 / +0,28). Giai đoạn 2: ORP âm hơn đi cùng CH₄ cao hơn nhưng yếu (ρ = −0,24). |
+| Cần đặt cảm biến mới ở đâu? | **A. Soft sensor**: thử ước lượng 6 chỉ tiêu COD/đường từ các cảm biến online | Không mô hình nào tốt hơn việc dùng lại kết quả phòng thí nghiệm gần nhất (pilot: cũng không với COD). Vì vậy cần **đo trực tiếp tải hữu cơ giữa hai bể**. Hiệu suất loại bỏ giai đoạn 2 được tính từ chính giá trị đầu ra giai đoạn 1, nên không có nó thì không biết được tải của giai đoạn 2. (Liên hệ "r = +0,83" từng nêu phần lớn là do cách tính này, không phải bằng chứng độc lập.) |
+| Giữ biến nào, theo chiều nào? | **B. Liên hệ trong từng giai đoạn vận hành** (đã loại xu hướng thời gian, có khoảng tin cậy bootstrap) | Giai đoạn 1: ORP âm hơn đi cùng H₂ cao hơn (ρ = −0,41); nước vào giàu đường/COD hơn đi cùng H₂ cao hơn (ρ = +0,39 / +0,28). Giai đoạn 2: ORP âm hơn đi cùng CH₄ cao hơn nhưng yếu (ρ = −0,24). Ở pilot, pH (cả hai giai đoạn) và sinh khối VSS giai đoạn 1 mới là tín hiệu rõ nhất; chỉ có liên hệ S2 Sugar removal ↔ MPR có ý nghĩa ở cả hai quy mô. |
 | Điều kiện vận hành nào tốt nhất? | **C. So sánh trước/sau mỗi thay đổi vận hành** | H₂ cao nhất ở 60 % rỉ đường, pH ≈ 6 (8,6 L/L/d). Có dấu hiệu đánh đổi: CH₄ cao nhất đúng lúc H₂ giảm mạnh. |
 
-Tất cả kết quả trên vẫn chỉ là **giả thuyết** vì chỉ có một lần chạy. Bằng chứng mạnh nhất cho sáng chế sẽ là **một lần chạy xác nhận** theo các giả thuyết H1–H6 trong [SENSOR_DESIGN.md](SENSOR_DESIGN.md), ví dụ:
+Tất cả kết quả trên vẫn chỉ là **giả thuyết**: mỗi quy mô (phòng thí nghiệm 2 L + 2 L, pilot 60 L + 550 L) chỉ có một lần chạy, và nhiều kết quả của phòng thí nghiệm **không lặp lại** ở pilot (xem [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md#quy-mô-phòng-thí-nghiệm-và-quy-mô-pilot)). Bằng chứng mạnh nhất cho sáng chế sẽ là **một lần chạy xác nhận** theo các giả thuyết H1–H9 trong [SENSOR_DESIGN.md](SENSOR_DESIGN.md), ví dụ:
 
 - lắp cảm biến tải hữu cơ online giữa hai bể và so sánh với vận hành thông thường;
 - xen kẽ các khối pH 6,0 và 5,5 mà không thay đổi thiết bị.
@@ -96,6 +96,10 @@ Phần D của [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md) dùng GRA và SHAP đ�
 - **Cảm biến cần tích hợp trước**: thiết bị phân tích COD/đường online **giữa hai bể** (đầu ra giai đoạn 1 / đầu vào giai đoạn 2), kèm một thiết bị ở **nguồn cấp** để tính hiệu suất loại bỏ. Các tín hiệu của thiết bị giữa hai bể chiếm 54 % tỷ lệ quan trọng của HPR và 35 % của MPR, và phần A cho thấy không ước lượng được chúng từ các cảm biến hiện có.
 - Thiết bị phân tích đầu ra giai đoạn 2 xếp hạng cao với MPR nhưng chỉ do xu hướng, nên cần kiểm chứng trước khi dựa vào.
 
+**Ở quy mô pilot** (29 ngày): tín hiệu quan trọng nhất là S1 COD removal, pH S1, VSS S1 (HPR) và pH S2, COD đầu ra S1, VSS S2 (MPR). Thứ tự các tín hiệu chung **không lặp lại** giữa hai quy mô (ρ = −0,64 với HPR, −0,07 với MPR). Điều duy nhất lặp lại là **thiết bị phân tích COD/đường giữa hai bể là ưu tiên 1 ở cả hai quy mô**. Pilot còn đề xuất thêm cảm biến sinh khối (VSS) giai đoạn 1.
+
+Điều này quan trọng cho hồ sơ sáng chế: **không nên dựa vào một thứ hạng GRA/SHAP cụ thể** làm lập luận, vì nó thay đổi theo lần chạy. Lập luận vững hơn là vị trí cảm biến được chọn nhất quán ở hai quy mô.
+
 Trong hồ sơ sáng chế, kết quả này phù hợp để **giải thích vì sao chọn vị trí cảm biến** trong bản mô tả. Nó vẫn chưa phải bằng chứng hiệu quả: điều đó cần lần chạy xác nhận (H1).
 
 ## 7. Cách trình bày GRA và SHAP trong hồ sơ
@@ -110,9 +114,9 @@ Nên giữ, với vai trò hỗ trợ:
 ## 8. Tóm tắt
 
 - GRA và SHAP: **không cần** cho claims, **không đủ** làm bằng chứng hiệu quả, nhưng **hữu ích để xếp hạng biến và chọn cảm biến tích hợp trước** (phần D).
-- Kết quả: cảm biến mới cần tích hợp trước là thiết bị phân tích COD/đường giữa hai bể (và ở nguồn cấp); trong các cảm biến đã có, đầu dò ORP (nhất là ORP S2 cho metan) là tín hiệu online quan trọng nhất.
+- Kết quả: cảm biến mới cần tích hợp trước là thiết bị phân tích COD/đường giữa hai bể, ở cả quy mô phòng thí nghiệm và pilot. Thiết bị ở nguồn cấp (phòng thí nghiệm) và cảm biến sinh khối VSS giai đoạn 1 (pilot) là ứng viên tiếp theo. Trong các cảm biến đã có, ORP là chỉ báo rõ nhất ở phòng thí nghiệm và pH là chỉ báo rõ nhất ở pilot; cả hai nên được ghi liên tục.
 - Nội dung cần cho sáng chế: vị trí cảm biến, chiều và khoảng giá trị của biến vận hành, và hiệu quả đo được so với vận hành thông thường.
-- Bước tiếp theo quan trọng nhất: **thiết kế và thực hiện lần chạy xác nhận** dựa trên H1–H6.
+- Bước tiếp theo quan trọng nhất: **thiết kế và thực hiện lần chạy xác nhận** dựa trên H1–H9, tốt nhất ở quy mô pilot với thời gian ≥ 60 ngày và nắp bể kín khí ngay từ đầu.
 
 ## Tài liệu liên quan
 

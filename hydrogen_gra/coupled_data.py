@@ -1,11 +1,10 @@
 """Causal daily features and exact run/day alignment for a two-stage forecast."""
 
 from dataclasses import dataclass
-import re
 import numpy as np
 import pandas as pd
 import openpyxl
-from .data import load_stage_groups
+from .data import load_stage_groups, scale_key, SCALES, corrected_header
 from .names import chart_feature_name
 
 CONFIGURATIONS = (
@@ -59,12 +58,9 @@ class CoupledDataset:
 def stage_pairs(path, exclude_flagged=True):
     paired = {}
     for data in load_stage_groups(path, exclude_flagged):
-        key = (
-            re.sub(
-                r"1st stage|2nd stage|2sd stage|stage\s*[12]", "", data.sheet.lower()
-            ).strip(" _-")
-            or "two_stage"
-        )
+        # Pair the two stages of one scale; a legacy workbook has one pair.
+        prefixed = any(data.sheet.lower().startswith(p) for p in SCALES)
+        key = scale_key(data.sheet) if prefixed else "two_stage"
         if data.stage in paired.setdefault(key, {}):
             raise ValueError("Ambiguous stage pair: " + key)
         paired[key][data.stage] = data
@@ -81,7 +77,7 @@ def raw_measurements(path, dataset):
     for cell in sheet[2]:
         if cell.value is None:
             continue
-        key = f"{cell.column_letter}: {str(cell.value).strip()}"
+        key = f"{cell.column_letter}: {corrected_header(dataset.stage, cell.value)}"
         values = [sheet.cell(int(row), cell.column).value for row in raw.excel_row]
         raw[key] = pd.to_numeric(pd.Series(values), errors="coerce").to_numpy()
     return raw.replace([np.inf, -np.inf], np.nan)

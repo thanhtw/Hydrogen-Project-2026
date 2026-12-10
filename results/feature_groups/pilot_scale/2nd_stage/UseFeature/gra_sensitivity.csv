@@ -1,0 +1,3 @@
+﻿Feature,minmax_mean_rank,minmax_mean_grey_grade,minmax_rank,minmax_grey_grade,pearson_r,rank_change
+COD,1,0.7960001210911847,1,0.7006979039916036,0.5952193129380624,0
+Sugar,2,0.7579033318810415,2,0.6408706193563046,0.32119822395095593,0

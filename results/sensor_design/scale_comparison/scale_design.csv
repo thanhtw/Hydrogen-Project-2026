@@ -1,0 +1,14 @@
+﻿item,Lab scale (2 L + 2 L),Pilot scale (60 L + 550 L)
+stage-1 working volume (L),2,60
+stage-2 working volume (L),2,550
+stage-2 / stage-1 volume,1.0,9.166666666666666
+analysed days,0–80 (81 days),0–28 (29 days)
+lab-assay days,35,15
+median days between assays,2.0,2.0
+feed sugar (g/L),16.7–30.0,20.0–20.0
+feed COD (g/L),20.6–29.0,28.3–29.8
+settings changed,S2 HRT 60 → 144 h; S2 HRT 144 → 64 h; Molasses 20 → 40 %; Molasses 40 → 60 %; Feed-line fault; S1 pH 6 → 5.5,Lids sealed (leaks fixed); Antifoam 0.25 → 0.05 ml/L; No NaHCO₃ buffer
+operating periods,7,3
+signals only at this scale,"S1 CO₂ content, S2 H₂ content, S2 CO₂ content, S2 N₂ content, S2 HRT, Molasses","S1 Temperature, S1 VSS, S2 Temperature, S2 VSS, Antifoam"
+S1 temperature (°C),not recorded,37.2
+VSS,not recorded,every assay day

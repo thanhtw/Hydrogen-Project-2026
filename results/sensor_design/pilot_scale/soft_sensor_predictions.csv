@@ -1,0 +1,91 @@
+assay,sensor_to_replace,day,Period,measured,carry_forward,Ridge_leave_one_period_out,Ridge_chronological,RF_leave_one_period_out,RF_chronological
+S1 Outlet sugar,Between-stage COD/sugar analyser,0,"Start-up, lid leaks",5.7,,,,,
+S1 Outlet sugar,Between-stage COD/sugar analyser,2,"Start-up, lid leaks",1.81,5.7,,,,
+S1 Outlet sugar,Between-stage COD/sugar analyser,4,"Start-up, lid leaks",1.73,1.81,,,,
+S1 Outlet sugar,Between-stage COD/sugar analyser,6,"Start-up, lid leaks",1.72,1.73,,,,
+S1 Outlet sugar,Between-stage COD/sugar analyser,8,"Start-up, lid leaks",1.74,1.72,,,,
+S1 Outlet sugar,Between-stage COD/sugar analyser,10,"Start-up, lid leaks",1.8,1.74,,,,
+S1 Outlet sugar,Between-stage COD/sugar analyser,12,"Sealed, antifoam 0.25 ml/L",1.97,1.8,-0.3860632249939142,,2.338627380952381,
+S1 Outlet sugar,Between-stage COD/sugar analyser,14,"Sealed, antifoam 0.25 ml/L",2.83,1.97,-0.5168862741520015,,2.250647023809524,
+S1 Outlet sugar,Between-stage COD/sugar analyser,16,"Sealed, antifoam 0.25 ml/L",2.02,2.83,1.3017576135359517,,2.3917082142857145,
+S1 Outlet sugar,Between-stage COD/sugar analyser,18,"Sealed, antifoam 0.25 ml/L",2.38,2.02,1.4081855105750831,,2.4436583333333335,
+S1 Outlet sugar,Between-stage COD/sugar analyser,20,"Sealed, antifoam 0.25 ml/L",2.01,2.38,0.9802619185890642,,2.322222261904762,
+S1 Outlet sugar,Between-stage COD/sugar analyser,22,Antifoam 0.05 ml/L,2.38,2.01,1.9928461263515211,1.9928461263515211,2.4254007683982683,2.4254007683982683
+S1 Outlet sugar,Between-stage COD/sugar analyser,24,Antifoam 0.05 ml/L,2.55,2.38,2.1506966908448977,2.1506966908448977,2.450455173160173,2.450455173160173
+S1 Outlet sugar,Between-stage COD/sugar analyser,26,Antifoam 0.05 ml/L,2.49,2.55,2.632245116468982,2.632245116468982,2.367446720779221,2.367446720779221
+S1 Outlet sugar,Between-stage COD/sugar analyser,28,Antifoam 0.05 ml/L,2.57,2.49,1.777089982252007,1.777089982252007,2.4497768398268396,2.4497768398268396
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,0,"Start-up, lid leaks",71.50000000000001,,,,,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,2,"Start-up, lid leaks",90.95,71.50000000000001,,,,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,4,"Start-up, lid leaks",91.35,90.95,,,,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,6,"Start-up, lid leaks",91.4,91.35,,,,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,8,"Start-up, lid leaks",91.3,91.4,,,,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,10,"Start-up, lid leaks",90.99999999999999,91.3,,,,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,12,"Sealed, antifoam 0.25 ml/L",90.15,90.99999999999999,101.93031612496955,,88.31058809523809,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,14,"Sealed, antifoam 0.25 ml/L",85.85000000000001,90.15,102.58443137075997,,88.68546071428571,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,16,"Sealed, antifoam 0.25 ml/L",89.9,85.85000000000001,93.49121193232023,,88.12031666666667,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,18,"Sealed, antifoam 0.25 ml/L",88.1,89.9,92.95907244712457,,87.82563511904762,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,20,"Sealed, antifoam 0.25 ml/L",89.95,88.1,95.09869040705466,,88.37987023809524,
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,22,Antifoam 0.05 ml/L,88.1,89.95,90.03576936824238,90.03576936824238,87.9083976461039,87.9083976461039
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,24,Antifoam 0.05 ml/L,87.25,88.1,89.24651654577549,89.24651654577549,87.78312562229438,87.78312562229438
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,26,Antifoam 0.05 ml/L,87.55,87.25,86.8387744176551,86.8387744176551,88.14657621753247,88.14657621753247
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,28,Antifoam 0.05 ml/L,87.14999999999999,87.55,91.11455008873995,91.11455008873995,87.78651728896104,87.78651728896104
+S1 Outlet COD,Between-stage COD/sugar analyser,0,"Start-up, lid leaks",24.13,,,,,
+S1 Outlet COD,Between-stage COD/sugar analyser,2,"Start-up, lid leaks",23.73,24.13,,,,
+S1 Outlet COD,Between-stage COD/sugar analyser,4,"Start-up, lid leaks",23.73,23.73,,,,
+S1 Outlet COD,Between-stage COD/sugar analyser,6,"Start-up, lid leaks",22.27,23.73,,,,
+S1 Outlet COD,Between-stage COD/sugar analyser,8,"Start-up, lid leaks",24.47,22.27,,,,
+S1 Outlet COD,Between-stage COD/sugar analyser,10,"Start-up, lid leaks",22.73,24.47,,,,
+S1 Outlet COD,Between-stage COD/sugar analyser,12,"Sealed, antifoam 0.25 ml/L",23.0,22.73,23.24680599170834,,24.26285630952381,
+S1 Outlet COD,Between-stage COD/sugar analyser,14,"Sealed, antifoam 0.25 ml/L",23.13,23.0,23.361614832617608,,24.313547142857143,
+S1 Outlet COD,Between-stage COD/sugar analyser,16,"Sealed, antifoam 0.25 ml/L",22.8,23.13,23.61245620855837,,23.916109523809524,
+S1 Outlet COD,Between-stage COD/sugar analyser,18,"Sealed, antifoam 0.25 ml/L",24.2,22.8,24.281523352172833,,24.415449166666665,
+S1 Outlet COD,Between-stage COD/sugar analyser,20,"Sealed, antifoam 0.25 ml/L",24.33,24.2,24.254524129051834,,24.454129523809524,
+S1 Outlet COD,Between-stage COD/sugar analyser,22,Antifoam 0.05 ml/L,25.13,24.33,24.756684325433316,24.756684325433316,23.82409623917749,23.82409623917749
+S1 Outlet COD,Between-stage COD/sugar analyser,24,Antifoam 0.05 ml/L,25.33,25.13,24.07945915898545,24.07945915898545,23.832477965367964,23.832477965367964
+S1 Outlet COD,Between-stage COD/sugar analyser,26,Antifoam 0.05 ml/L,24.8,25.33,23.910296225613212,23.910296225613212,23.772311477272726,23.772311477272726
+S1 Outlet COD,Between-stage COD/sugar analyser,28,Antifoam 0.05 ml/L,24.73,24.8,24.716554158914793,24.716554158914793,23.838837965367965,23.838837965367965
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,0,"Start-up, lid leaks",14.614295824486915,,,,,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,2,"Start-up, lid leaks",16.02972399150743,14.614295824486915,,,,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,4,"Start-up, lid leaks",16.02972399150743,16.02972399150743,,,,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,6,"Start-up, lid leaks",23.021085378499826,16.02972399150743,,,,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,8,"Start-up, lid leaks",15.416522640857245,23.021085378499826,,,,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,10,"Start-up, lid leaks",21.431040442447287,15.416522640857245,,,,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,12,"Sealed, antifoam 0.25 ml/L",21.795307718463107,21.431040442447287,21.049115695021694,,16.70438874803907,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,14,"Sealed, antifoam 0.25 ml/L",21.353281196871816,21.795307718463107,19.96775312022627,,16.663136410954102,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,16,"Sealed, antifoam 0.25 ml/L",22.475348520911254,21.353281196871816,19.079821410432732,,16.83749886953472,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,18,"Sealed, antifoam 0.25 ml/L",16.030534351145043,22.475348520911254,17.727305493972224,,16.58286505099965,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,20,"Sealed, antifoam 0.25 ml/L",15.579458709229707,16.030534351145043,16.868029930584544,,16.65599383563983,
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,22,Antifoam 0.05 ml/L,12.803608605135327,15.579458709229707,13.932713597623843,13.932713597623843,17.83447306449967,17.83447306449967
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,24,Antifoam 0.05 ml/L,15.057008718980555,12.803608605135327,16.55934676754905,16.55934676754905,17.80566718267209,17.80566718267209
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,26,Antifoam 0.05 ml/L,16.834339369550637,15.057008718980555,17.668040841567304,17.668040841567304,17.776722459140625,17.776722459140625
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,28,Antifoam 0.05 ml/L,17.069081153588193,16.834339369550637,13.435685711317333,13.435685711317333,17.593167798849336,17.593167798849336
+S2 Outlet COD,S2 outlet COD/sugar analyser,0,"Start-up, lid leaks",20.8,,,,,
+S2 Outlet COD,S2 outlet COD/sugar analyser,2,"Start-up, lid leaks",21.47,20.8,,,,
+S2 Outlet COD,S2 outlet COD/sugar analyser,4,"Start-up, lid leaks",21.13,21.47,,,,
+S2 Outlet COD,S2 outlet COD/sugar analyser,6,"Start-up, lid leaks",21.13,21.13,,,,
+S2 Outlet COD,S2 outlet COD/sugar analyser,8,"Start-up, lid leaks",19.93,21.13,,,,
+S2 Outlet COD,S2 outlet COD/sugar analyser,10,"Start-up, lid leaks",15.6,19.93,,,,
+S2 Outlet COD,S2 outlet COD/sugar analyser,12,"Sealed, antifoam 0.25 ml/L",19.33,15.6,15.755116969993487,,18.76325619047619,
+S2 Outlet COD,S2 outlet COD/sugar analyser,14,"Sealed, antifoam 0.25 ml/L",16.73,19.33,14.56393961165215,,18.70451452380952,
+S2 Outlet COD,S2 outlet COD/sugar analyser,16,"Sealed, antifoam 0.25 ml/L",13.87,16.73,16.3527917231053,,18.853023214285713,
+S2 Outlet COD,S2 outlet COD/sugar analyser,18,"Sealed, antifoam 0.25 ml/L",18.27,13.87,16.14105288964383,,18.344706309523808,
+S2 Outlet COD,S2 outlet COD/sugar analyser,20,"Sealed, antifoam 0.25 ml/L",18.33,18.27,16.649887633601697,,18.29515023809524,
+S2 Outlet COD,S2 outlet COD/sugar analyser,22,Antifoam 0.05 ml/L,17.0,18.33,18.059498266075202,18.059498266075202,18.708249556277057,18.708249556277057
+S2 Outlet COD,S2 outlet COD/sugar analyser,24,Antifoam 0.05 ml/L,16.47,17.0,18.136042776827548,18.136042776827548,18.952607056277056,18.952607056277056
+S2 Outlet COD,S2 outlet COD/sugar analyser,26,Antifoam 0.05 ml/L,16.4,16.47,20.711385646093728,20.711385646093728,19.62890765151515,19.62890765151515
+S2 Outlet COD,S2 outlet COD/sugar analyser,28,Antifoam 0.05 ml/L,14.47,16.4,18.00276010819193,18.00276010819193,19.027070746753246,19.027070746753246
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,0,"Start-up, lid leaks",13.80024865312888,,,,,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,2,"Start-up, lid leaks",9.52380952380953,13.80024865312888,,,,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,4,"Start-up, lid leaks",10.956595027391494,9.52380952380953,,,,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,6,"Start-up, lid leaks",5.1189941625505195,10.956595027391494,,,,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,8,"Start-up, lid leaks",18.553330608908865,5.1189941625505195,,,,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,10,"Start-up, lid leaks",31.3682358117026,18.553330608908865,,,,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,12,"Sealed, antifoam 0.25 ml/L",15.95652173913044,31.3682358117026,31.802579365014925,,23.737571156822032,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,14,"Sealed, antifoam 0.25 ml/L",27.669693039342842,15.95652173913044,37.43072989747718,,24.638330997394007,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,16,"Sealed, antifoam 0.25 ml/L",39.16666666666667,27.669693039342842,30.58641082369629,,23.615124252197425,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,18,"Sealed, antifoam 0.25 ml/L",24.504132231404956,39.16666666666667,33.36929648646168,,26.21699905184384,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,20,"Sealed, antifoam 0.25 ml/L",24.66091245376079,24.504132231404956,31.26713071401352,,26.97325681864619,
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,22,Antifoam 0.05 ml/L,32.35177079188221,24.66091245376079,27.394223124643858,27.394223124643858,20.93591544042331,20.93591544042331
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,24,Antifoam 0.05 ml/L,34.978286616660085,32.35177079188221,24.573885389451252,24.573885389451252,19.95415202910105,19.95415202910105
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,26,Antifoam 0.05 ml/L,33.870967741935495,34.978286616660085,12.690064292389886,12.690064292389886,16.853531668343056,16.853531668343056
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,28,Antifoam 0.05 ml/L,41.488071168621104,33.870967741935495,27.542486474565525,27.542486474565525,19.217964052749398,19.217964052749398

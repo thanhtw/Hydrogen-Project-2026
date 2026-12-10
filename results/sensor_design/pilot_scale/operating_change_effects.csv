@@ -1,0 +1,7 @@
+change,day,target,window_days,mean_before,mean_after,difference,relative_change_percent,ci_lower,ci_upper,caution
+Lids sealed (leaks fixed),12,HPR,5,3.1222632266666643,5.224164536666665,2.1019013100000006,67.3197984093095,1.6516195866666634,3.547745606666675,"One change, one run; also confounded with time and any simultaneous change"
+Lids sealed (leaks fixed),12,MPR,5,0.48190256000000053,0.5966794054545452,0.1147768454545447,23.817438416294067,-0.07411561454545501,0.18196311818181732,"One change, one run; also confounded with time and any simultaneous change"
+Antifoam 0.25 → 0.05 ml/L,22,HPR,5,4.101633466666672,2.610785799999996,-1.4908476666666761,-36.34765706839872,-1.8581291666666724,-1.3578392333333325,"One change, one run; also confounded with time and any simultaneous change"
+Antifoam 0.25 → 0.05 ml/L,22,MPR,5,0.728443610909091,0.7887035890909081,0.06025997818181705,8.272428679361067,-0.022384727272728222,0.11829346545454555,"One change, one run; also confounded with time and any simultaneous change"
+No NaHCO₃ buffer,26,HPR,5,2.7998566666666793,2.6563225555555507,-0.14353411111112857,-5.126480680956091,-0.3620605111111206,0.10348495555553372,"One change, one run; also confounded with time and any simultaneous change"
+No NaHCO₃ buffer,26,MPR,5,0.7853142472727261,0.7702436424242425,-0.01507060484848366,-1.9190540475766849,-0.018564655757575155,0.0118565624242436,"One change, one run; also confounded with time and any simultaneous change"

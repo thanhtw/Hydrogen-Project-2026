@@ -44,7 +44,25 @@ def run(
             folder.mkdir(parents=True, exist_ok=True)
             internal = Path(artifacts) / pair / group
             internal.mkdir(parents=True, exist_ok=True)
-            dataset = build_coupled(source, pair, first, second, group)
+            try:
+                dataset = build_coupled(source, pair, first, second, group)
+            except ValueError as error:
+                # A short run (the 29-day pilot) cannot support forward
+                # validation plus a held-out test; record why, do not fit.
+                days = int(second.frame.groupby("run_id").size().max())
+                note = {
+                    "pair": pair,
+                    "group": group,
+                    "sheets": [first.sheet, second.sheet],
+                    "status": "not run",
+                    "reason": str(error),
+                    "longest_run_days": days,
+                    "required": "at least 30 matched next-day forecasts after 6 days of history/delay",
+                }
+                (folder / "not_run.json").write_text(json.dumps(note, indent=2, ensure_ascii=False), encoding="utf-8")
+                print(f"{pair}/{group}: not run ({error})", flush=True)
+                summaries.append({"pair": pair, "group": group, "selected": None, "status": "not run", "reason": str(error)})
+                continue
             print(
                 f"{pair}/{group}: {len(dataset.frame)} matched forecasts; selecting by forward validation",
                 flush=True,
@@ -171,6 +189,7 @@ def run(
             )
             summaries.append(
                 {
+                    "pair": pair,
                     "group": group,
                     "selected": result.overall,
                     "rows": len(dataset.frame),

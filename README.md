@@ -5,7 +5,16 @@
 The connected next-day Methane-production experiment is implemented separately: [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). Run `python -m hydrogen_gra.coupled` alone for chronological validation, upstream ablations, delay diagnostics, SHAP, individual figures and CSV results. Its current overall validation choice is persistence; UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established. The retrospective results below retain their original evaluation scope.
 
 
-Compare **Feature** and **UseFeature** separately for **Hydrogen production rate** in stage 1 and **Methane production rate** in stage 2. The current workflow exports individual GRA/SHAP/variable charts, five-model feature-count comparisons, CSV tables, per-model prediction scatters, an R² model comparison and a 3D production timeline.
+**Data.** The workbook `Data/Data-v2.xlsx` holds two two-stage runs:
+
+| Scale | Sheets | Reactors (working volume) | Run used | Lab-assay days |
+|---|---|---|---|---:|
+| Lab scale | `Lab scale (2L)_1st stage`, `Lab scale (2L)_2nd stage` | 2 L + 2 L | days 0–80 (81 days) | 35 |
+| Pilot scale | `Pilot scale_1st stage`, `Pilot scale_2nd stage` | 60 L + 550 L | days 0–28 of the official run (29 days); a failed 5-day start before it is excluded | 15 |
+
+The lab sheets are identical to the earlier `Data/Data.xlsx`, so every lab-scale number is unchanged. Working volumes are back-calculated (production in L/d ÷ production in L/L/d, constant on every day). The pilot stage-1 sheet reuses the stage-2 template: its gas columns read `CH4 conetnt` and `Methane production rate`, but they hold the H₂ share and the hydrogen production of the acidogenic reactor. The loader renames those headers (values untouched) and records the change as `header_corrections`. **How the two scales differ, and which conclusions carry over, is explained in [SENSOR_DESIGN.md § Lab scale vs pilot scale](SENSOR_DESIGN.md#lab-scale-vs-pilot-scale).**
+
+Compare **Feature** and **UseFeature** separately for **Hydrogen production rate** in stage 1 and **Methane production rate** in stage 2, at each scale. The current workflow exports individual GRA/SHAP/variable charts, five-model feature-count comparisons, CSV tables, per-model prediction scatters, an R² model comparison and a 3D production timeline.
 
 - [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md): every feature-group figure/CSV, current scores, and what the results do and do not establish.
 - [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md): the next-day Methane forecasting experiment.
@@ -19,9 +28,9 @@ The project has three result sets, and one pipeline produces all of them:
 
 | Step | Result folder | What it contains | Documentation |
 |---|---|---|---|
-| 1. Feature-group analysis | `results/feature_groups/` | Stage × Feature/UseFeature GRA, SHAP, variable scatters, five-model feature-count tables, prediction scatters, 3D timelines | [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md) |
-| 2. Coupled time series | `results/coupled_timeseries/` | Next-day Methane forecasts with upstream stage-1 inputs, forward validation, ablations, delay/ACF diagnostics, SHAP, cross-stage importance and selected-feature forecasts | [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md) |
-| 3. Sensor design | `results/sensor_design/` | Monitoring dataset of every sensor signal (`sensor_dataset.csv`/`.xlsx`), soft-sensor test for lab assays, good-value ranges with within-period checks, operating-change effects, GRA + SHAP sensor-signal importance (lab assays interpolated as in the example paper) and sensor priority | [SENSOR_DESIGN.md](SENSOR_DESIGN.md) |
+| 1. Feature-group analysis | `results/feature_groups/<scale>/<stage>/` | Scale × stage × Feature/UseFeature GRA, SHAP, variable scatters, five-model feature-count tables, prediction scatters, 3D timelines | [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md) |
+| 2. Coupled time series | `results/coupled_timeseries/lab_scale/` | Lab scale only (the 29-day pilot run is too short; `pilot_scale/*/not_run.json` records why). Next-day Methane forecasts with upstream stage-1 inputs, forward validation, ablations, delay/ACF diagnostics, SHAP, cross-stage importance and selected-feature forecasts | [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md) |
+| 3. Sensor design | `results/sensor_design/<scale>/` and `scale_comparison/` | Per scale: monitoring dataset of every sensor signal (`sensor_dataset.csv`/`.xlsx`), soft-sensor test for lab assays, good-value ranges with within-period checks, operating-change effects, GRA + SHAP sensor-signal importance (lab assays interpolated as in the example paper) and sensor priority. Plus the lab-vs-pilot comparison | [SENSOR_DESIGN.md](SENSOR_DESIGN.md) |
 
 **First time only:** install the project from the project folder, using the same Python you will run it with:
 
@@ -38,12 +47,12 @@ python -m hydrogen_gra.pipeline
 hydrogen-pipeline
 ```
 
-The run takes about 95 seconds. It reads the workbook once, runs steps 1, 2 and 3 in order, and prints where every file went. It overwrites the existing files in `results/feature_groups/`, `results/coupled_timeseries/` and `results/sensor_design/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV/XLSX counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
+The run takes about 2½ minutes. It reads the workbook once, runs steps 1, 2 and 3 in order, and prints where every file went. It overwrites the existing files in `results/feature_groups/`, `results/coupled_timeseries/` and `results/sensor_design/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV/XLSX counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
 
 Common options:
 
 ```bash
-python -m hydrogen_gra.pipeline --data Data/Data.xlsx     # choose the workbook explicitly
+python -m hydrogen_gra.pipeline --data Data/Data-v2.xlsx  # choose the workbook explicitly
 python -m hydrogen_gra.pipeline --only feature_groups     # rerun only results/feature_groups
 python -m hydrogen_gra.pipeline --only coupled            # rerun only results/coupled_timeseries
 python -m hydrogen_gra.pipeline --only sensor_design      # rerun only results/sensor_design
@@ -52,7 +61,10 @@ python -m hydrogen_gra.pipeline --no-shading              # no green bands in fe
 python -m hydrogen_gra.pipeline --results out --artifacts out_internal   # write somewhere else
 ```
 
-Current expected output: **77 PNG + 28 CSV** in `results/feature_groups/` and **50 PNG + 36 CSV** in `results/coupled_timeseries/` (25 PNG + 18 CSV per input group), and **18 PNG + 13 CSV + 1 XLSX** in `results/sensor_design/` (including the monitoring dataset `sensor_dataset.csv`/`.xlsx`). Check the code afterwards with:
+Current expected output from `Data/Data-v2.xlsx`:
+- `results/feature_groups/`: **151 PNG + 56 CSV**, i.e. lab 77 + 28 and pilot 74 + 28.
+- `results/coupled_timeseries/`: **50 PNG + 36 CSV**, lab scale only (25 PNG + 18 CSV per input group).
+- `results/sensor_design/`: **39 PNG + 33 CSV + 2 XLSX**, i.e. lab 18 + 13 + 1, pilot 18 + 13 + 1, and `scale_comparison/` 3 + 7. Each scale includes its monitoring dataset `sensor_dataset.csv`/`.xlsx`. Check the code afterwards with:
 
 ```bash
 python -m pytest -q        # or: python -m unittest discover -s tests -v
@@ -75,24 +87,28 @@ python -m hydrogen_gra.feature_sweep
 
 Both commands accept `--data`, `--output`, `--artifacts` and `--keep-flagged-labels`. Default outputs are `results/feature_groups/` and internal provenance/models under `.analysis/feature_groups/`. The full workflow additionally accepts `--no-shading` for variable scatter plots. The ML-only command does not import SHAP. `--keep-flagged-labels` reproduces the earlier behavior that used remark-flagged production values (see Section 3); it is off by default.
 
-The source workbook is `Data/Data.xlsx` unless `--data PATH` names another file. The actual absolute path is printed and its SHA-256 is recorded. No source file is copied or renamed. A missing workbook is an error.
+The source workbook is `Data/Data-v2.xlsx` (or, if it is absent, `Data/Data.xlsx`) unless `--data PATH` names another file. Sheets named `Lab scale…` / `Pilot scale…` are grouped by scale; a workbook with unprefixed `1st stage` / `2nd stage` sheets is treated as the lab scale and written without the scale folder. The actual absolute path is printed and its SHA-256 is recorded. No source file is copied or renamed. A missing workbook is an error.
 
 ```bash
-python -m hydrogen_gra --data Data/Data.xlsx
+python -m hydrogen_gra --data Data/Data-v2.xlsx
 ```
 
 Row 1 specifies `Feature`, `UseFeature` and `Label`; row 2 contains names/units. Group membership follows those markers exactly. UseFeature is not combined with Feature or assumed to contain only daily differences. Numeric cultivation time identifies observations, original row order is preserved, and a time reset identifies a separate run. The response is Hydrogen production rate for stage 1 and Methane production rate for stage 2.
 
 ## 2. Current analyses and output counts
 
-| Stage | Response | Input group | Inputs | Retained observations | PNGs | CSVs |
-|---|---|---|---:|---:|---:|---:|
-| 1 | Hydrogen production rate | Feature | 5 | 78 | 18 | 7 |
-| 1 | Hydrogen production rate | UseFeature | 7 | 78 | 20 | 7 |
-| 2 | Methane production rate | Feature | 6 | 79 | 19 | 7 |
-| 2 | Methane production rate | UseFeature | 7 | 79 | 20 | 7 |
+| Scale | Stage | Response | Input group | Inputs | Retained observations | PNGs | CSVs |
+|---|---|---|---|---:|---:|---:|---:|
+| Lab | 1 | Hydrogen production rate | Feature | 5 | 78 | 18 | 7 |
+| Lab | 1 | Hydrogen production rate | UseFeature | 7 | 78 | 20 | 7 |
+| Lab | 2 | Methane production rate | Feature | 6 | 79 | 19 | 7 |
+| Lab | 2 | Methane production rate | UseFeature | 7 | 79 | 20 | 7 |
+| Pilot | 1 | Hydrogen production rate | Feature | 5 | 29 | 18 | 7 |
+| Pilot | 1 | Hydrogen production rate | UseFeature | 6 | 29 | 19 | 7 |
+| Pilot | 2 | Methane production rate | Feature | 9 | 29 | 22 | 7 |
+| Pilot | 2 | Methane production rate | UseFeature | 2 | 29 | 15 | 7 |
 
-The current two-sheet workbook produces **77 individual PNG figures and 28 CSV files**. Counts follow the actual workbook if sheets, markers or run counts change. Each image contains one chart/table. There are no ZIP, PDF or slide exports.
+The four-sheet workbook produces **151 individual PNG figures and 56 CSV files**. The pilot stage-2 sheet marks its daily differences (ΔCH₄, ΔpH1, ΔpH2, ΔORP) as `Feature`, so its UseFeature group holds only the two removal percentages. The markers are followed exactly. Counts follow the actual workbook if sheets, markers or run counts change. Each image contains one chart/table. There are no ZIP, PDF or slide exports.
 
 ## 3. Preprocessing and experimental names
 
@@ -100,7 +116,9 @@ The loader retains numeric measured Labels, including zeros; it does not interpo
 
 **Remark-flagged production values.** The loader reads the operator remark column (`備註`) and flags a row when its remark declares missing data (`數據缺失`, `缺失`, "missing data"). In the current workbook exactly one row is flagged: stage 1, Excel row 61, day 58, remark `排氣管線未接，數據缺失` ("exhaust line not connected, data missing"). Its biogas rate was entered by hand (43.55 L/d, whereas the meter difference is 6.82 L/d), so its Hydrogen production rate is not a measurement. By default the flagged Label is treated as missing. The row's measured inputs still take part in within-run interpolation, but the day is not a training or test observation. Process remarks such as `pH改5.5` or `酸劑管線洩漏` (acid line leak) do not flag a row. Flagged rows and their remarks are recorded in `analysis.json` under `preprocessing.flagged_label_rows`.
 
-The current data contain 81 labeled daily observations per stage. Days 2–80 remain after excluding unresolved leading assays. **Stage 1 keeps 78 observations** (day 58 removed as flagged), randomly split into **62 training and 16 test observations**. **Stage 2 keeps 79 observations**, split **63/16**. Both use seed 42, and both input groups of a stage share the same rows and split. Because stage 1 lost one row, its seed-42 split differs from the earlier 79-row split, so stage-1 scores are not directly comparable with older outputs. COD/sugar assays have only 35 genuinely observed points in each cohort; interpolating them does not create additional experimental measurements.
+**Lab scale.** The current data contain 81 labeled daily observations per stage. Days 2–80 remain after excluding unresolved leading assays. **Stage 1 keeps 78 observations** (day 58 removed as flagged), randomly split into **62 training and 16 test observations**. **Stage 2 keeps 79 observations**, split **63/16**. Both use seed 42, and both input groups of a stage share the same rows and split. Because stage 1 lost one row, its seed-42 split differs from the earlier 79-row split, so stage-1 scores are not directly comparable with older outputs. COD/sugar assays have only 35 genuinely observed points in each cohort; interpolating them does not create additional experimental measurements.
+
+**Pilot scale.** Each pilot sheet has 34 rows: a failed 5-day start (days 0–4; lids unsealed, recycle motor broken, batch culture) and the official run (days 0–28, remark `正式啟動`). The cultivation day restarts, so these are two runs. The failed start has no assays, so within-run interpolation leaves its rows unresolved and they are excluded. **29 rows per stage** remain (seed-42 split **23 training / 6 test**), with 15 observed assay days. No pilot remark declares missing data, so no pilot label is flagged. The leak and repair remarks of days 1–11 are treated as an operating period in the sensor-design step, not as missing data.
 
 Source keys are preserved internally. Figure labels are concise, with no parenthesized units or stage/group suffixes. Group identity is in the folders; production and SHAP units are L/L/d. The aliases `COD` and `Sugar` denote **COD-removal percentage** and **total-sugar-removal percentage**, not concentrations. `Residual COD` and `Residual sugar` remain distinct. `H₂ content`, `CO₂ content` and `CH₄ content` are gas percentages. `ORP`/`ΔORP` use mV. `ΔpH1` is daily pH change, while `ΔpH2` is deviation from the workbook's reference pH, not a second time difference. The normalization columns retain their stored ×100 values even though that annotation is omitted from charts.
 
@@ -130,7 +148,7 @@ Each variable scatter uses only actually observed feature/production pairs in th
 
 Test **SVM/SVR, Decision Tree, Random Forest, XGBoost and KNN** at k = 1 through every marked input in each group. A prefix uses the first k names in descending GRA order. Constant/unrankable columns, if any, are appended last so the final experiment still includes every marked input. Within the chosen set, original workbook column order is preserved; this makes the all-input RF identical to the group's SHAP RF.
 
-Every model/prefix uses the same split within the current stage (62/16 in stage 1, 63/16 in stage 2). Both input groups share these dates. A fresh feature and target MinMaxScaler is fitted on training rows for each candidate. KNN uses five uniformly weighted neighbors; the other explicit model settings are project choices where the reference does not fully specify them. Parameters are recorded in internal metadata.
+Every model/prefix uses the same split within the current stage (lab: 62/16 in stage 1, 63/16 in stage 2; pilot: 23/6 in both stages). Both input groups share these dates. A fresh feature and target MinMaxScaler is fitted on training rows for each candidate. KNN uses five uniformly weighted neighbors; the other explicit model settings are project choices where the reference does not fully specify them. Parameters are recorded in internal metadata.
 
 ```text
 MSE = mean((measured - predicted)^2)
@@ -154,7 +172,7 @@ Each model has a separate random-test scatter, grey measured/predicted pairs, re
 
 ## 7. Files written per stage/group
 
-All files below live in `results/feature_groups/<sheet>/<Feature-or-UseFeature>/`.
+All files below live in `results/feature_groups/<scale>/<stage>/<Feature-or-UseFeature>/` (for example `pilot_scale/1st_stage/Feature/`).
 
 | File | Contents |
 |---|---|
@@ -172,7 +190,7 @@ All files below live in `results/feature_groups/<sheet>/<Feature-or-UseFeature>/
 | `all_feature_model_metrics.csv` | All-input test metrics and scatter fit coefficients |
 | `predictions_all_features.csv` | Excel row, cultivation day, run, training/test partition, measured production and all five all-input predictions |
 
-CSV files use UTF-8 with BOM for Excel compatibility and retain unrounded numeric scores. Internal `analysis.json`, `machine_learning.json` and the explanatory RF model remain under `.analysis/feature_groups/<sheet>/<group>/`. They record source path/hash, names, row membership, exclusions, model settings, SHAP checks, prefix scores and prediction-figure policy.
+CSV files use UTF-8 with BOM for Excel compatibility and retain unrounded numeric scores. Internal `analysis.json`, `machine_learning.json` and the explanatory RF model remain under `.analysis/feature_groups/<scale>/<stage>/<group>/`. They record source path/hash, names, row membership, exclusions, model settings, SHAP checks, prefix scores and prediction-figure policy.
 
 ## 8. Interpretation and reference-paper relationship
 
@@ -187,7 +205,7 @@ A reliable minimum measurement set or causal operating recommendation still requ
 | Module | Responsibility |
 |---|---|
 | `pipeline.py` | **One-command run of all three result sets** (`results/feature_groups`, `results/coupled_timeseries`, `results/sensor_design`) and `results/run_manifest.json` |
-| `data.py` | Source selection, stage/target definitions and exact group markers |
+| `data.py` | Source selection, scale/stage/target definitions, pilot header correction and exact group markers |
 | `preprocessing.py` | Common stage cohort, run-aware interpolation and shared split |
 | `core.py` | Grey relational analysis |
 | `names.py` | Full names, units and concise plotting aliases |
@@ -197,14 +215,15 @@ A reliable minimum measurement set or causal operating recommendation still requ
 | `sweep_plots.py`, `sweep_exports.py` | Metric tables/curves and matching CSV exports |
 | `prediction_outputs.py` | Test scatters, R² bar, 3D timelines and prediction CSVs |
 | `coupled.py`, `coupled_data.py`, `coupled_evaluation.py`, `coupled_plots.py`, `coupled_explain.py` | Coupled next-day Methane forecasting: causal alignment, forward validation, diagnostics, figures, SHAP |
-| `sensor_design.py`, `sensor_importance.py`, `sensor_catalog.py` | Sensor design: monitoring dataset, soft sensors, good ranges, operating changes, GRA + SHAP sensor-signal importance, sensor priority; variable → sensor map |
+| `sensor_design.py`, `sensor_importance.py`, `sensor_catalog.py`, `sensor_scales.py` | Sensor design per scale: monitoring dataset, soft sensors, good ranges, operating changes, GRA + SHAP sensor-signal importance, sensor priority; variable → sensor map; lab and pilot settings (columns, runs, periods) |
+| `scale_comparison.py` | Lab vs pilot: design facts, signal distributions, cross-stage links, replication of importance, associations and sensor priority |
 
 ```bash
 python -m unittest discover -s tests -v
 ruff check hydrogen_gra tests
 ```
 
-The tests cover group isolation, same-row splits, known GRA calculations, GRA spike/sign sensitivity diagnostics, remark-flagged Label exclusion, metric definitions, exact CSV values, SHAP reconstruction, all-input RF consistency and separate timelines across reactor restarts. Only `results/feature_groups/` and `results/coupled_timeseries/` are current results. Older modules (`workflow.py`, `paper.py`, `target.py`, `figures.py`, `predict.py`, and `evaluate()` in `evaluation.py`) are historical code that the pipeline does not run; none of their outputs are current results.
+The tests cover group isolation, same-row splits, known GRA calculations, GRA spike/sign sensitivity diagnostics, remark-flagged Label exclusion, metric definitions, exact CSV values, SHAP reconstruction, all-input RF consistency and separate timelines across reactor restarts. Only `results/feature_groups/`, `results/coupled_timeseries/` and `results/sensor_design/` are current results. Older modules (`workflow.py`, `paper.py`, `target.py`, `figures.py`, `predict.py`, and `evaluate()` in `evaluation.py`) are historical code that the pipeline does not run; none of their outputs are current results.
 
 ## Troubleshooting: missing SHAP
 

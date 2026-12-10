@@ -1,0 +1,26 @@
+﻿model,Feature count,ranked_input_keys,ranked_input_names,model_input_keys,R2,MSE,RMSE,normalized_MSE
+SVM,1,H: pH,pH,H: pH,0.1581921284340193,1.0943463746882476,1.0461101159477657,0.03465213581787005
+DT,1,H: pH,pH,H: pH,0.11622018611192575,1.1489097073325032,1.0718720573522305,0.03637986668736098
+RF,1,H: pH,pH,H: pH,0.43692843242654156,0.7319904570597089,0.8555644084811551,0.023178248973176965
+XGBoost,1,H: pH,pH,H: pH,0.1280850699127165,1.1334854127730587,1.06465271932826,0.035891461222390196
+KNN,1,H: pH,pH,H: pH,0.14320795647392326,1.113825729557824,1.0553794244525634,0.03526894349978643
+SVM,2,H: pH; D: H2 conetnt (%),pH; H₂ content,D: H2 conetnt (%); H: pH,0.242603693321646,0.9846117272268339,0.9922760337863824,0.031177422513462894
+DT,2,H: pH; D: H2 conetnt (%),pH; H₂ content,D: H2 conetnt (%); H: pH,0.08733615544194806,1.1864588148162252,1.0892469025965716,0.037568847436473804
+RF,2,H: pH; D: H2 conetnt (%),pH; H₂ content,D: H2 conetnt (%); H: pH,0.29522693181513016,0.9162017583789889,0.9571842865295005,0.029011242237599964
+XGBoost,2,H: pH; D: H2 conetnt (%),pH; H₂ content,D: H2 conetnt (%); H: pH,-0.06836852411916916,1.3888741845878636,1.1785050634544867,0.04397826683711773
+KNN,2,H: pH; D: H2 conetnt (%),pH; H₂ content,D: H2 conetnt (%); H: pH,0.0698638343611897,1.2091727521384639,1.0996239139535224,0.03828807716049333
+SVM,3,H: pH; D: H2 conetnt (%); M: ORP (mV),pH; H₂ content; ORP,D: H2 conetnt (%); H: pH; M: ORP (mV),0.40629647429592564,0.7718118622307988,0.8785282364447934,0.024439181318148765
+DT,3,H: pH; D: H2 conetnt (%); M: ORP (mV),pH; H₂ content; ORP,D: H2 conetnt (%); H: pH; M: ORP (mV),-0.0016294318146330422,1.3021136704843448,1.14110195446522,0.04123102228285142
+RF,3,H: pH; D: H2 conetnt (%); M: ORP (mV),pH; H₂ content; ORP,D: H2 conetnt (%); H: pH; M: ORP (mV),0.31238849131005564,0.8938918096939861,0.9454585182301686,0.02830480468747543
+XGBoost,3,H: pH; D: H2 conetnt (%); M: ORP (mV),pH; H₂ content; ORP,D: H2 conetnt (%); H: pH; M: ORP (mV),-0.11051989585547295,1.4436707746481945,1.20152851595299,0.04571338372976304
+KNN,3,H: pH; D: H2 conetnt (%); M: ORP (mV),pH; H₂ content; ORP,D: H2 conetnt (%); H: pH; M: ORP (mV),0.22502757745657476,1.0074605972929456,1.0037233669158776,0.03190092484063177
+SVM,4,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%),pH; H₂ content; ORP; Residual COD,D: H2 conetnt (%); H: pH; M: ORP (mV); W: Residual COD (%),0.43129341328539994,0.7393159561156106,0.8598348423480003,0.023410208610536845
+DT,4,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%),pH; H₂ content; ORP; Residual COD,D: H2 conetnt (%); H: pH; M: ORP (mV); W: Residual COD (%),-0.022013781173124247,1.3286132312206274,1.1526548621424486,0.04207012258873872
+RF,4,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%),pH; H₂ content; ORP; Residual COD,D: H2 conetnt (%); H: pH; M: ORP (mV); W: Residual COD (%),0.6671185037165072,0.43274441943738345,0.6578331243084248,0.013702716748197199
+XGBoost,4,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%),pH; H₂ content; ORP; Residual COD,D: H2 conetnt (%); H: pH; M: ORP (mV); W: Residual COD (%),0.43132377112614595,0.7392764910617831,0.8598118928357429,0.023408958961945756
+KNN,4,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%),pH; H₂ content; ORP; Residual COD,D: H2 conetnt (%); H: pH; M: ORP (mV); W: Residual COD (%),0.3974929240854602,0.783256437154156,0.8850177609258224,0.02480157020506306
+SVM,5,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%); S: Residual total sugar (%),pH; H₂ content; ORP; Residual COD; Residual sugar,D: H2 conetnt (%); H: pH; M: ORP (mV); S: Residual total sugar (%); W: Residual COD (%),0.49982310303428934,0.6502276735414682,0.806366959604291,0.020589255995402164
+DT,5,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%); S: Residual total sugar (%),pH; H₂ content; ORP; Residual COD; Residual sugar,D: H2 conetnt (%); H: pH; M: ORP (mV); S: Residual total sugar (%); W: Residual COD (%),-0.19480039144522476,1.5532350326231148,1.24628850296515,0.04918270170435098
+RF,5,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%); S: Residual total sugar (%),pH; H₂ content; ORP; Residual COD; Residual sugar,D: H2 conetnt (%); H: pH; M: ORP (mV); S: Residual total sugar (%); W: Residual COD (%),0.7827659633547666,0.28240325196694477,0.5314162699494105,0.008942210682933457
+XGBoost,5,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%); S: Residual total sugar (%),pH; H₂ content; ORP; Residual COD; Residual sugar,D: H2 conetnt (%); H: pH; M: ORP (mV); S: Residual total sugar (%); W: Residual COD (%),0.7326421192913419,0.3475640195114526,0.5895456042677721,0.011005506015357054
+KNN,5,H: pH; D: H2 conetnt (%); M: ORP (mV); W: Residual COD (%); S: Residual total sugar (%),pH; H₂ content; ORP; Residual COD; Residual sugar,D: H2 conetnt (%); H: pH; M: ORP (mV); S: Residual total sugar (%); W: Residual COD (%),0.37179830234493083,0.8166593276479523,0.9036920535491901,0.025859262289463857

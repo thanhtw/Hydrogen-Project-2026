@@ -134,3 +134,54 @@ def test_monitoring_dataset_names_sensors_and_never_fills_production(tmp_path):
     assert d.loc["HPR", "interpolated_days"] == 0 and d.loc["HPR", "missing_days"] == 1
     assert dataset[sd.header("HPR")].isna().sum() == 1
     assert dataset["HPR flagged (remark)"].sum() == 1
+
+
+# ------------------------------------------------------------ Data-v2: pilot scale
+V2 = "Data/Data-v2.xlsx"
+
+
+def test_v2_lab_sheets_match_original_workbook():
+    a, _, _ = sd.daily_table(PATH)
+    b, _, _ = sd.daily_table(V2, cfg=sd.LAB)
+    pd.testing.assert_frame_equal(a, b, check_like=True)
+
+
+def test_pilot_uses_official_run_and_corrected_headers():
+    from hydrogen_gra.data import load_stage_groups
+
+    first = next(d for d in load_stage_groups(V2) if d.sheet == "Pilot scale_1st stage")
+    # Stage-1 gas columns are hydrogen (template reused 'CH4' headers).
+    assert any("H2 conetnt" in k for k in first.groups["Feature"])
+    assert not any("CH4" in k for k in first.groups["Feature"] + first.groups["UseFeature"])
+    assert first.frame.attrs["header_corrections"]
+    t, _, sheets = sd.daily_table(V2, cfg=sd.PILOT)
+    # The failed 5-day start (run 0) is dropped; days 0-28 of the official run remain.
+    assert len(t) == 29 and t.day.min() == 0 and t.day.max() == 28 and t.day.is_unique
+    assert t["S1 Outlet COD"].notna().sum() == 15
+    assert set(t.Antifoam) == {0.0, 0.25, 0.05}
+    checks = sd.check_periods(V2, sheets, sd.PILOT)
+    assert checks and all(c["found"] for c in checks)
+
+
+def test_stage2_removal_contains_stage1_outlet():
+    from hydrogen_gra.data import load_stage_groups
+    from hydrogen_gra.coupled_data import raw_measurements
+
+    for scale in ("Lab scale (2L)", "Pilot scale"):
+        ds = {d.sheet: d for d in load_stage_groups(V2)}
+        a = raw_measurements(V2, ds[f"{scale}_1st stage"])
+        b = raw_measurements(V2, ds[f"{scale}_2nd stage"])
+        col = lambda raw, h: next(c for c in raw if c.endswith(": " + h))
+        m = pd.DataFrame({"run": a.run_id, "day": a.cultivation_day, "s1": a[col(a, "Out COD (g/L)")].to_numpy()}).merge(
+            pd.DataFrame({"run": b.run_id, "day": b.cultivation_day, "s2in": b[col(b, "In COD (g/L)")].to_numpy()}),
+            on=["run", "day"]).dropna()
+        assert np.allclose(m.s1, m.s2in)
+
+
+def test_scale_keys_and_folders():
+    from hydrogen_gra.data import dataset_slug, scale_key
+
+    assert dataset_slug("Pilot scale_2nd stage") == "pilot_scale/2nd_stage"
+    assert dataset_slug("Lab scale (2L)_1st stage") == "lab_scale/1st_stage"
+    assert dataset_slug("1st stage") == "1st_stage" and scale_key("1st stage") == "lab_scale"
+    assert [c.key for c in sd.available_scales(V2)] == ["lab_scale", "pilot_scale"]

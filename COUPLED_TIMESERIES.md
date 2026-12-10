@@ -14,6 +14,8 @@ Key findings on the current data:
 4. **Ranking stage-1 and stage-2 measurements by importance and keeping only the top ones does not help either** (new "Selected S1+S2" input set, [section below](#cross-stage-correlation-importance-rate-and-selected-feature-forecasts)). The ranking puts stage-1 outlet sugar and sugar removal first, which are the relationships that break in the test period. The selected model has the lowest validation error of any learned model in UseFeature (0.054) but a test MSE of 0.156.
 5. **These results do not establish a reliable minimum measurement set** or a generally superior coupled model. One reactor run and 15 correlated test days are too few.
 
+**Scale.** This experiment uses the **lab-scale run** (2 L + 2 L, 81 days); its numbers are unchanged by the move to `Data/Data-v2.xlsx`. The **pilot-scale run is not analysed here**. Its official run has 29 days. After the 6 days of history and upstream delay that every configuration needs, at most 23 next-day forecasts remain, and the design needs at least 30 for forward-validation folds plus a 15-day untouched test. `results/coupled_timeseries/pilot_scale/<group>/not_run.json` records this. A pilot-scale coupled forecast needs a longer pilot run (about 60 days or more). How the pilot differs from the lab scale is described in [SENSOR_DESIGN.md](SENSOR_DESIGN.md#lab-scale-vs-pilot-scale).
+
 All production rates and errors use the original **L/L/d** scale. MSE has squared L/L/d units, RMSE and MAE have L/L/d units, and R² is dimensionless.
 
 ## Run and outputs
@@ -22,14 +24,14 @@ All production rates and errors use the original **L/L/d** scale. MSE has square
 pip install -e .
 python -m hydrogen_gra.pipeline --only coupled    # recommended; or the module directly:
 python -m hydrogen_gra.coupled
-python -m hydrogen_gra.coupled --data Data/Data.xlsx     # explicit workbook
+python -m hydrogen_gra.coupled --data Data/Data-v2.xlsx  # explicit workbook
 python -m hydrogen_gra.coupled --keep-flagged-labels     # keep the remark-flagged day-58 HPR value
 ```
 
-The run reads **Data/Data.xlsx**, sheets **1st stage** and **2nd stage**. Each input group has its own folder:
+The run reads **Data/Data-v2.xlsx** and pairs the stage-1 and stage-2 sheets of each scale. The lab pair is **Lab scale (2L)_1st stage** and **Lab scale (2L)_2nd stage**. (An older workbook with sheets **1st stage** / **2nd stage** is written to `two_stage/`.) Each input group has its own folder:
 
-- [Feature results](results/coupled_timeseries/two_stage/Feature/) — summary: [selected_models.csv](results/coupled_timeseries/two_stage/Feature/selected_models.csv)
-- [UseFeature results](results/coupled_timeseries/two_stage/UseFeature/) — summary: [selected_models.csv](results/coupled_timeseries/two_stage/UseFeature/selected_models.csv)
+- [Feature results](results/coupled_timeseries/lab_scale/Feature/) — summary: [selected_models.csv](results/coupled_timeseries/lab_scale/Feature/selected_models.csv)
+- [UseFeature results](results/coupled_timeseries/lab_scale/UseFeature/) — summary: [selected_models.csv](results/coupled_timeseries/lab_scale/UseFeature/selected_models.csv)
 
 Each folder contains 25 PNG figures, 18 CSV files and `provenance.json`. Fitted models are stored under `.analysis/coupled_timeseries/`. Re-running overwrites the outputs. The feature-group results in `results/feature_groups/` come from a separate step; `python -m hydrogen_gra.pipeline` regenerates both.
 
@@ -126,7 +128,7 @@ Forecasts are rolling **one-step** forecasts: a real measured MPR from an earlie
 
 **Meaning.** In the Feature formulation, only MPR history comes close to persistence. Stage 2 and + HPR were selected as XGBoost, which predicts an almost constant ≈ 0.95 L/L/d (see `timeline_stage2.png`). Tree models cannot predict beyond the target range they saw in training (development maximum 1.24), while most test days lie above it. Adding HPR does not change this (benefit 0.00018, interval spanning zero). Adding process inputs moves the models to Ridge, which extrapolates in the wrong direction (next sections).
 
-![Feature held-out MSE](results/coupled_timeseries/two_stage/Feature/test_mse_comparison.png)
+![Feature held-out MSE](results/coupled_timeseries/lab_scale/Feature/test_mse_comparison.png)
 
 ### UseFeature
 
@@ -141,7 +143,7 @@ Forecasts are rolling **one-step** forecasts: a real measured MPR from an earlie
 
 **Meaning.** + HPR is the only configuration that clearly beats both persistence and Stage 2 on the held-out days. It uses three days of history and HPR from days *t*−3 to *t*−5. Its 33 inputs include lags and assay ages, so they are not 33 independent measurements. History, delay and model were tuned separately for each configuration, so this compares independently tuned workflows, not the causal effect of adding one variable. Validation still selects persistence overall.
 
-![UseFeature held-out MSE](results/coupled_timeseries/two_stage/UseFeature/test_mse_comparison.png)
+![UseFeature held-out MSE](results/coupled_timeseries/lab_scale/UseFeature/test_mse_comparison.png)
 
 ### Why test R² is negative even for good forecasts
 
@@ -207,7 +209,7 @@ The same 18 charts exist for both groups. Images below are from UseFeature unles
 
 **`selected_models_table.png`**: the same numbers as `selected_models.csv`, including the chosen model, history and delay for each configuration, and the number of expanded inputs.
 
-![UseFeature test R²](results/coupled_timeseries/two_stage/UseFeature/test_r2_comparison.png)
+![UseFeature test R²](results/coupled_timeseries/lab_scale/UseFeature/test_r2_comparison.png)
 
 ### Held-out timelines
 
@@ -217,11 +219,11 @@ The same 18 charts exist for both groups. Images below are from UseFeature unles
 - **+ Both / + Process** run parallel to but about 0.3 below the measured series: the regime-shift bias.
 - **Feature Stage 2 / + HPR (XGBoost)** are almost flat at ≈ 0.95: the tree-model ceiling.
 
-![UseFeature + HPR timeline](results/coupled_timeseries/two_stage/UseFeature/timeline_stage2_hpr.png)
+![UseFeature + HPR timeline](results/coupled_timeseries/lab_scale/UseFeature/timeline_stage2_hpr.png)
 
-![UseFeature + Both timeline](results/coupled_timeseries/two_stage/UseFeature/timeline_stage2_both.png)
+![UseFeature + Both timeline](results/coupled_timeseries/lab_scale/UseFeature/timeline_stage2_both.png)
 
-![Feature Stage 2 XGBoost timeline](results/coupled_timeseries/two_stage/Feature/timeline_stage2.png)
+![Feature Stage 2 XGBoost timeline](results/coupled_timeseries/lab_scale/Feature/timeline_stage2.png)
 
 **`selected_forecast_timeline.png`**: the overall validation-selected forecast (red). It is persistence for both groups, so the red line coincides with the grey dashed line.
 
@@ -240,7 +242,7 @@ The same 18 charts exist for both groups. Images below are from UseFeature unles
 
 Upstream information helps more at longer delays (2–3 days) than same-day. That is consistent with stage-1 effluent needing time to affect stage 2, but it is a predictive pattern, not a measured residence time. In the Feature group, + Process and + Both are best at delay 3 (0.0614, 0.0576); + HPR stays above the reference at every delay.
 
-![Validation delay comparison](results/coupled_timeseries/two_stage/UseFeature/delay_validation_mse.png)
+![Validation delay comparison](results/coupled_timeseries/lab_scale/UseFeature/delay_validation_mse.png)
 
 ### Upstream association heatmaps (development only)
 
@@ -253,9 +255,9 @@ How to read them together:
 - Here, S1 Outlet sugar (r = −0.64 to −0.85) and S1 Sugar removal (+0.56 to +0.80) have strong level correlations that grow with delay. Their change correlations are weak (|r| ≤ 0.28, mostly < 0.2), and no change correlation exceeds |r| = 0.40. HPR itself correlates weakly and negatively (−0.10 to −0.24).
 - The strong level correlations are exactly the relationships that break in the test regime. They explain why process-input models looked good in development and failed on test. Neither heatmap selects the delay or establishes causality.
 
-![Upstream lagged associations](results/coupled_timeseries/two_stage/UseFeature/lagged_correlation.png)
+![Upstream lagged associations](results/coupled_timeseries/lab_scale/UseFeature/lagged_correlation.png)
 
-![Upstream change associations](results/coupled_timeseries/two_stage/UseFeature/lagged_difference_correlation.png)
+![Upstream change associations](results/coupled_timeseries/lab_scale/UseFeature/lagged_difference_correlation.png)
 
 ### Autocorrelation charts
 
@@ -263,15 +265,15 @@ How to read them together:
 
 **`test_residual_acf.png`**: autocorrelation of the overall selection's test errors. Because that selection is persistence, the error equals the day-to-day change in MPR. Lag 1 is **−0.34**: an increase tends to be followed by a decrease, the zig-zag visible in the timelines. Day-to-day MPR therefore contains alternating noise that no model can forecast from yesterday's level. One possible cause worth checking is variation in the time of day the biogas meter is read, which would shift gas from one day's reading to the next. With 8–14 pairs per lag, no significance is claimed.
 
-![Development autocorrelation](results/coupled_timeseries/two_stage/UseFeature/development_mpr_acf.png)
+![Development autocorrelation](results/coupled_timeseries/lab_scale/UseFeature/development_mpr_acf.png)
 
-![Held-out residual autocorrelation](results/coupled_timeseries/two_stage/UseFeature/test_residual_acf.png)
+![Held-out residual autocorrelation](results/coupled_timeseries/lab_scale/UseFeature/test_residual_acf.png)
 
 ### Paired improvement chart
 
 **`upstream_benefit_uncertainty.png`**: for each configuration, the average test-day reduction in squared error relative to Stage 2 (dot), with the bootstrap interval (bars). Above the dashed zero line is better than Stage 2. A bar that lies entirely above zero (UseFeature + HPR, MPR history) indicates a consistent improvement on these 15 days. A bar crossing zero means no clear difference. + Process and + Both lie far below zero with wide bars, a large and variable loss.
 
-![Paired improvement uncertainty](results/coupled_timeseries/two_stage/UseFeature/upstream_benefit_uncertainty.png)
+![Paired improvement uncertainty](results/coupled_timeseries/lab_scale/UseFeature/upstream_benefit_uncertainty.png)
 
 ### Coupled-model SHAP
 
@@ -291,9 +293,9 @@ The leading mean |SHAP| terms are MPR t−1 (0.065), S2 COD t−2 (0.061), MPR t
 
 These rankings describe a model with poor test accuracy. They are **not** validated control priorities, and they are not reasons to raise or lower any variable. Correlated lags can trade importance with each other.
 
-![Coupled SHAP](results/coupled_timeseries/two_stage/UseFeature/coupled_shap_beeswarm.png)
+![Coupled SHAP](results/coupled_timeseries/lab_scale/UseFeature/coupled_shap_beeswarm.png)
 
-![Coupled SHAP importance](results/coupled_timeseries/two_stage/UseFeature/coupled_shap_importance.png)
+![Coupled SHAP importance](results/coupled_timeseries/lab_scale/UseFeature/coupled_shap_importance.png)
 
 ## Cross-stage correlation, importance rate and selected-feature forecasts
 
@@ -314,7 +316,7 @@ Strongest UseFeature associations:
 | S1 Outlet COD | S2 COD removal | 0 | −0.12 | **+0.83** |
 | S1 Outlet sugar | S2 COD removal | 0 | −0.58 | −0.69 |
 
-Stage-1 outlet sugar and sugar removal track MPR strongly at the level scale but hardly day to day: a shared trend, not a fast response. Stage-1 outlet COD and stage-2 COD removal show the opposite pattern: weak level correlation but strong same-day change correlation (+0.83). This is the clearest day-to-day coupling between the stages. HPR is only weakly correlated with every stage-2 measurement (|r| ≤ 0.19).
+Stage-1 outlet sugar and sugar removal track MPR strongly at the level scale but hardly day to day: a shared trend, not a fast response. Stage-1 outlet COD and stage-2 COD removal show the opposite pattern: weak level correlation but strong same-day change correlation (+0.83). **This is largely arithmetic, not a process response.** In the workbook, stage-2 inlet COD *is* the stage-1 outlet COD, and stage-2 COD removal = 100 × (1 − S2 outlet COD / S1 outlet COD). When stage-1 outlet COD rises and stage-2 outlet COD changes less, stage-2 removal rises by construction. (The same holds for sugar.) The link still shows that stage-2 removal cannot be known without the between-stage measurement, but it is not independent evidence that the stages respond to each other. HPR is only weakly correlated with every stage-2 measurement (|r| ≤ 0.19).
 
 **`feature_importance_rate.png`** ranks each stage-1 and stage-2 measurement for next-day MPR. MPR history is always in the model and is not ranked; assay ages are not ranked. All lags of a measurement count as one measurement. The score averages three components, each scaled to 0–1 by its maximum:
 
@@ -335,9 +337,9 @@ Stage-1 outlet sugar and sugar removal track MPR strongly at the level scale but
 
 The ranking is **not stable over time**. Recomputed on each fold's training rows (`fold_feature_rankings.csv`), the top three are completely different in fold 1 (start-up days 6–19) and fold 2. Treat the ranking as a description of the development period, not as a fixed measurement priority.
 
-![Importance rate](results/coupled_timeseries/two_stage/UseFeature/feature_importance_rate.png)
+![Importance rate](results/coupled_timeseries/lab_scale/UseFeature/feature_importance_rate.png)
 
-![Cross-stage correlation](results/coupled_timeseries/two_stage/UseFeature/cross_stage_correlation.png)
+![Cross-stage correlation](results/coupled_timeseries/lab_scale/UseFeature/cross_stage_correlation.png)
 
 ### Step 2: forecasting with the selected measurements
 
@@ -357,9 +359,9 @@ The **Selected S1+S2** input set is MPR history plus the top-*k* ranked measurem
 
 **What this means.** On this run, importance-based selection of upstream measurements finds the variables that drift with MPR, not the ones that drive it. Of the upstream information, only HPR in UseFeature (+ HPR) improved held-out forecasts, and HPR ranks near the bottom by importance. A better use of the ranking would need training data that include the new operating regime (more runs), or a ranking based only on day-to-day changes. That variant should be fixed **before** looking at a new run's test period; choosing it now, after seeing these test results, would not be test-blind.
 
-![Validation versus k](results/coupled_timeseries/two_stage/UseFeature/selected_k_validation_mse.png)
+![Validation versus k](results/coupled_timeseries/lab_scale/UseFeature/selected_k_validation_mse.png)
 
-![Selected S1+S2 timeline](results/coupled_timeseries/two_stage/UseFeature/timeline_stage1_stage2_selected.png)
+![Selected S1+S2 timeline](results/coupled_timeseries/lab_scale/UseFeature/timeline_stage1_stage2_selected.png)
 
 ## Next unobserved day
 

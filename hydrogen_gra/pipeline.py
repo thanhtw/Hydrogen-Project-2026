@@ -1,11 +1,12 @@
-"""Run every project result in one command: feature-group analysis + coupled time series.
+"""Run every project result in one command: feature groups, coupled time series, sensor design.
 
     python -m hydrogen_gra.pipeline
 
 Outputs (defaults):
-    results/feature_groups/       stage × Feature/UseFeature GRA, SHAP, model sweeps
+    results/feature_groups/       scale × stage × Feature/UseFeature GRA, SHAP, model sweeps
     results/coupled_timeseries/   next-day Methane forecasting with upstream inputs
-    results/sensor_design/        soft sensors, good-value ranges, operating-change effects
+    results/sensor_design/        per scale: monitoring dataset, soft sensors, good ranges,
+                                  operating changes, sensor priority; lab-vs-pilot comparison
     results/run_manifest.json     source hash, settings, versions, timings, file counts
 Internal models/provenance go to .analysis/feature_groups/ and .analysis/coupled_timeseries/.
 """
@@ -85,7 +86,7 @@ def run_pipeline(
             "output": str(output),
             "seconds": round(time.perf_counter() - start, 1),
             "overall_selected_by_validation": {
-                s["group"]: s["selected"] for s in summaries
+                f'{s["pair"]}/{s["group"]}': s["selected"] or s.get("status") for s in summaries
             },
             **count_files(output),
         }
@@ -127,7 +128,7 @@ def main():
         description="Run all project results (feature-group analysis and coupled time series)."
     )
     parser.add_argument(
-        "--data", type=Path, help="Workbook; Data/Data.xlsx when omitted"
+        "--data", type=Path, help="Workbook; Data/Data-v2.xlsx when omitted"
     )
     parser.add_argument(
         "--results", type=Path, default=Path("results"), help="Root results folder"

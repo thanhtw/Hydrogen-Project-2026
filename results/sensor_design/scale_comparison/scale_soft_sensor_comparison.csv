@@ -1,0 +1,13 @@
+﻿assay,test,MAE_vs_carry_forward_lab,MAE_vs_carry_forward_pilot,best_method_lab,best_method_pilot,n_lab,n_pilot
+S1 COD removal,chronological,4.599463991031303,1.0081259311099167,RF,Ridge,7,4
+S1 COD removal,leave_one_period_out,1.2329503937190474,0.9839625050801928,RF,Ridge,34,9
+S1 Outlet COD,chronological,2.3588474128073726,1.5793788319082689,RF,Ridge,7,4
+S1 Outlet COD,leave_one_period_out,1.5867454231776739,1.029762276440039,RF,Ridge,34,9
+S1 Outlet sugar,chronological,3.32869414366995,0.5701794626941693,RF,RF,7,4
+S1 Outlet sugar,leave_one_period_out,3.632342313127736,0.6410126773226777,RF,RF,34,9
+S1 Sugar removal,chronological,3.185450401402025,0.5758298478482334,RF,RF,7,4
+S1 Sugar removal,leave_one_period_out,3.575316946162109,0.6311921278721291,RF,RF,34,9
+S2 COD removal,chronological,6.563406066371571,2.6514534557009934,Ridge,Ridge,7,4
+S2 COD removal,leave_one_period_out,1.9702349593599746,1.3260590456777621,RF,RF,34,9
+S2 Outlet COD,chronological,5.863493953117822,2.7382608282871543,Ridge,Ridge,7,4
+S2 Outlet COD,leave_one_period_out,3.0110898772803045,1.1199698817744217,RF,RF,34,9

@@ -39,10 +39,11 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .data import load_stage_groups, resolve_workbook
+from .data import load_stage_groups, resolve_workbook, scale_key
 from .coupled_data import raw_measurements
 from . import sensor_importance as importance
 from . import sensor_catalog as catalog
+from .sensor_scales import LAB, PILOT, SCALES, ASSAYS, TARGET_COMPONENTS
 
 # Validated categorical palette (light surface): stage 2 / MPR, stage 1 / HPR, third.
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
@@ -53,36 +54,8 @@ TARGET_NAMES = {
     "MPR": "Methane production rate (stage 2)",
 }
 
-# Source columns by header text, so column letters may move.
-STAGE1 = {
-    "S1 pH": "pH",
-    "S1 ORP": "ORP (mV)",
-    "S1 H₂ content": ("H2 conetnt (%)", "H2 content (%)"),
-    "S1 CO₂ content": ("CO2 conetnt (%)", "CO2 content (%)"),
-    "S1 Biogas rate": "biogas production rate (L/d)",
-    "HPR": "Hydrogen production rate (L/L/d)",
-    "S1 Inlet sugar": "In total sugar (g/L)",
-    "S1 Outlet sugar": "Out total sugar (g/L)",
-    "S1 Sugar removal": "Total sugar removal (%)",
-    "S1 Inlet COD": "In COD (g/L)",
-    "S1 Outlet COD": "Out COD (g/L)",
-    "S1 COD removal": "Total COD (%)",
-}
-STAGE2 = {
-    "S2 pH": "pH",
-    "S2 ORP": "ORP (mV)",
-    "S2 CH₄ content": ("CH4 content (%)", "CH4 conetnt (%)"),
-    "S2 H₂ content": ("H2 content (%)", "H2 conetnt (%)"),
-    "S2 CO₂ content": ("CO2 content (%)", "CO2 conetnt (%)"),
-    "S2 N₂ content": "Nitrogen concentration (%)",
-    "S2 Biogas rate": "biogas production rate (L/d)",
-    "MPR": "Methane production rate (L/L/d)",
-    "S2 HRT": "HRT(hr)",
-    "S2 Outlet sugar": "Out total sugar (g/L)",
-    "S2 Sugar removal": "Total sugar removal (%)",
-    "S2 Outlet COD": "Out COD (g/L)",
-    "S2 COD removal": "Total COD (%)",
-}
+# Per-scale columns, periods and signal roles live in sensor_scales.py.
+STAGE1, STAGE2 = LAB.stage1, LAB.stage2  # lab scale (kept for callers/tests)
 UNITS = {
     "removal": "%",
     "pH": "",
@@ -95,96 +68,14 @@ UNITS = {
     "sugar": "g/L",
     "COD": "g/L",
     "Molasses": "%",
+    "Antifoam": "ml/L",
+    "Temperature": "°C",
+    "VSS": "mg/L",
 }
 
-# Operating periods from the workbook remarks (stage-1 cultivation days).
-# Verified against the remark text at run time; see check_periods().
-SHORT = {
-    "Start-up, 0 % molasses": "0 %",
-    "S2 HRT 144 h": "HRT\n144 h",
-    "20 % molasses": "20 %",
-    "40 % molasses": "40 %",
-    "60 % molasses, S1 pH ≈ 6": "60 %\npH 6",
-    "Feed-line fault": "fault",
-    "60 % molasses, S1 pH 5.5": "60 %\npH 5.5",
-}
-PERIODS = [
-    ("Start-up, 0 % molasses", 0, 12, None),
-    ("S2 HRT 144 h", 13, 19, (2, 13, "減緩HRT")),
-    ("20 % molasses", 20, 36, (2, 20, "恢復HRT")),
-    ("40 % molasses", 37, 50, (1, 37, "40%糖蜜")),
-    ("60 % molasses, S1 pH ≈ 6", 51, 65, (1, 51, "60%糖蜜")),
-    ("Feed-line fault", 66, 68, (1, 67, "更換進料管線")),
-    ("60 % molasses, S1 pH 5.5", 69, 80, (1, 69, "pH改5.5")),
-]
-MOLASSES = [(0, 0), (15, 20), (37, 40), (51, 60)]  # (first stage-1 day, % molasses)
-CHANGES = [
-    ("S2 HRT 60 → 144 h", 13, ["MPR"]),
-    ("S2 HRT 144 → 64 h", 20, ["MPR"]),
-    ("Molasses 20 → 40 %", 37, ["HPR", "MPR"]),
-    ("Molasses 40 → 60 %", 51, ["HPR", "MPR"]),
-    ("Feed-line fault", 66, ["HPR", "MPR"]),
-    ("S1 pH 6 → 5.5", 69, ["HPR", "MPR"]),
-]
-
-ONLINE = [
-    "S1 pH",
-    "S1 ORP",
-    "S1 H₂ content",
-    "S1 CO₂ content",
-    "S1 Biogas rate",
-    "HPR",
-    "S2 pH",
-    "S2 ORP",
-    "S2 CH₄ content",
-    "S2 H₂ content",
-    "S2 CO₂ content",
-    "S2 N₂ content",
-    "S2 Biogas rate",
-    "MPR",
-]
-SETTINGS = ["Molasses", "S2 HRT"]
-ASSAYS = [
-    "S1 Outlet sugar",
-    "S1 Sugar removal",
-    "S1 Outlet COD",
-    "S1 COD removal",
-    "S2 Outlet COD",
-    "S2 COD removal",
-]
-RANGE_VARIABLES = {
-    "HPR": [
-        "S1 pH",
-        "S1 ORP",
-        "S1 H₂ content",
-        "S1 CO₂ content",
-        "S1 Sugar removal",
-        "S1 COD removal",
-        "S1 Outlet sugar",
-        "S1 Outlet COD",
-        "S1 Inlet sugar",
-        "S1 Inlet COD",
-        "Molasses",
-    ],
-    "MPR": [
-        "S2 pH",
-        "S2 ORP",
-        "S2 CH₄ content",
-        "S2 CO₂ content",
-        "S2 COD removal",
-        "S2 Sugar removal",
-        "S2 Outlet COD",
-        "S2 HRT",
-        "S1 Outlet COD",
-        "S1 Outlet sugar",
-        "S1 pH",
-        "HPR",
-        "Molasses",
-    ],
-}
-# Production is computed from the biogas meter and gas content, so these are
-# components of the target rather than independent explanations of it.
-TARGET_COMPONENTS = {"HPR": {"S1 H₂ content"}, "MPR": {"S2 CH₄ content"}}
+# Lab-scale defaults (functions take a `cfg` Scale; LAB when omitted).
+PERIODS, SHORT, CHANGES = LAB.periods, LAB.short, LAB.changes
+ONLINE, SETTINGS, RANGE_VARIABLES = LAB.online, LAB.setting_names, LAB.range_variables
 
 
 def unit(name):
@@ -203,32 +94,62 @@ def _column(raw, header):
 
 
 def remarks(path, sheet_name):
-    """(day, text) for every non-empty text cell below the header rows."""
+    """(run, day, text) for every non-empty text cell below the header rows.
+    The run counter rises when the cultivation day restarts (pilot restart)."""
     sheet = openpyxl.load_workbook(path, data_only=True)[sheet_name]
-    found = []
+    found, run, previous = [], 0, None
     for row in range(3, sheet.max_row + 1):
+        day = sheet.cell(row, 1).value
+        if not isinstance(day, (int, float)):
+            continue
+        if previous is not None and day < previous:
+            run += 1
+        previous = day
         texts = [
             str(c.value).strip()
             for c in sheet[row]
             if isinstance(c.value, str) and c.value.strip() not in ("", "-")
         ]
-        day = sheet.cell(row, 1).value
-        if texts and isinstance(day, (int, float)):
-            found.extend((float(day), text) for text in texts)
+        found.extend((run, float(day), text) for text in texts)
     return found
 
 
-def daily_table(path, exclude_flagged=True):
+def stage_datasets(path, cfg=LAB, exclude_flagged=True):
+    """Stage-1 and stage-2 worksheets of one scale."""
+    stages = {}
+    for data in load_stage_groups(path, exclude_flagged):
+        if scale_key(data.sheet) == cfg.key:
+            stages[data.stage] = data
+    if set(stages) != {1, 2}:
+        raise ValueError(f"{cfg.name}: workbook needs a stage-1 and a stage-2 sheet")
+    return stages[1], stages[2]
+
+
+def available_scales(path):
+    """Scales whose two stage sheets are in the workbook (lab first)."""
+    keys = {scale_key(d.sheet) for d in load_stage_groups(path)}
+    return [cfg for key, cfg in SCALES.items() if key in keys]
+
+
+def _run(raw, cfg):
+    runs = sorted(raw.run_id.unique())
+    if cfg.run == "only":
+        if len(runs) != 1:
+            raise ValueError(f"{cfg.name}: sensor-design analysis expects one reactor run")
+        return runs[0]
+    return runs[-1]  # the official run after a failed start
+
+
+def daily_table(path, exclude_flagged=True, cfg=LAB):
     """One row per cultivation day with stage-1 and stage-2 measured values."""
-    stages = {d.stage: d for d in load_stage_groups(path, exclude_flagged)}
-    first, second = stages[1], stages[2]
+    first, second = stage_datasets(path, cfg, exclude_flagged)
     raw1 = raw_measurements(path, first)
     raw2 = raw_measurements(path, second)
-    if raw1.run_id.nunique() != 1 or raw2.run_id.nunique() != 1:
-        raise ValueError("Sensor-design analysis expects one reactor run")
+    raw1 = raw1[raw1.run_id.eq(_run(raw1, cfg))]
+    raw2 = raw2[raw2.run_id.eq(_run(raw2, cfg))]
     table = pd.DataFrame({"day": raw1.cultivation_day.to_numpy()})
     sources = []
-    for raw, mapping, data in [(raw1, STAGE1, first), (raw2, STAGE2, second)]:
+    for raw, mapping, data in [(raw1, cfg.stage1, first), (raw2, cfg.stage2, second)]:
         values = raw.set_index("cultivation_day")
         for name, header in mapping.items():
             column = _column(raw, header)
@@ -239,53 +160,45 @@ def daily_table(path, exclude_flagged=True):
                 {"variable": name, "sheet": data.sheet, "source_column": column}
             )
         # Remark-flagged production: the day's metered gas values are unreliable.
-        flagged = [
-            r["cultivation_day"] for r in data.frame.attrs.get("flagged_label_rows", [])
-        ]
-        if exclude_flagged and flagged:
+        rows = [r["excel_row"] for r in data.frame.attrs.get("flagged_label_rows", [])]
+        flagged = raw.loc[raw.excel_row.isin(rows), "cultivation_day"]
+        if exclude_flagged and len(flagged):
             prefix = "S1" if data.stage == 1 else "S2"
             target = "HPR" if data.stage == 1 else "MPR"
             for column in [target, f"{prefix} Biogas rate"]:
                 if column in table:
                     table.loc[table.day.isin(flagged), column] = np.nan
-    table["Molasses"] = 0.0
-    for start, share in MOLASSES:
-        table.loc[table.day >= start, "Molasses"] = share
+    for name, steps in cfg.settings.items():
+        table[name] = 0.0
+        for start, value in steps:
+            table.loc[table.day >= start, name] = value
+        texts = ", ".join(t for _, _, t, label in cfg.setting_evidence if name.lower() in label.lower())
+        sources.append({"variable": name, "sheet": first.sheet, "source_column": f"Remarks ({texts})"})
     table["Period"] = ""
-    for name, start, end, _ in PERIODS:
+    for name, start, end, _ in cfg.periods:
         table.loc[table.day.between(start, end), "Period"] = name
-    sources.append(
-        {
-            "variable": "Molasses",
-            "sheet": first.sheet,
-            "source_column": "Remarks (20%/40%/60%糖蜜)",
-        }
-    )
+    table.attrs["scale"] = cfg.key
     return table, pd.DataFrame(sources), (first.sheet, second.sheet)
 
 
-def check_periods(path, sheets):
-    """Confirm each period boundary is backed by its remark on that day."""
+def check_periods(path, sheets, cfg=LAB):
+    """Confirm each period boundary and setting change is backed by its
+    remark on that day (in the run that is analysed)."""
     notes = {1: remarks(path, sheets[0]), 2: remarks(path, sheets[1])}
+    run = {k: (0 if cfg.run == "only" else max(r for r, _, _ in v)) for k, v in notes.items()}
     checks = []
-    for name, start, _, evidence in PERIODS:
+    for name, start, _, evidence in cfg.periods:
         if evidence is None:
             continue
         stage, day, text = evidence
-        hit = any(d == day and text in t for d, t in notes[stage])
+        hit = any(r == run[stage] and d == day and text in t for r, d, t in notes[stage])
         checks.append(
             {"period": name, "stage": stage, "day": day, "remark": text, "found": hit}
         )
-    for start, share in MOLASSES[1:]:
-        hit = any(d == start and f"{share}%糖蜜" in t for d, t in notes[1])
+    for stage, day, text, label in cfg.setting_evidence:
+        hit = any(r == run[stage] and d == day and text in t for r, d, t in notes[stage])
         checks.append(
-            {
-                "period": f"{share} % molasses",
-                "stage": 1,
-                "day": start,
-                "remark": f"{share}%糖蜜",
-                "found": hit,
-            }
+            {"period": label, "stage": stage, "day": day, "remark": text, "found": hit}
         )
     missing = [c for c in checks if not c["found"]]
     if missing:
@@ -356,16 +269,18 @@ def _score(actual, predicted):
     }
 
 
-def soft_sensor(table, split_day=65, inputs=None):
+def soft_sensor(table, split_day=None, inputs=None, cfg=LAB):
     """Estimate each lab assay from same-day online sensors and settings.
 
     Two tests, both against carrying the previous lab result forward:
       leave_one_period_out - calibrate on the other operating periods
       chronological        - calibrate on days <= split_day, test the later regime
     """
-    inputs = ONLINE + SETTINGS if inputs is None else inputs
+    split_day = cfg.split_day if split_day is None else split_day
+    inputs = cfg.online + cfg.setting_names if inputs is None else inputs
+    inputs = [c for c in inputs if c in table]
     records, predictions, drivers = [], [], []
-    for assay in ASSAYS:
+    for assay in [a for a in ASSAYS if a in table]:
         days = table[table[assay].notna()].reset_index(drop=True)
         carry = days[assay].shift(1)
         outputs = {"carry_forward": carry.to_numpy()}
@@ -425,7 +340,8 @@ def soft_sensor(table, split_day=65, inputs=None):
     return scores, pd.concat(predictions, ignore_index=True), drivers.drop(columns="abs_weight")
 
 
-def soft_sensor_plots(scores, predictions, folder):
+def soft_sensor_plots(scores, predictions, folder, cfg=LAB):
+    assays = [a for a in ASSAYS if a in set(predictions.assay)]
     scores = scores[scores.inputs.eq("online + settings")]
     best = (
         scores[scores.method.ne("Carry-forward")]
@@ -437,17 +353,17 @@ def soft_sensor_plots(scores, predictions, folder):
     for ax, test, title in zip(
         axes,
         ["leave_one_period_out", "chronological"],
-        ["Unseen operating period", "Days after 65 (new regime)"],
+        ["Unseen operating period", f"Days after {cfg.split_day} (later regime)"],
     ):
-        subset = best[best.test.eq(test)].set_index("assay").reindex(ASSAYS)
-        y = np.arange(len(ASSAYS))
+        subset = best[best.test.eq(test)].set_index("assay").reindex(assays)
+        y = np.arange(len(assays))
         ratio = subset.MAE_vs_carry_forward.to_numpy()
         ax.barh(y, ratio, color=[BLUE if r < 1 else ORANGE for r in ratio], height=0.6)
         ax.axvline(1, color=INK, lw=1, ls="--")
         for yi, r, m in zip(y, ratio, subset.method):
             ax.text(r + 0.03, yi, f"{r:.2f} ({m})", va="center", fontsize=8, color=INK)
         ax.set_yticks(y)
-        ax.set_yticklabels([catalog.label(a, ONLINE) for a in ASSAYS], fontsize=8)
+        ax.set_yticklabels([catalog.label(a, cfg.online) for a in assays], fontsize=8)
         ax.invert_yaxis()
         ax.set_title(title, fontsize=10, color=INK)
         ax.set_xlabel("Error relative to last lab result (MAE ratio)")
@@ -464,18 +380,18 @@ def soft_sensor_plots(scores, predictions, folder):
         bbox_to_anchor=(0.5, -0.06),
     )
     fig.suptitle(
-        "Soft sensor: can the online sensors replace the lab assays of the proposed analysers?\n"
+        f"{cfg.name} — soft sensor: can the online sensors replace the lab assays of the proposed analysers?\n"
         "Best of Ridge / Random Forest; dashed line = carry the previous lab result forward",
         fontsize=11,
         color=INK,
     )
     fig.tight_layout()
     save(fig, folder, "soft_sensor_performance")
-    for assay in ASSAYS:
+    for assay in assays:
         rows = predictions[predictions.assay.eq(assay)]
         method = best[(best.assay == assay) & (best.test == "leave_one_period_out")].method.iloc[0]
         fig, ax = plt.subplots(figsize=(10, 4))
-        shade_periods(ax)
+        shade_periods(ax, cfg)
         ax.plot(rows.day, rows.measured, "o-", color=INK, ms=4, lw=1, label=f"Lab assay (what the {catalog.sensor(assay)} would measure)")
         ax.plot(
             rows.day,
@@ -507,8 +423,8 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
-def shade_periods(ax):
-    for i, (name, start, end, _) in enumerate(PERIODS):
+def shade_periods(ax, cfg=LAB):
+    for i, (name, start, end, _) in enumerate(cfg.periods):
         if i % 2:
             ax.axvspan(start - 0.5, end + 0.5, color="#f2f2f2", lw=0)
 
@@ -521,13 +437,14 @@ def _spearman(x, y):
     return float(pd.Series(x[valid]).corr(pd.Series(y[valid]), method="spearman"))
 
 
-def good_ranges(table, repeats=1000, seed=42):
+def good_ranges(table, repeats=1000, seed=42, cfg=LAB):
     """Per target and variable: range on high-production days and whether the
     association survives inside operating periods."""
     rng = np.random.default_rng(seed)
     rows = []
-    for target, variables in RANGE_VARIABLES.items():
-        for variable in variables:
+    settings = cfg.setting_names
+    for target, variables in cfg.range_variables.items():
+        for variable in [v for v in variables if v in table]:
             data = table[["day", "Period", target, variable]].dropna()
             if len(data) < 10 or data[variable].nunique() < 2:
                 continue
@@ -540,7 +457,7 @@ def good_ranges(table, repeats=1000, seed=42):
             yw = (data[target] - grouped[target].transform("mean")).to_numpy()
             within_periods = grouped[variable].nunique().gt(1)
             overall = _spearman(x, y)
-            within = _spearman(xw, yw) if data[variable].name not in SETTINGS else np.nan
+            within = _spearman(xw, yw) if data[variable].name not in settings else np.nan
             groups = [np.flatnonzero(data.Period.eq(p).to_numpy()) for p in data.Period.unique()]
             boot = []
             for _ in range(repeats):
@@ -549,8 +466,8 @@ def good_ranges(table, repeats=1000, seed=42):
             lo, hi = (np.nanquantile(boot, [0.025, 0.975]) if np.isfinite(within) else (np.nan, np.nan))
             q1, q3 = np.quantile(x[high], [0.25, 0.75])
             # Top-quartile days in the evidence periods: are they all late days?
-            late_share = float(np.mean(data.day.to_numpy()[high] > 50))
-            if variable in SETTINGS:
+            late_share = float(np.mean(data.day.to_numpy()[high] > cfg.late_day))
+            if variable in settings:
                 grade = "Operating setting: see period comparison"
             elif variable in TARGET_COMPONENTS[target]:
                 grade = "Part of the production calculation"
@@ -567,13 +484,14 @@ def good_ranges(table, repeats=1000, seed=42):
                     "target": target,
                     "variable": variable,
                     "sensor": catalog.sensor(variable),
-                    "sensor_status": catalog.status(variable, ONLINE),
+                    "sensor_status": catalog.status(variable, cfg.online),
                     "unit": unit(variable),
                     "observed_days": len(data),
                     "periods_with_variation": int(within_periods.sum()),
                     "high_production_threshold": float(np.quantile(y, 0.75)),
                     "high_days": int(high.sum()),
-                    "high_days_after_day_50_share": late_share,
+                    "late_day": cfg.late_day,
+                    "high_days_after_late_day_share": late_share,
                     "range_all_days_min": float(x.min()),
                     "range_all_days_max": float(x.max()),
                     "high_production_range_q1": float(q1),
@@ -590,8 +508,8 @@ def good_ranges(table, repeats=1000, seed=42):
     return pd.DataFrame(rows)
 
 
-def good_range_plots(table, ranges, folder):
-    for target in RANGE_VARIABLES:
+def good_range_plots(table, ranges, folder, cfg=LAB):
+    for target in cfg.range_variables:
         subset = ranges[ranges.target.eq(target)].reset_index(drop=True)
         # Association chart: overall vs within-period, with the within CI.
         order = subset.sort_values("within_period_spearman", na_position="first")
@@ -602,11 +520,11 @@ def good_range_plots(table, ranges, folder):
         ax.plot(order.overall_spearman, y, "o", ms=8, mfc="white", mec=GREY, mew=1.6, label="All days (trend included)")
         ax.plot(order.within_period_spearman, y, "o", ms=8, color=BLUE, mec="white", mew=1.5, label="Within operating periods, 95 % interval")
         ax.set_yticks(y)
-        ax.set_yticklabels([catalog.label(v, ONLINE) for v in order.variable], fontsize=8)
+        ax.set_yticklabels([catalog.label(v, cfg.online) for v in order.variable], fontsize=8)
         ax.set_xlim(-1, 1)
         ax.set_xlabel(f"Spearman correlation with {target} (same day)")
         ax.set_title(
-            f"Which sensor signals move with {TARGET_NAMES[target]}?\n"
+            f"{cfg.name} — which sensor signals move with {TARGET_NAMES[target]}?\n"
             "Hollow: whole run. Filled: after removing each operating period's average",
             fontsize=11,
             color=INK,
@@ -626,7 +544,7 @@ def good_range_plots(table, ranges, folder):
             ax.axvspan(record.high_production_range_q1, record.high_production_range_q3, color=TARGET_COLORS[target], alpha=0.15, lw=0)
             ax.scatter(data.loc[~high, record.variable], data.loc[~high, target], s=18, color=GREY, alpha=0.7, lw=0)
             ax.scatter(data.loc[high, record.variable], data.loc[high, target], s=26, color=TARGET_COLORS[target], edgecolor="white", lw=0.6)
-            ax.set_xlabel(catalog.label(record.variable, ONLINE, record.unit).replace("  [", "\n["), fontsize=8)
+            ax.set_xlabel(catalog.label(record.variable, cfg.online, record.unit).replace("  [", "\n["), fontsize=8)
             ax.set_ylabel(f"{target} [{catalog.tag(target)}]", fontsize=8)
             ax.set_title(record.evidence, fontsize=8, color=INK)
             style(ax)
@@ -644,7 +562,7 @@ def good_range_plots(table, ranges, folder):
             bbox_to_anchor=(0.5, -0.02),
         )
         fig.suptitle(
-            f"Sensor readings on high-production days: {TARGET_NAMES[target]}\n"
+            f"{cfg.name} — sensor readings on high-production days: {TARGET_NAMES[target]}\n"
             "Shaded band is descriptive, not a verified optimum; panel title gives the evidence grade",
             fontsize=11,
             color=INK,
@@ -654,10 +572,10 @@ def good_range_plots(table, ranges, folder):
 
 
 # ---------------------------------------------------------- C. operating periods
-def period_summary(table, repeats=1000, seed=42):
+def period_summary(table, repeats=1000, seed=42, cfg=LAB):
     rng = np.random.default_rng(seed)
     rows = []
-    for name, start, end, _ in PERIODS:
+    for name, start, end, _ in cfg.periods:
         days = table[table.day.between(start, end)]
         for target in ("HPR", "MPR"):
             values = days[target].dropna().to_numpy()
@@ -675,19 +593,20 @@ def period_summary(table, repeats=1000, seed=42):
                     "mean": float(values.mean()),
                     "ci_lower": float(lo),
                     "ci_upper": float(hi),
-                    "molasses_percent": float(days.Molasses.iloc[-1]),
-                    "S1_pH_mean": float(days["S1 pH"].mean()),
-                    "S2_HRT_h": float(days["S2 HRT"].median()),
+                    **{
+                        column: float(days[variable].iloc[-1] if how == "last" else getattr(days[variable], how)())
+                        for column, (variable, how) in cfg.period_columns.items()
+                    },
                 }
             )
     return pd.DataFrame(rows)
 
 
-def change_effects(table, window=5, repeats=1000, seed=42):
+def change_effects(table, window=5, repeats=1000, seed=42, cfg=LAB):
     """Mean production in the `window` days after a change minus the days before."""
     rng = np.random.default_rng(seed)
     rows = []
-    for name, day, targets in CHANGES:
+    for name, day, targets in cfg.changes:
         for target in targets:
             before = table[table.day.between(day - window, day - 1)][target].dropna().to_numpy()
             after = table[table.day.between(day, day + window - 1)][target].dropna().to_numpy()
@@ -717,22 +636,22 @@ def change_effects(table, window=5, repeats=1000, seed=42):
     return pd.DataFrame(rows)
 
 
-def operating_plots(table, periods, changes, folder):
+def operating_plots(table, periods, changes, folder, cfg=LAB):
     fig, axes = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True)
     for ax, target in zip(axes, ("HPR", "MPR")):
-        shade_periods(ax)
+        shade_periods(ax, cfg)
         ax.plot(table.day, table[target], "o-", ms=3, lw=1.2, color=TARGET_COLORS[target])
         for record in periods[periods.target.eq(target)].itertuples():
             ax.hlines(record.mean, record.first_day - 0.5, record.last_day + 0.5, color=INK, lw=2)
         ax.set_ylabel(f"{target} (L/L/d)\n[{catalog.tag(target)}]")
         ax.set_title(TARGET_NAMES[target], fontsize=10, color=INK, loc="left", pad=30)
         style(ax)
-        for name, start, end, _ in PERIODS:
-            ax.text((start + end) / 2, 1.01, SHORT[name], transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7.5, color=INK)
+        for name, start, end, _ in cfg.periods:
+            ax.text((start + end) / 2, 1.01, cfg.short[name], transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7.5, color=INK)
     axes[1].set_xlabel("Cultivation day")
     fig.suptitle(
-        "Production through the operating periods recorded in the workbook remarks\n"
-        "Black bars = period mean; alternate periods shaded; labels = operating condition (molasses % in feed)",
+        f"{cfg.name} — production through the operating periods recorded in the workbook remarks\n"
+        f"Black bars = period mean; alternate periods shaded; {cfg.timeline_note}",
         fontsize=11,
         color=INK,
     )
@@ -754,7 +673,7 @@ def operating_plots(table, periods, changes, folder):
         ax.set_title(TARGET_NAMES[target], fontsize=10, color=INK)
         style(ax)
     fig.suptitle(
-        "Production change at each recorded operating change\n"
+        f"{cfg.name} — production change at each recorded operating change\n"
         "Dot = mean difference; bar = 95 % block-bootstrap interval",
         fontsize=11,
         color=INK,
@@ -765,17 +684,17 @@ def operating_plots(table, periods, changes, folder):
 
 # ------------------------------------------------------- monitoring dataset
 def lab_assay_columns(table):
-    return [c for c in table.columns if c in ASSAYS or any(k in c for k in ("Inlet", "Outlet", "removal"))]
+    return [c for c in table.columns if c in ASSAYS or any(k in c for k in ("Inlet", "Outlet", "removal", "VSS"))]
 
 
-def with_sensor(frame, column, after=None):
+def with_sensor(frame, column, after=None, online=None):
     """Insert sensor, location and online/lab status for the variable in `column`."""
     out = frame.copy()
     position = out.columns.get_loc(after) + 1 if after else len(out.columns)
     for offset, (name, values) in enumerate({
         "sensor": out[column].map(catalog.sensor),
         "sensor_location": out[column].map(catalog.location),
-        "sensor_status": out[column].map(lambda v: catalog.status(v, ONLINE)),
+        "sensor_status": out[column].map(lambda v: catalog.status(v, ONLINE if online is None else online)),
     }.items()):
         if name in out:
             out = out.drop(columns=name)
@@ -789,7 +708,7 @@ def header(variable):
     return f"{variable}{f' ({u})' if u else ''} [{catalog.sensor(variable)}]"
 
 
-def monitoring_dataset(table, sources, folder):
+def monitoring_dataset(table, sources, folder, cfg=LAB):
     """One file with every input and output signal per day, for monitoring.
 
     sensor_dataset.csv  - values as used in part D: lab assays filled by the
@@ -808,7 +727,7 @@ def monitoring_dataset(table, sources, folder):
     source = pd.DataFrame("measured", index=measured.index, columns=signals)
     source[measured[signals].isna()] = "missing"
     source[measured[signals].isna() & filled[signals].notna()] = "interpolated"
-    source.loc[:, [c for c in signals if c in SETTINGS]] = "setting"
+    source.loc[:, [c for c in signals if c in cfg.setting_names]] = "setting"
     flagged = measured.HPR.isna()  # only the remark-flagged day lacks HPR
 
     def frame(values):
@@ -824,7 +743,7 @@ def monitoring_dataset(table, sources, folder):
     sheets = sources.set_index("variable").sheet.to_dict()
     rows = []
     for name in signals:
-        roles = [f"input for {t}" for t, v in RANGE_VARIABLES.items() if name in v]
+        roles = [f"input for {t}" for t, v in cfg.range_variables.items() if name in v]
         if name in ("HPR", "MPR"):
             roles.insert(0, f"output ({TARGET_NAMES[name]})")
         rows.append({
@@ -833,7 +752,7 @@ def monitoring_dataset(table, sources, folder):
             "unit": unit(name),
             "sensor": catalog.sensor(name),
             "sensor_location": catalog.location(name),
-            "sensor_status": catalog.status(name, ONLINE),
+            "sensor_status": catalog.status(name, cfg.online),
             "role": "; ".join(roles) or "recorded only",
             "measured_days": int(measured[name].notna().sum()),
             "interpolated_days": int(source[name].eq("interpolated").sum()),
@@ -857,18 +776,19 @@ def monitoring_dataset(table, sources, folder):
 
 
 # --------------------------------------------------------------------- run
-def run(data=None, output="results/sensor_design", exclude_flagged=True):
-    source = resolve_workbook(data)
-    folder = Path(output)
+def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
+    """Parts 0 and A-D for one reactor scale, written to `folder`."""
+    source, folder = Path(source), Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    table, sources, sheets = daily_table(source, exclude_flagged)
-    checks = check_periods(source, sheets)
-    print("0. monitoring dataset (sensor_dataset.csv / .xlsx)", flush=True)
-    _, dictionary = monitoring_dataset(table, sources, folder)
+    online = set(cfg.online)
+    table, sources, sheets = daily_table(source, exclude_flagged, cfg)
+    checks = check_periods(source, sheets, cfg)
+    print(f"[{cfg.name}] 0. monitoring dataset (sensor_dataset.csv / .xlsx)", flush=True)
+    _, dictionary = monitoring_dataset(table, sources, folder, cfg)
     inventory = []
     for name in [c for c in table.columns if c not in ("day", "Period")]:
         kind = (
-            "operating setting" if name in SETTINGS
+            "operating setting" if name in cfg.setting_names
             else "lab assay" if name in lab_assay_columns(table)
             else "online measurement"
         )
@@ -884,11 +804,11 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
             }
         )
     inventory = pd.DataFrame(inventory)
-    print("A. soft sensor", flush=True)
-    scores, predictions, drivers = soft_sensor(table)
-    # Sensitivity: settings (molasses, HRT) leave their training range when a
-    # whole period is held out, so repeat with online measurements only.
-    online_scores, _, _ = soft_sensor(table, inputs=ONLINE)
+    print(f"[{cfg.name}] A. soft sensor", flush=True)
+    scores, predictions, drivers = soft_sensor(table, cfg=cfg)
+    # Sensitivity: settings (molasses, HRT, antifoam) leave their training range
+    # when a whole period is held out, so repeat with online measurements only.
+    online_scores, _, _ = soft_sensor(table, inputs=cfg.online, cfg=cfg)
     scores = pd.concat(
         [scores.assign(inputs="online + settings"), online_scores.assign(inputs="online only")],
         ignore_index=True,
@@ -898,25 +818,27 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
     predictions.insert(1, "sensor_to_replace", predictions.assay.map(catalog.sensor))
     drivers.insert(1, "sensor_to_replace", drivers.assay.map(catalog.sensor))
     drivers.insert(3, "input_sensor", drivers.input.map(catalog.sensor))
-    print("B. good ranges", flush=True)
-    ranges = good_ranges(table)
-    print("C. operating periods", flush=True)
-    periods = period_summary(table)
-    changes = change_effects(table)
-    print("D. feature importance and sensor priority", flush=True)
+    print(f"[{cfg.name}] B. good ranges", flush=True)
+    ranges = good_ranges(table, cfg=cfg)
+    print(f"[{cfg.name}] C. operating periods", flush=True)
+    periods = period_summary(table, cfg=cfg)
+    changes = change_effects(table, cfg=cfg)
+    print(f"[{cfg.name}] D. feature importance and sensor priority", flush=True)
     rankings, shap_tables, importance_checks = [], [], {}
-    for target in RANGE_VARIABLES:
-        variables = importance.candidates(target, RANGE_VARIABLES, SETTINGS, TARGET_COMPONENTS)
+    for target in cfg.range_variables:
+        variables = importance.candidates(target, cfg.range_variables, cfg.setting_names, TARGET_COMPONENTS)
+        # A constant signal (pilot feed sugar, 20 g/L) carries no ranking information.
+        variables = [v for v in variables if v in table and table[v].nunique() > 1]
         ranking, shap_frame, used, check = importance.feature_importance(table, target, variables, block_indices)
         rankings.append(ranking)
         shap_tables.append(shap_frame.assign(target=target))
         importance_checks[target] = {**check, "variables": variables}
-        importance.importance_plot(ranking, check, ranges, target, TARGET_COLORS[target], folder, save, style, INK, GREY, set(ONLINE))
-        importance.shap_beeswarm(shap_frame, used, target, folder, save, set(ONLINE))
+        importance.importance_plot(ranking, check, ranges, target, TARGET_COLORS[target], folder, save, style, INK, GREY, online, cfg.name)
+        importance.shap_beeswarm(shap_frame, used, target, folder, save, online, cfg.name)
     rankings = pd.concat(rankings, ignore_index=True)
-    rankings = with_sensor(rankings, "variable", after="variable")
-    priority = importance.sensor_priority(rankings, ranges, set(ONLINE))
-    importance.priority_plot(priority, folder, save, style, INK)
+    rankings = with_sensor(rankings, "variable", after="variable", online=cfg.online)
+    priority = importance.sensor_priority(rankings, ranges, online)
+    importance.priority_plot(priority, folder, save, style, INK, cfg.name)
     for name, frame in {
         "measurement_inventory": inventory,
         "daily_measurements": table,
@@ -931,17 +853,27 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
         "sensor_priority": priority,
     }.items():
         frame.to_csv(folder / f"{name}.csv", index=False)
-    soft_sensor_plots(scores, predictions, folder)
-    good_range_plots(table, ranges, folder)
-    operating_plots(table, periods, changes, folder)
+    soft_sensor_plots(scores, predictions, folder, cfg)
+    good_range_plots(table, ranges, folder, cfg)
+    operating_plots(table, periods, changes, folder, cfg)
+    first, second = stage_datasets(source, cfg, exclude_flagged)
     provenance = {
+        "scale": cfg.key,
+        "scale_name": cfg.name,
+        "working_volumes_L": {"stage 1": cfg.volumes_L[0], "stage 2": cfg.volumes_L[1],
+                              "derivation": "production rate (L/d) / production rate (L/L/d), constant on every day"},
+        "run_used": "the only run" if cfg.run == "only" else "the last (official) run after the failed start",
+        "days": [float(table.day.min()), float(table.day.max())],
+        "notes": cfg.notes,
+        "header_corrections": {first.sheet: first.frame.attrs.get("header_corrections", []),
+                               second.sheet: second.frame.attrs.get("header_corrections", [])},
         "source": str(source.resolve()),
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "sheets": list(sheets),
         "exclude_flagged_labels": exclude_flagged,
         "variables": sources.to_dict("records"),
         "operating_periods": [
-            {"name": n, "first_day": s, "last_day": e} for n, s, e, _ in PERIODS
+            {"name": n, "first_day": s, "last_day": e} for n, s, e, _ in cfg.periods
         ],
         "period_remark_checks": checks,
         "monitoring_dataset": {
@@ -952,9 +884,9 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
         },
         "sensor_catalog": {v: catalog.sensor(v) for v in dictionary.variable},
         "soft_sensor": {
-            "inputs": ONLINE + SETTINGS,
+            "inputs": cfg.online + cfg.setting_names,
             "models": {"Ridge": "alpha 3", "RF": "200 trees, depth 3, leaf 3"},
-            "chronological_split_day": 65,
+            "chronological_split_day": cfg.split_day,
             "baseline": "previous real lab result carried forward",
         },
         "good_ranges": {
@@ -973,7 +905,7 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
             "shap": f"TreeSHAP of RandomForest {importance.FOREST}",
             "composite": "mean of GRA grade / max and mean |SHAP| / max; rate = composite / sum",
             "stability": f"{importance.REPEATS} block-bootstrap resamples inside periods; top-{importance.TOP} share",
-            "excluded": {"settings": SETTINGS, "production_components": {k: sorted(v) for k, v in TARGET_COMPONENTS.items()},
+            "excluded": {"settings": cfg.setting_names, "constant": [v for v in table.columns if v not in ("day", "Period") and table[v].nunique() <= 1], "production_components": {k: sorted(v) for k, v in TARGET_COMPONENTS.items()},
                          "mirrors_of_components": {k: sorted(v) for k, v in importance.MIRRORS.items()}},
             "checks": importance_checks,
             "sensor_map": importance.SENSORS,
@@ -982,14 +914,30 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
         },
     }
     (folder / "provenance.json").write_text(json.dumps(provenance, indent=2, ensure_ascii=False), encoding="utf-8")
-    return {"scores": scores, "ranges": ranges, "periods": periods, "changes": changes,
-            "importance": rankings, "priority": priority}
+    return {"cfg": cfg, "table": table, "scores": scores, "ranges": ranges, "periods": periods,
+            "changes": changes, "importance": rankings, "priority": priority,
+            "checks": importance_checks}
+
+
+def run(data=None, output="results/sensor_design", exclude_flagged=True):
+    """Every scale in the workbook, then the lab-vs-pilot comparison."""
+    source = resolve_workbook(data)
+    folder = Path(output)
+    results = {}
+    for cfg in available_scales(source):
+        results[cfg.key] = run_scale(source, folder / cfg.key, cfg, exclude_flagged)
+    if {"lab_scale", "pilot_scale"} <= set(results):
+        from .scale_comparison import compare_scales
+
+        print("Lab vs pilot comparison", flush=True)
+        compare_scales(results["lab_scale"], results["pilot_scale"], folder / "scale_comparison")
+    return results
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data")
-    parser.add_argument("--output", default="results/sensor_design")
+    parser.add_argument("--output", default="results/sensor_design", help="One subfolder per scale plus scale_comparison/")
     parser.add_argument("--keep-flagged-labels", action="store_true")
     args = parser.parse_args()
     run(args.data, args.output, not args.keep_flagged_labels)

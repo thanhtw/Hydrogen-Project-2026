@@ -1,0 +1,73 @@
+assay,sensor_to_replace,test,method,MAE,R2,n,MAE_vs_carry_forward,inputs
+S1 Outlet sugar,Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,0.36111111111111105,-1.633805687055209,9,1.0,online + settings
+S1 Outlet sugar,Between-stage COD/sugar analyser,leave_one_period_out,Ridge,1.1271507526073747,-27.54257144578953,9,3.1213405456819614,online + settings
+S1 Outlet sugar,Between-stage COD/sugar analyser,leave_one_period_out,RF,0.23147680014430025,-0.0618762096080161,9,0.6410126773226777,online + settings
+S1 Outlet sugar,Between-stage COD/sugar analyser,chronological,Carry-forward,0.16999999999999982,-7.036571428571433,4,1.0,online + settings
+S1 Outlet sugar,Between-stage COD/sugar analyser,chronological,Ridge,0.43040307925513893,-42.80668452514902,4,2.5317828191478786,online + settings
+S1 Outlet sugar,Between-stage COD/sugar analyser,chronological,RF,0.09693050865800867,-0.8945516256691186,4,0.5701794626941693,online + settings
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,1.8055555555555556,-1.6338056870552045,9,1.0,online + settings
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Ridge,5.635753763036855,-27.54257144578932,9,3.1213405456819507,online + settings
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,RF,1.1396524531024552,-0.027796319265396274,9,0.6311921278721291,online + settings
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Carry-forward,0.8500000000000014,-7.036571428571483,4,1.0,online + settings
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Ridge,2.152015396275683,-42.8066845251487,4,2.531782819147858,online + settings
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,RF,0.4894553706709992,-0.9784993529361672,4,0.5758298478482334,online + settings
+S1 Outlet COD,Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,0.42888888888888804,0.571484434205342,9,1.0,online + settings
+S1 Outlet COD,Between-stage COD/sugar analyser,leave_one_period_out,Ridge,0.44165359856206027,0.5523111838730772,9,1.029762276440039,online + settings
+S1 Outlet COD,Between-stage COD/sugar analyser,leave_one_period_out,RF,0.9582631132756134,-0.37792119764224275,9,2.234292233026046,online + settings
+S1 Outlet COD,Between-stage COD/sugar analyser,chronological,Carry-forward,0.39999999999999947,-3.0465067560490464,4,1.0,online + settings
+S1 Outlet COD,Between-stage COD/sugar analyser,chronological,Ridge,0.6317515327633068,-9.453422372360558,4,1.5793788319082689,online + settings
+S1 Outlet COD,Between-stage COD/sugar analyser,chronological,RF,1.1805690882034634,-23.293580594757575,4,2.9514227205086625,online + settings
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,1.7628415095417047,0.3572982302071126,9,1.0,online + settings
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Ridge,1.7345699477880043,0.6102616796886793,9,0.9839625050801928,online + settings
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,RF,2.921530210210003,-0.24797231437396627,9,1.6572846704577138,online + settings
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Carry-forward,1.7603306631368114,-0.36782544445306375,4,1.0,online + settings
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Ridge,1.774634988836135,-0.49021232959750427,4,1.0081259311099167,online + settings
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,RF,2.3114981644767516,-1.9094934737099334,4,1.3131045279628262,online + settings
+S2 Outlet COD,S2 outlet COD/sugar analyser,leave_one_period_out,Carry-forward,1.945555555555555,-1.1411401289544854,9,1.0,online + settings
+S2 Outlet COD,S2 outlet COD/sugar analyser,leave_one_period_out,Ridge,2.511386823933616,-1.6154812662421452,9,1.2908327478813564,online + settings
+S2 Outlet COD,S2 outlet COD/sugar analyser,leave_one_period_out,RF,2.178963625541124,-1.7492610415648544,9,1.1199698817744217,online + settings
+S2 Outlet COD,S2 outlet COD/sugar analyser,chronological,Carry-forward,0.9649999999999994,-0.5650572720626053,4,1.0,online + settings
+S2 Outlet COD,S2 outlet COD/sugar analyser,chronological,Ridge,2.642421699297102,-8.468622297221948,4,2.7382608282871543,online + settings
+S2 Outlet COD,S2 outlet COD/sugar analyser,chronological,RF,2.9942087527056276,-9.90584439202922,4,3.1028069976224137,online + settings
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,leave_one_period_out,Carry-forward,8.053663346892826,-0.6284244265011207,9,1.0,online + settings
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,leave_one_period_out,Ridge,11.12746332003856,-1.5336589217370706,9,1.3816648201879003,online + settings
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,leave_one_period_out,RF,10.679633131990672,-1.8090853539032898,9,1.3260590456777621,online + settings
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,chronological,Carry-forward,4.760449116077374,-1.5793692242912267,4,1.0,online + settings
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,chronological,Ridge,12.622109259512094,-14.973852518214331,4,2.6514534557009934,online + settings
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,chronological,RF,16.43188328212052,-22.50147176537247,4,3.4517506397926687,online + settings
+S1 Outlet sugar,Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,0.36111111111111105,-1.633805687055209,9,1.0,online only
+S1 Outlet sugar,Between-stage COD/sugar analyser,leave_one_period_out,Ridge,1.4092032047119958,-35.57733797319016,9,3.9024088745870658,online only
+S1 Outlet sugar,Between-stage COD/sugar analyser,leave_one_period_out,RF,0.24461452501202505,-0.142383704625628,9,0.6773940692640695,online only
+S1 Outlet sugar,Between-stage COD/sugar analyser,chronological,Carry-forward,0.16999999999999982,-7.036571428571433,4,1.0,online only
+S1 Outlet sugar,Between-stage COD/sugar analyser,chronological,Ridge,1.090838768497656,-231.38824206888933,4,6.416698638221512,online only
+S1 Outlet sugar,Between-stage COD/sugar analyser,chronological,RF,0.10312265151515154,-1.3093116828199847,4,0.6066038324420685,online only
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,1.8055555555555556,-1.6338056870552045,9,1.0,online only
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Ridge,7.046016023559964,-35.57733797318994,9,3.902408874587057,online only
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,RF,1.2202412758537757,-0.12791328477701147,9,0.6758259373959373,online only
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Carry-forward,0.8500000000000014,-7.036571428571483,4,1.0,online only
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Ridge,5.454193842488269,-231.38824206888853,4,6.416698638221483,online only
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,RF,0.511153584956709,-1.2688512710597775,4,0.6013571587725979,online only
+S1 Outlet COD,Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,0.42888888888888804,0.571484434205342,9,1.0,online only
+S1 Outlet COD,Between-stage COD/sugar analyser,leave_one_period_out,Ridge,0.6105047971124127,0.14423005729367888,9,1.423456780832053,online only
+S1 Outlet COD,Between-stage COD/sugar analyser,leave_one_period_out,RF,0.9881571476671477,-0.4318736523115483,9,2.303993349482991,online only
+S1 Outlet COD,Between-stage COD/sugar analyser,chronological,Carry-forward,0.39999999999999947,-3.0465067560490464,4,1.0,online only
+S1 Outlet COD,Between-stage COD/sugar analyser,chronological,Ridge,1.0153361725636012,-20.975012827860347,4,2.5383404314090066,online only
+S1 Outlet COD,Between-stage COD/sugar analyser,chronological,RF,1.1842773322510824,-23.393236446916973,4,2.96069333062771,online only
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Carry-forward,1.7628415095417047,0.3572982302071126,9,1.0,online only
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,Ridge,1.891694173701329,0.4623928465994245,9,1.0730937316044498,online only
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,leave_one_period_out,RF,2.948387965351989,-0.377103147785242,9,1.6725201609976255,online only
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Carry-forward,1.7603306631368114,-0.36782544445306375,4,1.0,online only
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,Ridge,2.8435501817767412,-1.8244553239990013,4,1.6153500256080826,online only
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,chronological,RF,2.2993631963871497,-1.8790008488862333,4,1.3062109548724286,online only
+S2 Outlet COD,S2 outlet COD/sugar analyser,leave_one_period_out,Carry-forward,1.945555555555555,-1.1411401289544854,9,1.0,online only
+S2 Outlet COD,S2 outlet COD/sugar analyser,leave_one_period_out,Ridge,2.2016859476484942,-1.1215721346683418,9,1.1316489736628472,online only
+S2 Outlet COD,S2 outlet COD/sugar analyser,leave_one_period_out,RF,2.2771812049062046,-1.9241763113243446,9,1.1704529322761763,online only
+S2 Outlet COD,S2 outlet COD/sugar analyser,chronological,Carry-forward,0.9649999999999994,-0.5650572720626053,4,1.0,online only
+S2 Outlet COD,S2 outlet COD/sugar analyser,chronological,Ridge,1.9651243822664415,-5.278453109292139,4,2.0363983235921688,online only
+S2 Outlet COD,S2 outlet COD/sugar analyser,chronological,RF,3.0960146158008652,-10.531865304467159,4,3.208305301348049,online only
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,leave_one_period_out,Carry-forward,8.053663346892826,-0.6284244265011207,9,1.0,online only
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,leave_one_period_out,Ridge,10.359924137850292,-1.2085653810360664,9,1.2863617079111263,online only
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,leave_one_period_out,RF,10.770823119098496,-1.912582315510166,9,1.3373818416750651,online only
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,chronological,Carry-forward,4.760449116077374,-1.5793692242912267,4,1.0,online only
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,chronological,Ridge,11.110503077526381,-12.090302852971735,4,2.333919091793901,online only
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,chronological,RF,16.822150754265355,-23.668650921354477,4,3.5337318694264006,online only

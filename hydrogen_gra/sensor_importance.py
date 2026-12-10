@@ -248,7 +248,7 @@ def sensor_priority(rankings, ranges, online):
 
 
 # ------------------------------------------------------------------ figures
-def importance_plot(ranking, diagnostics, ranges, target, color, folder, save, style, ink, grey, online=None):
+def importance_plot(ranking, diagnostics, ranges, target, color, folder, save, style, ink, grey, online=None, scale=""):
     """Side-by-side GRA grade and mean |SHAP|, ordered by composite rank."""
     order = ranking.iloc[::-1].reset_index(drop=True)
     evidence = ranges[ranges.target.eq(target)].set_index("variable").evidence
@@ -276,7 +276,7 @@ def importance_plot(ranking, diagnostics, ranges, target, color, folder, save, s
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(labels)
     fig.suptitle(
-        f"Sensor-signal importance for {target}: GRA and SHAP on {diagnostics['days']} days "
+        f"{scale + ' — ' if scale else ''}sensor-signal importance for {target}: GRA and SHAP on {diagnostics['days']} days "
         f"({diagnostics['measured_days']} measured, {diagnostics['interpolated_days']} with interpolated lab assays)\n"
         f"GRA–SHAP rank agreement ρ = {diagnostics['gra_shap_rank_agreement_spearman']:+.2f}; "
         f"SHAP forest R² on a held-out operating period = {diagnostics['forest_leave_one_period_out_r2']:+.2f}. "
@@ -287,7 +287,7 @@ def importance_plot(ranking, diagnostics, ranges, target, color, folder, save, s
     save(fig, folder, f"feature_importance_{target}")
 
 
-def shap_beeswarm(shap_frame, data, target, folder, save, online=None):
+def shap_beeswarm(shap_frame, data, target, folder, save, online=None, scale=""):
     import shap
 
     variables = [c for c in shap_frame.columns if c not in ("day", "interpolated", "base_value")]
@@ -299,7 +299,7 @@ def shap_beeswarm(shap_frame, data, target, folder, save, online=None):
         alpha=0.85, rng=42,
     )
     fig = plt.gcf()
-    plt.gca().set_title(f"SHAP: how each sensor signal moves the {target} estimate (L/L/d)\n"
+    plt.gca().set_title(f"{scale + ' — ' if scale else ''}SHAP: how each sensor signal moves the {target} estimate (L/L/d)\n"
                         "One dot per day (lab assays linearly interpolated, as in the example paper); colour is the variable's value", fontsize=10)
     plt.gca().set_xlabel(f"SHAP value (L/L/d of {target})")
     save(fig, folder, f"shap_beeswarm_{target}")
@@ -308,7 +308,7 @@ def shap_beeswarm(shap_frame, data, target, folder, save, online=None):
 PRIORITY_COLORS = {"1": "#00b894", "2": "#257de0", "3": "#9a9a9a", "4": "#d0d0d0"}
 
 
-def priority_plot(priority, folder, save, style, ink):
+def priority_plot(priority, folder, save, style, ink, scale=""):
     order = priority.iloc[::-1].reset_index(drop=True)
     y = np.arange(len(order))
     hpr, mpr = order.sum_importance_rate_percent_HPR, order.sum_importance_rate_percent_MPR
@@ -322,7 +322,7 @@ def priority_plot(priority, folder, save, style, ink):
     ax.set_yticklabels([f"{s}\n({loc})" for s, loc in zip(order.sensor, order.location)], fontsize=8)
     ax.set_xlim(0, (hpr + mpr).max() * 1.9)
     ax.set_xlabel("Importance rate covered by the sensor's variables (%, HPR + MPR lists)")
-    ax.set_title("Which sensor to integrate first?\n"
+    ax.set_title(f"{scale + ': ' if scale else ''}which sensor to integrate first?\n"
                  "Priority = GRA/SHAP top-3 rank AND association that holds within operating periods",
                  fontsize=11, color=ink)
     style(ax)

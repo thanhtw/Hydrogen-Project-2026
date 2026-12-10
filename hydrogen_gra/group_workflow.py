@@ -25,7 +25,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
-from .data import FEATURE_GROUPS, load_stage_groups, resolve_workbook
+from .data import FEATURE_GROUPS, load_stage_groups, resolve_workbook, dataset_slug, scale_key
 from .core import gra, gra_sensitivity
 from .preprocessing import prepare_group_cohort as prepare_stage
 from .evaluation import score
@@ -92,7 +92,7 @@ def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
     source_hash = hashlib.sha256(Path(data).read_bytes()).hexdigest()
     for dataset in datasets:
         frame, observed, train, test, missing = prepare_stage(dataset)
-        slug = dataset.sheet.lower().replace(" ", "_").replace("(", "").replace(")", "")
+        slug = dataset_slug(dataset.sheet)
         for group in FEATURE_GROUPS:
             features = dataset.groups[group]
             folder = Path(output) / slug / group
@@ -140,7 +140,9 @@ def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
                 "source_workbook": str(Path(data).resolve()),
                 "source_sha256": source_hash,
                 "sheet": dataset.sheet,
+                "scale": scale_key(dataset.sheet),
                 "stage": dataset.stage,
+                "header_corrections": dataset.frame.attrs.get("header_corrections", []),
                 "group": group,
                 "target": target_name(dataset.target),
                 "target_key": dataset.target,
@@ -215,7 +217,7 @@ def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--data", type=Path, help="Workbook; Data/Data.xlsx when omitted"
+        "--data", type=Path, help="Workbook; Data/Data-v2.xlsx when omitted"
     )
     parser.add_argument(
         "--output",

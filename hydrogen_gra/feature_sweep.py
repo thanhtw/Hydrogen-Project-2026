@@ -11,7 +11,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
 from .core import gra
-from .data import FEATURE_GROUPS, resolve_workbook
+from .data import FEATURE_GROUPS, resolve_workbook, dataset_slug
 from .data import load_stage_groups
 from .evaluation import score
 from .models import MODEL_NAMES, paper_regressor
@@ -144,7 +144,7 @@ def main():
     print(f"Workbook actually read: {source.resolve()}", flush=True)
     for dataset in load_stage_groups(source, not args.keep_flagged_labels):
         frame, _, train, test, _ = prepare_group_cohort(dataset)
-        slug = dataset.sheet.lower().replace(" ", "_").replace("(", "").replace(")", "")
+        slug = dataset_slug(dataset.sheet)
         for group in FEATURE_GROUPS:
             features = dataset.groups[group]
             ranking = gra(

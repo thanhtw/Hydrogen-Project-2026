@@ -13,6 +13,8 @@ SENSORS = {
     "S1 CO₂ content": ["S1 gas analyser + flow meter"],
     "S1 Biogas rate": ["S1 gas analyser + flow meter"],
     "HPR": ["S1 gas analyser + flow meter"],
+    "S1 Temperature": ["S1 temperature probe"],
+    "S1 VSS": ["S1 biomass (VSS) sensor"],
     "S1 Inlet sugar": ["Feed COD/sugar analyser"],
     "S1 Inlet COD": ["Feed COD/sugar analyser"],
     "S1 Outlet sugar": ["Between-stage COD/sugar analyser"],
@@ -27,6 +29,8 @@ SENSORS = {
     "S2 N₂ content": ["S2 gas analyser + flow meter"],
     "S2 Biogas rate": ["S2 gas analyser + flow meter"],
     "MPR": ["S2 gas analyser + flow meter"],
+    "S2 Temperature": ["S2 temperature probe"],
+    "S2 VSS": ["S2 biomass (VSS) sensor"],
     "S2 Outlet sugar": ["S2 outlet COD/sugar analyser"],
     "S2 Outlet COD": ["S2 outlet COD/sugar analyser"],
     "S2 Sugar removal": ["Between-stage COD/sugar analyser", "S2 outlet COD/sugar analyser"],
@@ -36,6 +40,7 @@ SENSORS = {
 SETTING_SOURCE = {
     "Molasses": "feed recipe (setting)",
     "S2 HRT": "S2 feed pump (setting)",
+    "Antifoam": "antifoam dosing (setting)",
 }
 SENSOR_LOCATION = {
     "S1 pH probe": "stage-1 reactor",
@@ -47,6 +52,10 @@ SENSOR_LOCATION = {
     "S2 ORP probe": "stage-2 reactor",
     "S2 gas analyser + flow meter": "stage-2 gas line",
     "S2 outlet COD/sugar analyser": "stage-2 outlet",
+    "S1 temperature probe": "stage-1 reactor",
+    "S2 temperature probe": "stage-2 reactor",
+    "S1 biomass (VSS) sensor": "stage-1 reactor",
+    "S2 biomass (VSS) sensor": "stage-2 reactor",
 }
 # Short tags for chart labels.
 SHORT = {
@@ -59,6 +68,10 @@ SHORT = {
     "S2 ORP probe": "S2 ORP probe",
     "S2 gas analyser + flow meter": "S2 gas sensor",
     "S2 outlet COD/sugar analyser": "S2 outlet analyser",
+    "S1 temperature probe": "S1 temp probe",
+    "S2 temperature probe": "S2 temp probe",
+    "S1 biomass (VSS) sensor": "S1 VSS sensor",
+    "S2 biomass (VSS) sensor": "S2 VSS sensor",
 }
 
 

@@ -1,22 +1,24 @@
 {
-  "started_utc": "2026-12-10T02:28:51+00:00",
-  "source_workbook": "/home/selab/Desktop/Thomas/Hydrogen-Project-2026/Data/Data.xlsx",
-  "source_sha256": "0efb21446159adfa71077cb35521a28a1e2ccd04e7da1ab2e5640e07b3f879eb",
+  "started_utc": "2026-12-10T03:44:02+00:00",
+  "source_workbook": "/home/selab/Desktop/Thomas/Hydrogen-Project-2026/Data/Data-v2.xlsx",
+  "source_sha256": "c3de5cd8c95b1a40317bdc00e4eb3ea84ce8f371ae12c865f993a9bac3e45f41",
   "exclude_flagged_labels": true,
   "steps": {
     "feature_groups": {
       "output": "results/feature_groups",
-      "seconds": 10.7,
-      "png": 77,
-      "csv": 28,
+      "seconds": 20.4,
+      "png": 151,
+      "csv": 56,
       "xlsx": 0
     },
     "coupled": {
       "output": "results/coupled_timeseries",
-      "seconds": 46.3,
+      "seconds": 46.7,
       "overall_selected_by_validation": {
-        "Feature": "persistence",
-        "UseFeature": "persistence"
+        "lab_scale/Feature": "persistence",
+        "lab_scale/UseFeature": "persistence",
+        "pilot_scale/Feature": "not run",
+        "pilot_scale/UseFeature": "not run"
       },
       "png": 50,
       "csv": 36,
@@ -24,10 +26,10 @@
     },
     "sensor_design": {
       "output": "results/sensor_design",
-      "seconds": 37.7,
-      "png": 18,
-      "csv": 13,
-      "xlsx": 1
+      "seconds": 67.8,
+      "png": 39,
+      "csv": 33,
+      "xlsx": 2
     }
   },
   "versions": {
@@ -37,5 +39,5 @@
     "xgboost": "2.1.4",
     "shap": "0.49.1"
   },
-  "finished_utc": "2026-12-10T02:30:26+00:00"
+  "finished_utc": "2026-12-10T03:46:17+00:00"
 }

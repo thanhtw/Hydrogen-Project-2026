@@ -8,7 +8,12 @@ import pandas as pd
 import openpyxl
 
 FEATURE_GROUPS = ("Feature", "UseFeature")
-DEFAULT_DATA = Path("Data/Data.xlsx")
+# Data-v2 holds the lab-scale run (identical to Data.xlsx) and the pilot run.
+DEFAULT_DATA = Path("Data/Data-v2.xlsx")
+LEGACY_DATA = Path("Data/Data.xlsx")
+# Scale prefix of a worksheet title -> folder key. Sheets without a prefix
+# (Data.xlsx: "1st stage", "2nd stage") are the lab-scale run.
+SCALES = {"lab scale": "lab_scale", "pilot scale": "pilot_scale"}
 # Operator remarks that declare the day's recorded production unreliable.
 # 數據缺失 = "data missing" (e.g. 1st stage day 58: exhaust line disconnected,
 # the production value was typed in by hand rather than metered).
@@ -26,15 +31,46 @@ class StageData:
 
 
 def resolve_workbook(requested=None):
-    """Use an explicit workbook path, otherwise Data/Data.xlsx."""
+    """Use an explicit workbook path, otherwise Data/Data-v2.xlsx (Data/Data.xlsx
+    as a fallback)."""
     if requested is not None:
         path = Path(requested)
         if not path.is_file():
             raise FileNotFoundError(f"Workbook not found: {path}")
         return path
-    if DEFAULT_DATA.is_file():
-        return DEFAULT_DATA
+    for path in (DEFAULT_DATA, LEGACY_DATA):
+        if path.is_file():
+            return path
     raise FileNotFoundError(f"Provide {DEFAULT_DATA} or specify --data PATH")
+
+
+def scale_key(sheet):
+    """'lab_scale' / 'pilot_scale' from the worksheet title; unprefixed = lab."""
+    name = sheet.lower()
+    for prefix, key in SCALES.items():
+        if name.startswith(prefix):
+            return key
+    return "lab_scale"
+
+
+def dataset_slug(sheet):
+    """Results folder of a worksheet, e.g. 'pilot_scale/1st_stage'."""
+    stage = "1st_stage" if infer_stage(sheet) == 1 else "2nd_stage"
+    if not any(sheet.lower().startswith(p) for p in SCALES):
+        return stage  # legacy single-scale workbook
+    return f"{scale_key(sheet)}/{stage}"
+
+
+def corrected_header(stage, text):
+    """Stage 1 is the hydrogen reactor (experiment-owner clarification). The
+    pilot stage-1 sheet reuses the stage-2 template, so its gas columns read
+    'CH4 conetnt' / 'Methane production rate' although they hold the H2 share
+    and hydrogen production (H2 + CO2 gas of an acidogenic reactor at pH ~6).
+    Rename those headers; values are untouched."""
+    text = str(text).strip()
+    if stage == 1:
+        text = text.replace("CH4", "H2").replace("Methane", "Hydrogen")
+    return text
 
 
 def infer_stage(sheet):
@@ -89,9 +125,15 @@ def load_stage_groups(path, exclude_flagged=True):
             )
         columns = sorted({c for group in marked.values() for c in group})
         keys = {
-            c: f"{openpyxl.utils.get_column_letter(c)}: {str(sheet.cell(2,c).value).strip()}"
+            c: f"{openpyxl.utils.get_column_letter(c)}: {corrected_header(stage, sheet.cell(2, c).value)}"
             for c in columns
         }
+        corrections = [
+            {"column": openpyxl.utils.get_column_letter(c.column), "workbook": str(c.value).strip(),
+             "analysis": corrected_header(stage, c.value)}
+            for c in sheet[2]
+            if c.value is not None and corrected_header(stage, c.value) != str(c.value).strip()
+        ]
         gas = "Hydrogen" if stage == 1 else "Methane"
         target = f"{openpyxl.utils.get_column_letter(labels[0])}: {gas} production rate (L/L/d)"
         time_columns = [
@@ -132,6 +174,7 @@ def load_stage_groups(path, exclude_flagged=True):
         ].reset_index(drop=True)
         if exclude_flagged:
             frame.loc[frame.label_flagged, target] = np.nan
+        frame.attrs["header_corrections"] = corrections
         frame.attrs["flagged_label_rows"] = [
             {
                 "excel_row": int(r.excel_row),

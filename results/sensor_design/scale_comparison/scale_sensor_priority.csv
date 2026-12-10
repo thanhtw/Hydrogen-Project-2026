@@ -1,0 +1,14 @@
+﻿sensor,currently_lab,best_variable_lab,best_target_lab,best_rank_lab,priority_lab,currently_pilot,best_variable_pilot,best_target_pilot,best_rank_pilot,priority_pilot
+Between-stage COD/sugar analyser,lab assay only,S1 Sugar removal,HPR,1.0,1. Integrate first: new online sensor,lab assay only,S1 COD removal,HPR,1.0,1. Integrate first: new online sensor
+Feed COD/sugar analyser,lab assay only,S1 Sugar removal,HPR,1.0,1. Integrate first: new online sensor,lab assay only,S1 COD removal,HPR,1.0,3. Important but trend-driven: verify before relying on it
+S1 ORP probe,online,S1 ORP,HPR,4.0,4. Lower priority,online,S1 ORP,HPR,8.0,4. Lower priority
+S1 biomass (VSS) sensor,,,,,,lab assay only,S1 VSS,HPR,3.0,1. Integrate first: new online sensor
+S1 gas analyser + flow meter,online,HPR,MPR,4.0,4. Lower priority,online,HPR,MPR,10.0,4. Lower priority
+S1 pH probe,online,S1 pH,HPR,6.0,4. Lower priority,online,S1 pH,HPR,2.0,"2. Already online: log continuously, use as indicator"
+S1 temperature probe,,,,,,online,S1 Temperature,HPR,5.0,4. Lower priority
+S2 ORP probe,online,S2 ORP,MPR,1.0,"2. Already online: log continuously, use as indicator",online,S2 ORP,MPR,6.0,4. Lower priority
+S2 biomass (VSS) sensor,,,,,,lab assay only,S2 VSS,MPR,3.0,3. Important but trend-driven: verify before relying on it
+S2 gas analyser + flow meter,online,S2 CO₂ content,MPR,9.0,4. Lower priority,,,,,
+S2 outlet COD/sugar analyser,lab assay only,S2 Outlet COD,MPR,2.0,3. Important but trend-driven: verify before relying on it,lab assay only,S2 COD removal,MPR,4.0,4. Lower priority
+S2 pH probe,online,S2 pH,MPR,6.0,4. Lower priority,online,S2 pH,MPR,1.0,"2. Already online: log continuously, use as indicator"
+S2 temperature probe,,,,,,online,S2 Temperature,MPR,8.0,4. Lower priority

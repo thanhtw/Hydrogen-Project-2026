@@ -1,0 +1,12 @@
+{
+  "pair": "pilot_scale",
+  "group": "UseFeature",
+  "sheets": [
+    "Pilot scale_1st stage",
+    "Pilot scale_2nd stage"
+  ],
+  "status": "not run",
+  "reason": "Too few matched daily forecast rows; shorten history/delay or collect more data",
+  "longest_run_days": 29,
+  "required": "at least 30 matched next-day forecasts after 6 days of history/delay"
+}
