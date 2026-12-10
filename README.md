@@ -9,7 +9,7 @@ Compare **Feature** and **UseFeature** separately for **Hydrogen production rate
 
 - [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md): every feature-group figure/CSV, current scores, and what the results do and do not establish.
 - [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md): the next-day Methane forecasting experiment.
-- [SENSOR_DESIGN.md](SENSOR_DESIGN.md): which measurements a new sensor should cover, which variable values go with high production, and what each operating change did. Hypotheses for the next run.
+- [SENSOR_DESIGN.md](SENSOR_DESIGN.md): which measurements a new sensor should cover, which variable values go with high production, what each operating change did, and which features (GRA + SHAP) and sensors matter most. Hypotheses for the next run.
 - [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md) (Tiếng Việt): Vietnamese translation of SENSOR_DESIGN.md.
 - [PATENT_GRA_SHAP_VI.md](PATENT_GRA_SHAP_VI.md) (Tiếng Việt): whether GRA rankings and SHAP are needed for a patent application, and what evidence is needed instead.
 
@@ -21,7 +21,7 @@ The project has three result sets, and one pipeline produces all of them:
 |---|---|---|---|
 | 1. Feature-group analysis | `results/feature_groups/` | Stage × Feature/UseFeature GRA, SHAP, variable scatters, five-model feature-count tables, prediction scatters, 3D timelines | [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md) |
 | 2. Coupled time series | `results/coupled_timeseries/` | Next-day Methane forecasts with upstream stage-1 inputs, forward validation, ablations, delay/ACF diagnostics, SHAP, cross-stage importance and selected-feature forecasts | [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md) |
-| 3. Sensor design | `results/sensor_design/` | Soft-sensor test for lab assays, good-value ranges with within-period checks, operating-change effects | [SENSOR_DESIGN.md](SENSOR_DESIGN.md) |
+| 3. Sensor design | `results/sensor_design/` | Monitoring dataset of every sensor signal (`sensor_dataset.csv`/`.xlsx`), soft-sensor test for lab assays, good-value ranges with within-period checks, operating-change effects, GRA + SHAP sensor-signal importance (lab assays interpolated as in the example paper) and sensor priority | [SENSOR_DESIGN.md](SENSOR_DESIGN.md) |
 
 **First time only:** install the project from the project folder, using the same Python you will run it with:
 
@@ -38,7 +38,7 @@ python -m hydrogen_gra.pipeline
 hydrogen-pipeline
 ```
 
-The run takes about 75 seconds. It reads the workbook once, runs steps 1, 2 and 3 in order, and prints where every file went. It overwrites the existing files in `results/feature_groups/`, `results/coupled_timeseries/` and `results/sensor_design/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
+The run takes about 95 seconds. It reads the workbook once, runs steps 1, 2 and 3 in order, and prints where every file went. It overwrites the existing files in `results/feature_groups/`, `results/coupled_timeseries/` and `results/sensor_design/` and then writes `results/run_manifest.json`. The manifest records the source path and SHA-256, the flagged-label setting, package versions, run times, PNG/CSV/XLSX counts per step, and the validation-selected coupled model. Internal models and provenance go to `.analysis/feature_groups/` and `.analysis/coupled_timeseries/`, which git ignores.
 
 Common options:
 
@@ -52,7 +52,7 @@ python -m hydrogen_gra.pipeline --no-shading              # no green bands in fe
 python -m hydrogen_gra.pipeline --results out --artifacts out_internal   # write somewhere else
 ```
 
-Current expected output: **77 PNG + 28 CSV** in `results/feature_groups/` and **50 PNG + 36 CSV** in `results/coupled_timeseries/` (25 PNG + 18 CSV per input group), and **13 PNG + 8 CSV** in `results/sensor_design/`. Check the code afterwards with:
+Current expected output: **77 PNG + 28 CSV** in `results/feature_groups/` and **50 PNG + 36 CSV** in `results/coupled_timeseries/` (25 PNG + 18 CSV per input group), and **18 PNG + 13 CSV + 1 XLSX** in `results/sensor_design/` (including the monitoring dataset `sensor_dataset.csv`/`.xlsx`). Check the code afterwards with:
 
 ```bash
 python -m pytest -q        # or: python -m unittest discover -s tests -v
@@ -186,7 +186,7 @@ A reliable minimum measurement set or causal operating recommendation still requ
 
 | Module | Responsibility |
 |---|---|
-| `pipeline.py` | **One-command run of both result sets** (`results/feature_groups`, `results/coupled_timeseries`) and `results/run_manifest.json` |
+| `pipeline.py` | **One-command run of all three result sets** (`results/feature_groups`, `results/coupled_timeseries`, `results/sensor_design`) and `results/run_manifest.json` |
 | `data.py` | Source selection, stage/target definitions and exact group markers |
 | `preprocessing.py` | Common stage cohort, run-aware interpolation and shared split |
 | `core.py` | Grey relational analysis |
@@ -197,6 +197,7 @@ A reliable minimum measurement set or causal operating recommendation still requ
 | `sweep_plots.py`, `sweep_exports.py` | Metric tables/curves and matching CSV exports |
 | `prediction_outputs.py` | Test scatters, R² bar, 3D timelines and prediction CSVs |
 | `coupled.py`, `coupled_data.py`, `coupled_evaluation.py`, `coupled_plots.py`, `coupled_explain.py` | Coupled next-day Methane forecasting: causal alignment, forward validation, diagnostics, figures, SHAP |
+| `sensor_design.py`, `sensor_importance.py`, `sensor_catalog.py` | Sensor design: monitoring dataset, soft sensors, good ranges, operating changes, GRA + SHAP sensor-signal importance, sensor priority; variable → sensor map |
 
 ```bash
 python -m unittest discover -s tests -v

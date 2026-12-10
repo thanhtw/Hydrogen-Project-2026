@@ -4,31 +4,59 @@
 
 ## Purpose and short answer
 
-The next experiment should test a new sensor or measurement setup and chosen operating values. This analysis uses the current run to decide **what to measure** and **which values to test**. It answers three questions:
+The next experiment should test a new sensor or measurement setup and chosen operating values. This analysis uses the current run to decide **what to measure** and **which values to test**. It answers four questions:
 
 | Question | Short answer from the current run |
 |---|---|
 | **A.** Can existing online sensors replace the slow COD/sugar lab assays? | **No.** No soft-sensor estimate beat simply reusing the previous lab result (about 2 days old) for any of the 6 assays. The organic load leaving stage 1 is not visible to the current sensors, so it needs its own online measurement. |
 | **B.** Which values of each variable go with high Hydrogen (HPR) or Methane (MPR) production? | Few associations survive inside one operating condition. The clearest are **stage-1 ORP** (more negative → more H₂), **stage-1 feed strength** (more inlet sugar/COD → more H₂) and, weakly, **stage-2 ORP**. Many whole-run "good ranges", for example high stage-2 COD removal and pH, only reflect the run's upward trend. |
 | **C.** What happened when operators changed a setting? | HPR was highest at **60 % molasses with stage-1 pH ≈ 6** (8.6 L/L/d). It fell by 84 % at the **feed-line fault** (day 66) and stayed low after **pH 5.5** (day 69), but the two events overlap. MPR was highest in that last period (1.21 L/L/d). |
+| **D.** Which sensor signals are most important (GRA + SHAP), and which sensor should be integrated first? | For hydrogen, the **organic-load signals** from the feed and between-stage COD/sugar analysers carry most of the importance (S1 Sugar removal #1). For methane, the existing **S2 ORP probe** ranks #1. **Integrate an online COD/sugar analyser between the stages first**, with one on the feed so removal can be calculated. The hydrogen order is unstable: GRA and SHAP disagree, and on measured days only S1 ORP ranks #1. |
 
 For the role of GRA rankings and SHAP in a patent application, see [PATENT_GRA_SHAP_VI.md](PATENT_GRA_SHAP_VI.md) (Vietnamese).
 
-**What this establishes.** These are **hypotheses for designed experiments, not proven setpoints**. The evidence is one reactor run, 81 days, and 35 lab-assay days, with every operating change made once and confounded with time. A patent claim needs the controlled tests listed in [Hypotheses to test next](#hypotheses-to-test-in-the-next-run).
+**What this establishes.** These are **hypotheses for designed experiments, not proven setpoints**. The evidence is one reactor run, 81 days, and 35 lab-assay days (part D interpolates between them), with every operating change made once and confounded with time. A patent claim needs the controlled tests listed in [Hypotheses to test next](#hypotheses-to-test-in-the-next-run).
 
 ## Run and outputs
 
 ```bash
-python -m hydrogen_gra.pipeline                       # all three steps (about 75 s)
-python -m hydrogen_gra.pipeline --only sensor_design  # this step only (about 15 s)
+python -m hydrogen_gra.pipeline                       # all three steps (about 95 s)
+python -m hydrogen_gra.pipeline --only sensor_design  # this step only (about 40 s)
 python -m hydrogen_gra.sensor_design --data Data/Data.xlsx
 ```
 
-Results go to [results/sensor_design/](results/sensor_design/): 13 PNG, 8 CSV and `provenance.json`.
+Results go to [results/sensor_design/](results/sensor_design/): 18 PNG, 13 CSV, 1 XLSX and `provenance.json`. Every table has a `sensor` column, and every chart labels a signal as `signal [sensor]`, so each result can be traced to the physical sensor that delivers it.
 
 ## Data and operating periods
 
-Only measured values are used. Lab assays are not interpolated, so they have 35 observed days each. The remark-flagged stage-1 day 58 (exhaust line disconnected) has its HPR and biogas rate set to missing. [measurement_inventory.csv](results/sensor_design/measurement_inventory.csv) lists every variable as an **online measurement** (daily: pH, ORP, gas content, biogas rate, production), a **lab assay** (COD/sugar, every ~2 days) or an **operating setting** (molasses share, stage-2 HRT).
+Parts A–C use measured values only: lab assays are not interpolated, so they have 35 observed days each. Part D fills the assay gaps by the example paper's linear interpolation (see [part D](#d-which-sensor-signals-matter-most-and-which-sensor-comes-first-gra--shap)). The remark-flagged stage-1 day 58 (exhaust line disconnected) has its HPR and biogas rate set to missing. [measurement_inventory.csv](results/sensor_design/measurement_inventory.csv) lists every variable as an **online measurement** (daily: pH, ORP, gas content, biogas rate, production), a **lab assay** (COD/sugar, every ~2 days) or an **operating setting** (molasses share, stage-2 HRT).
+
+### Monitoring dataset and sensor map
+
+Once the data are processed, the step writes one file that holds **every input and output signal per day**, so the run can be followed without opening the workbook:
+
+| File | Content |
+|---|---|
+| [sensor_dataset.csv](results/sensor_design/sensor_dataset.csv) | One row per cultivation day: operating period, whether the lab assays were measured that day, the day-58 flag, then all 26 signals. Lab assays are filled by linear interpolation as in part D. Production and online sensors are never filled. Each column header carries the unit and the sensor, for example `S1 ORP (mV) [S1 ORP probe]` |
+| [sensor_dataset.xlsx](results/sensor_design/sensor_dataset.xlsx) | The same data for Excel, with four sheets: `dataset` (as the CSV), `measured` (no interpolation), `value_source` (measured / interpolated / missing / setting for every cell) and `dictionary` |
+| [sensor_dataset_dictionary.csv](results/sensor_design/sensor_dataset_dictionary.csv) | One row per signal: unit, sensor, location, status (online sensor / lab assay now / setting), role (input or output for HPR and MPR), measured, interpolated and missing days, source sheet and column |
+
+Each signal maps to one physical sensor ([sensor_catalog.py](hydrogen_gra/sensor_catalog.py)):
+
+| Sensor | Location | Status now | Signals |
+|---|---|---|---|
+| S1 pH probe / S1 ORP probe | stage-1 reactor | online | S1 pH / S1 ORP |
+| S1 gas analyser + flow meter | stage-1 gas line | online | S1 H₂, CO₂ content, S1 biogas rate, **HPR (output)** |
+| Feed COD/sugar analyser | stage-1 inlet | lab assay now | S1 Inlet sugar, S1 Inlet COD (+ S1 removal) |
+| Between-stage COD/sugar analyser | stage-1 outlet / stage-2 inlet | lab assay now | S1 Outlet sugar, S1 Outlet COD (+ S1 and S2 removal) |
+| S2 pH probe / S2 ORP probe | stage-2 reactor | online | S2 pH / S2 ORP |
+| S2 gas analyser + flow meter | stage-2 gas line | online | S2 CH₄, H₂, CO₂, N₂ content, S2 biogas rate, **MPR (output)** |
+| S2 outlet COD/sugar analyser | stage-2 outlet | lab assay now | S2 Outlet sugar, S2 Outlet COD (+ S2 removal) |
+| (settings, no sensor) | feed recipe / S2 feed pump | setting | Molasses share, S2 HRT |
+
+Removal percentages need the upstream and the downstream analyser. In chart labels, the gas analyser + flow meter is shortened to "gas sensor", and ", lab now" marks a sensor that does not exist yet (the signal is a lab assay today).
+
+### Operating periods
 
 Operating periods come from the workbook remarks. The code checks at run time that each remark exists on its day.
 
@@ -163,18 +191,127 @@ The baseline is **carrying the previous lab result forward**, which is what an o
 - **Stage 1.** Within this run, the best hydrogen condition observed is 60 % molasses at pH ≈ 6.0. After the fault, HPR never recovered at pH 5.5. Whether pH 5.5 itself suppresses H₂ is untested, because the pH change came 3 days after the fault.
 - **Stage 2.** MPR was highest exactly when stage-1 hydrogen production collapsed. A likely explanation is that sugar unconverted in stage 1 reached stage 2 (stage-1 outlet sugar was 3.4–5.5 g/L) and was converted to methane there. This suggests a **trade-off between the stages**: the operating point that maximizes H₂ may not maximize CH₄ or total energy. Comparing total energy needs the two reactors' working volumes, which are not in the workbook.
 
+## D. Which sensor signals matter most, and which sensor comes first? (GRA + SHAP)
+
+**Missing values: the example paper's method.** The lab assays (COD/sugar) were taken only on 35 of the 81 days. Part D fills the gaps the way the example paper does (Wang et al., *Int. J. Hydrogen Energy* 68 (2024) 388–397, §2.1). That method is pandas' linear `interpolate()` with its default forward direction, applied along the single reactor run:
+- **Filled:** lab assays on days 2–80 that fall between two measured assay days.
+- **Never filled:** production (HPR, MPR) and the online sensors. The remark-flagged day 58 has no HPR, so it is dropped from the HPR ranking.
+- **Dropped:** days 0–1, which come before the first assay.
+
+That leaves **78 days for HPR and 79 for MPR** (35 measured plus 43–44 with interpolated assays). Interpolation adds no new measurements: the filled values are straight lines between the real assays. The same ranking on the 35 measured days only is kept as `rank_measured_only` to show how much the result depends on this step.
+
+**Method.** For each target, every candidate sensor signal is ranked by two methods on those days.
+
+- **GRA** (grey relational grade; Deng, ξ = 0.5, min–max scaling) measures how closely a signal's day-to-day shape follows production. Deng GRA ignores sign, so a signal that falls as production rises (for example ORP) would look dissimilar. Each such signal is therefore **mirrored** (x → −x) before the grade is computed. The grade then measures similarity in the direction the signal actually moves. The original paper-style grade (min–max + mean division, not mirrored) is kept as `gra_rank_paper_style` for comparison.
+- **SHAP** is the average absolute contribution of each signal to a small Random Forest's estimate (300 trees, depth 3), in L/L/d. It describes what the model leans on. To show whether that model means anything outside the days it was fitted on, the forest is also scored on each **held-out operating period**.
+- **Composite score**: each method's score is divided by its maximum, then the two are averaged. **Importance rate %** is the composite divided by the sum, the same definition as in the coupled step.
+- **Stability**: 200 block-bootstrap resamples (blocks of 3 days, inside periods) record how often each signal lands in each method's top 3 (`gra_top3_share`, `shap_top3_share`).
+
+Excluded from the ranking:
+- Operating settings (molasses, HRT); these are covered in part C.
+- H₂ and CH₄ content, because production = gas flow × content.
+- Stage-1 CO₂ content: H₂ + CO₂ ≈ 88 % of stage-1 gas, so it is a mirror of H₂ content and would otherwise rank first for trivial reasons.
+
+The gas analysers and flow meters are needed in any case, because they define production.
+
+### Hydrogen production (stage 1)
+
+| Rank | Signal | Sensor | Importance rate | GRA rank | SHAP rank | Rank on measured days only | Holds within periods (part B) |
+|---:|---|---|---:|---:|---:|---:|---|
+| 1 | **S1 Sugar removal** | feed + between-stage COD/sugar analysers (lab now) | 19.9 % | 7 | 1 | 3 | ✓ (opposite to trend) |
+| 2 | S1 Outlet sugar | between-stage COD/sugar analyser (lab now) | 13.7 % | 8 | 2 | 5 | ✓ (opposite to trend) |
+| 3 | **S1 Inlet sugar** | feed COD/sugar analyser (lab now) | 12.1 % | 3 | 4 | 6 | ✓ |
+| 4 | **S1 ORP** | S1 ORP probe (online) | 11.7 % | 5 | 3 | 1 | ✓ (ρ = −0.41) |
+| 5 | S1 COD removal | feed + between-stage COD/sugar analysers (lab now) | 11.6 % | 2 | 5 | 4 | ✓ |
+| 6 | S1 pH | S1 pH probe (online) | 11.5 % | 1 | 7 | 2 | — (weak) |
+| 7 | S1 Inlet COD | feed COD/sugar analyser (lab now) | 10.3 % | 4 | 8 | 8 | ✓ |
+| 8 | S1 Outlet COD | between-stage COD/sugar analyser (lab now) | 9.3 % | 6 | 6 | 7 | — |
+
+![HPR sensor-signal importance](results/sensor_design/feature_importance_HPR.png)
+
+**How to read the importance chart.** Each row label gives the rank, the signal and, in brackets, the sensor that delivers it. "lab now" means the signal is only measured in the lab today, so the sensor would be a new, proposed analyser. ✓ marks signals whose association holds within operating periods (part B). The three panels show the GRA grade, mean |SHAP| and the combined importance rate. The number in brackets after each bar is that method's own rank.
+
+**Reliability.** This ranking is **weak**:
+- GRA and SHAP disagree (rank correlation −0.64). GRA puts S1 pH, S1 COD removal and S1 Inlet sugar first. SHAP puts the sugar signals first, and most of the composite's top-2 comes from SHAP alone.
+- The forest fits the 78 days well (R² 0.86) but fails on an unseen operating period (R² −0.17). Its SHAP values therefore describe these days, not a rule that transfers.
+- The order depends on interpolation: it agrees only moderately with the measured-days ranking (ρ = +0.40). On measured days only, **S1 ORP is #1** and S1 pH #2. The interpolated sugar series are smooth lines that follow the run's trend, and a forest can fit such lines easily. So the rise of the sugar signals is partly an effect of interpolation.
+- The bootstrap shares give the stable part of the picture:
+  - S1 Sugar removal is in SHAP's top 3 in 92 % of resamples (GRA: 2 %).
+  - S1 COD removal is in GRA's top 3 in 100 % of resamples, and S1 pH in 91 %.
+  - S1 Inlet sugar is the only signal often in both top 3s (GRA 62 %, SHAP 53 %).
+  - S1 ORP is in the top 3 in 30 % (GRA) and 42 % (SHAP).
+
+The robust conclusion for stage 1 is therefore **"the organic-load signals (feed and between-stage COD/sugar) carry most of the information"**. It is not a precise order. The paper-style GRA again ranks pH first, which shows how much the GRA preprocessing matters ([README §4](README.md#4-gra-shap-and-variable-scatter-plots)).
+
+### Methane production (stage 2)
+
+| Rank | Signal | Sensor | Importance rate | GRA rank | SHAP rank | Rank on measured days only | Holds within periods (part B) |
+|---:|---|---|---:|---:|---:|---:|---|
+| 1 | **S2 ORP** | S2 ORP probe (online) | 18.2 % | 6 | 1 | 1 | ✓ (weak, ρ = −0.24) |
+| 2 | S2 Outlet COD | S2 outlet COD/sugar analyser (lab now) | 12.8 % | 1 | 2 | 2 | — (trend only) |
+| 3 | S2 COD removal | between-stage + S2 outlet analysers (lab now) | 10.9 % | 2 | 4 | 3 | — (trend only) |
+| 4 | HPR (same day) | S1 gas analyser + flow meter (online) | 9.6 % | 3 | 5 | 4 | ✓ (opposite to trend) |
+| 5 | S1 pH | S1 pH probe (online) | 8.9 % | 4 | 7 | 8 | — |
+| 6 | S2 pH | S2 pH probe (online) | 8.6 % | 5 | 9 | 5 | — (trend only) |
+| 7 | S1 Outlet sugar | between-stage COD/sugar analyser (lab now) | 8.3 % | 8 | 3 | 7 | — |
+| 8 | S2 Sugar removal | between-stage + S2 outlet analysers (lab now) | 8.2 % | 7 | 10 | 6 | ✓ (weak) |
+| 9 | S2 CO₂ content | S2 gas analyser + flow meter (online) | 7.3 % | 10 | 6 | 10 | ✓ |
+| 10 | S1 Outlet COD | between-stage COD/sugar analyser (lab now) | 7.2 % | 9 | 8 | 9 | — |
+
+![MPR sensor-signal importance](results/sensor_design/feature_importance_MPR.png)
+
+**Reliability.** This ranking is **moderate** and barely affected by interpolation:
+- The top 4 are the same as on measured days only (ρ = +0.90).
+- GRA and SHAP partly agree (ρ = +0.33).
+- The forest keeps some skill on an unseen operating period (R² 0.61).
+- S2 Outlet COD is in both methods' top 3 in 94–100 % of resamples, and S2 COD removal in 100 % (GRA). However, part B showed that their link to MPR is the run's trend and disappears within operating periods. They are **important for describing this run, not proven control variables**.
+- S2 ORP is in SHAP's top 3 in every resample, but in GRA's top 3 in only 5 % of them.
+
+**How to read the SHAP charts** (`shap_beeswarm_HPR.png`, `shap_beeswarm_MPR.png`). Row labels name the signal and, in brackets, its sensor. Each dot is one day (assays interpolated as above). Horizontal position is how much that signal raised (right) or lowered (left) the forest's estimate, in L/L/d; colour is the signal's value (red high, blue low). In the MPR chart, red (less negative) S2 ORP sits far to the left: days with less negative ORP get a lower methane estimate. That matches the direction from part B.
+
+![MPR SHAP](results/sensor_design/shap_beeswarm_MPR.png)
+
+### Sensor priority
+
+Signals are rolled up to the physical sensor that would deliver them online ([sensor_priority.csv](results/sensor_design/sensor_priority.csv)). Removal percentages need both the upstream and the downstream analyser, so they count for both. The priority rule uses three facts at once:
+
+1. **Importance**: is one of the sensor's signals in the top 3 for HPR or MPR?
+2. **Evidence**: does that same signal's association hold within operating periods (part B), rather than only along the run's trend?
+3. **Status**: is the signal already measured online, or only in the lab?
+
+| Priority | Sensor (location) | Now | Why |
+|---|---|---|---|
+| **1. Integrate first** | **Between-stage COD/sugar analyser** (stage-1 outlet / stage-2 inlet) | lab only | S1 Sugar removal (HPR #1) and S1 Outlet sugar (HPR #2) hold within periods; its signals carry 54 % of the HPR and 35 % of the MPR importance rate; part A shows they **cannot be estimated** from existing sensors; strongest cross-stage link (r = +0.83) |
+| **1. Integrate first** | **Feed COD/sugar analyser** (stage-1 inlet) | lab only | S1 Inlet sugar is HPR #3 and holds within periods; needed with the between-stage analyser to compute removal; its signals carry 54 % of the HPR importance rate |
+| 2. Already online: use as indicator | S2 ORP probe | online | MPR #1 on both interpolated and measured days, holds within periods (weakly). Log it continuously, not once a day |
+| 3. Important but trend-driven | S2 outlet COD/sugar analyser | lab only | MPR #2/#3, but trend only; verify in the next run before relying on it |
+| 4. Lower priority (by rule) | S1 ORP probe | online | HPR #4 here, but **#1 on measured days only** and holds within periods (ρ = −0.41). It is already installed, so keep logging it continuously; H3 still tests it |
+| 4. Lower priority | S1 pH probe | online | HPR #6; GRA #1 but no within-period signal. pH is better treated as a setpoint to test (part C, H2) |
+| 4. Lower priority | S1 and S2 gas analysers + flow meters, S2 pH probe | online | Needed anyway to measure production; add little explanatory information beyond it |
+
+![Sensor priority](results/sensor_design/sensor_priority.png)
+
+**Meaning.** Three independent views point to the same measurement point:
+- GRA and SHAP importance (part D);
+- the within-period association (part B);
+- the failed soft sensors (part A).
+
+That point is **the organic load leaving stage 1 and entering stage 2**. If only one new sensor can be integrated, it should be an online COD (or sugar/organic-load) analyser **between the stages**. Adding a second one on the feed allows removal to be calculated online. Both existing ORP probes should be logged at high frequency: S2 ORP is the top signal for methane, and S1 ORP is the top online signal for hydrogen on the measured days.
+
+These rankings come from one run with 35 real assay days; the other assay days are interpolated. They set the priority for the next experiment (H1, H3, H6); they do not prove that the sensor improves production.
+
 ## Hypotheses to test in the next run
 
 Each line is something the current data *suggest*, phrased as a controlled test. Every hypothesis should be written down, with its analysis method, **before** the next run starts, so the confirmation stays test-blind.
 
 | # | Hypothesis | Suggested test | Supporting evidence here |
 |---|---|---|---|
-| H1 | An online organic-load measurement (COD or sugar) at the stage-1 outlet / stage-2 inlet carries information the current sensors lack | Install it alongside daily lab assays; compare with the lab values, and test whether it improves next-day MPR forecasts over the [coupled baseline](COUPLED_TIMESERIES.md) | Part A: no soft sensor beat the previous lab result. Strongest daily cross-stage link: S1 outlet COD ↔ S2 COD removal (r = +0.83) |
+| H1 | An online organic-load measurement (COD or sugar) at the stage-1 outlet / stage-2 inlet carries information the current sensors lack | Install it alongside daily lab assays; compare with the lab values, and test whether it improves next-day MPR forecasts over the [coupled baseline](COUPLED_TIMESERIES.md) | Part A: no soft sensor beat the previous lab result. Part D: top priority sensor by GRA/SHAP importance (S1 Sugar removal HPR #1). Strongest daily cross-stage link: S1 outlet COD ↔ S2 COD removal (r = +0.83) |
 | H2 | Stage-1 pH 6.0 gives more H₂ than pH 5.5 at 60 % molasses | Alternate pH 6.0 / 5.5 blocks of ≥ 7 days with no equipment changes; repeat each at least twice | Part C: 8.6 vs 1.5 L/L/d, confounded with the feed-line fault |
-| H3 | More negative stage-1 ORP indicates more H₂ production | Log ORP continuously; test whether ORP leads HPR changes (hours to 1 day) | Part B: within-period ρ = −0.41 |
+| H3 | More negative stage-1 ORP indicates more H₂ production | Log ORP continuously; test whether ORP leads HPR changes (hours to 1 day) | Part B: within-period ρ = −0.41. Part D: HPR #1 on measured days only, #4 with interpolated assays |
 | H4 | Stronger feed (inlet sugar/COD) increases H₂ within an operating condition | Planned feed-concentration steps at constant molasses share and pH | Part B: within-period ρ = +0.39 (sugar), +0.28 (COD) |
 | H5 | Low stage-1 H₂ conversion raises stage-2 CH₄ (substrate carry-over) | Vary stage-1 conversion deliberately and measure the energy balance of both stages, with reactor volumes recorded | Part C: highest MPR (1.21) in the low-HPR period; stage-1 outlet sugar 3.4–5.5 g/L |
-| H6 | More negative stage-2 ORP indicates more CH₄ production | Same as H3 for stage 2 | Part B: within-period ρ = −0.24, a weak signal |
+| H6 | More negative stage-2 ORP indicates more CH₄ production | Same as H3 for stage 2 | Part B: within-period ρ = −0.24, a weak signal. Part D: MPR rank #1 (SHAP) |
 
 For a patent, the useful outcome would be a **method or system** that combines these: for example, an online organic-load measurement between the stages plus a control rule (pH, feed or HRT) that is shown in repeated runs to improve hydrogen, methane or total energy over normal operation. The current data motivate that design; they do not demonstrate it. Discuss the plan with a patent attorney or your tech-transfer office before publishing or presenting these results.
 
@@ -182,24 +319,31 @@ For a patent, the useful outcome would be a **method or system** that combines t
 
 - **One run, one start-up.** Every operating change happened once, in a fixed order and together with the passage of time. Period means and before/after differences are not causal effects.
 - **Sparse assays.** COD and sugar have 35 observed days, with 1–8 per period. Within-period intervals for them are wide.
-- **Same-day only.** Parts B and C use same-day values. Delayed stage-1 → stage-2 effects are covered in [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md).
+- **Interpolated assays in part D.** Following the example paper, part D fills 43–44 assay days by straight lines between measurements. These values are not measurements. They smooth the series and can favour the assay signals in SHAP (compare `rank_measured_only`). The leave-one-period-out score of the forest is also slightly optimistic, because filled values next to a period boundary borrow from the neighbouring period.
+- **Same-day only.** Parts B, C and D use same-day values. Delayed stage-1 → stage-2 effects are covered in [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md).
 - **Bootstrap intervals** treat 3-day blocks as independent and do not include the choice of thresholds or periods. Read them as exploratory.
+- **GRA and SHAP are descriptive.** Both run on 78–79 days, 35 of them with measured assays, and the HPR forest does not transfer to an unseen period. The ranks are importance *within this run*, not causal effects.
 - **Settings vary only between periods.** Molasses share and HRT cannot be assessed within periods, which is why they appear only in part C.
 
 ## File map
 
 | File | Content |
 |---|---|
-| `measurement_inventory.csv` | Every variable: unit, type (online / lab assay / setting), measured days |
-| `daily_measurements.csv` | The day-by-day table used for all three parts, with operating period |
-| `soft_sensor_scores.csv` | MAE, R² and ratio to carry-forward for each assay × test × method × input set |
+| `sensor_dataset.csv`, `sensor_dataset.xlsx`, `sensor_dataset_dictionary.csv` | Monitoring dataset: every input and output signal per day with its sensor, measured vs interpolated flags, and the signal dictionary (see [Monitoring dataset](#monitoring-dataset-and-sensor-map)) |
+| `measurement_inventory.csv` | Every variable: sensor, sensor location, unit, type (online / lab assay / setting), measured days |
+| `daily_measurements.csv` | The day-by-day measured table (no interpolation), with operating period |
+| `soft_sensor_scores.csv` | MAE, R² and ratio to carry-forward for each assay × test × method × input set, with the sensor the assay stands for (`sensor_to_replace`) |
 | `soft_sensor_predictions.csv` | Lab value, previous lab value and every soft-sensor estimate per assay day |
-| `soft_sensor_drivers.csv` | Standardized Ridge weights: which online inputs the estimate leans on (descriptive) |
+| `soft_sensor_drivers.csv` | Standardized Ridge weights: which online inputs (and their sensors, `input_sensor`) the estimate leans on (descriptive) |
 | `soft_sensor_performance.png`, `soft_sensor_<assay>.png` | Summary chart and one timeline per assay |
-| `good_ranges.csv` | Per target × variable: high-production band, medians, whole-run and within-period correlations with intervals, evidence grade |
+| `good_ranges.csv` | Per target × variable, with its sensor and status: high-production band, medians, whole-run and within-period correlations with intervals, evidence grade |
 | `good_range_association_{HPR,MPR}.png`, `good_range_values_{HPR,MPR}.png` | Association and value charts |
 | `operating_periods.csv`, `operating_change_effects.csv` | Period means and before/after differences with intervals |
 | `operating_periods_timeline.png`, `operating_change_effects.png` | Charts for part C |
-| `provenance.json` | Source hash, variable sources, periods and their remark checks, method settings |
+| `feature_importance.csv` | Per target × signal: sensor, location and status, sign-aligned GRA grade and rank, paper-style GRA rank, mean \|SHAP\|, composite score, importance rate %, bootstrap top-3 shares, rank on measured days only |
+| `feature_importance_shap_values.csv` | SHAP value per day and signal, with base value and an `interpolated` flag for days with filled assays |
+| `sensor_priority.csv` | Per physical sensor: location, online/lab status, variables, best rank, importance-rate sums, priority group and reasons |
+| `feature_importance_{HPR,MPR}.png`, `shap_beeswarm_{HPR,MPR}.png`, `sensor_priority.png` | Charts for part D |
+| `provenance.json` | Source hash, variable sources, sensor map, periods and their remark checks, interpolation and method settings |
 
-Code: [hydrogen_gra/sensor_design.py](hydrogen_gra/sensor_design.py). Tests: [tests/test_sensor_design.py](tests/test_sensor_design.py).
+Code: [hydrogen_gra/sensor_design.py](hydrogen_gra/sensor_design.py), [sensor_importance.py](hydrogen_gra/sensor_importance.py) (part D) and [sensor_catalog.py](hydrogen_gra/sensor_catalog.py) (sensor map). Tests: [tests/test_sensor_design.py](tests/test_sensor_design.py).

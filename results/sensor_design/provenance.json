@@ -240,6 +240,43 @@
       "found": true
     }
   ],
+  "monitoring_dataset": {
+    "files": [
+      "sensor_dataset.csv",
+      "sensor_dataset.xlsx",
+      "sensor_dataset_dictionary.csv"
+    ],
+    "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); online sensors and production never interpolated; leading days before the first assay stay empty",
+    "signals": 26
+  },
+  "sensor_catalog": {
+    "S1 pH": "S1 pH probe",
+    "S1 ORP": "S1 ORP probe",
+    "S1 H₂ content": "S1 gas analyser + flow meter",
+    "S1 CO₂ content": "S1 gas analyser + flow meter",
+    "S1 Biogas rate": "S1 gas analyser + flow meter",
+    "HPR": "S1 gas analyser + flow meter",
+    "S1 Inlet sugar": "Feed COD/sugar analyser",
+    "S1 Outlet sugar": "Between-stage COD/sugar analyser",
+    "S1 Sugar removal": "Feed COD/sugar analyser + Between-stage COD/sugar analyser",
+    "S1 Inlet COD": "Feed COD/sugar analyser",
+    "S1 Outlet COD": "Between-stage COD/sugar analyser",
+    "S1 COD removal": "Feed COD/sugar analyser + Between-stage COD/sugar analyser",
+    "S2 pH": "S2 pH probe",
+    "S2 ORP": "S2 ORP probe",
+    "S2 CH₄ content": "S2 gas analyser + flow meter",
+    "S2 H₂ content": "S2 gas analyser + flow meter",
+    "S2 CO₂ content": "S2 gas analyser + flow meter",
+    "S2 N₂ content": "S2 gas analyser + flow meter",
+    "S2 Biogas rate": "S2 gas analyser + flow meter",
+    "MPR": "S2 gas analyser + flow meter",
+    "S2 HRT": "S2 feed pump (setting)",
+    "S2 Outlet sugar": "S2 outlet COD/sugar analyser",
+    "S2 Sugar removal": "Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser",
+    "S2 Outlet COD": "S2 outlet COD/sugar analyser",
+    "S2 COD removal": "Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser",
+    "Molasses": "feed recipe (setting)"
+  },
   "soft_sensor": {
     "inputs": [
       "S1 pH",
@@ -270,5 +307,160 @@
     "high_production": "top quartile of observed production",
     "within_period": "Spearman on values minus each operating period's mean",
     "interval": "95 % moving-block bootstrap, block 3, inside periods, 1000 repeats, seed 42"
+  },
+  "feature_importance": {
+    "days": "all days with a measured target; inputs filled by pandas linear interpolate() (default forward direction) as in the example paper, section 2.1; days before the first lab assay and remark-flagged targets dropped",
+    "missing_value_source": "Wang et al., Int. J. Hydrogen Energy 68 (2024) 388-397",
+    "sensitivity": "rank_measured_only: same composite ranking on the measured-only days",
+    "gra": "Deng, xi 0.5, min-max; variables with negative Spearman mirrored first",
+    "gra_sensitivity": "paper-style min-max + mean division, not mirrored (gra_rank_paper_style)",
+    "shap": "TreeSHAP of RandomForest {'n_estimators': 300, 'max_depth': 3, 'min_samples_leaf': 3, 'random_state': 42, 'n_jobs': 1}",
+    "composite": "mean of GRA grade / max and mean |SHAP| / max; rate = composite / sum",
+    "stability": "200 block-bootstrap resamples inside periods; top-3 share",
+    "excluded": {
+      "settings": [
+        "Molasses",
+        "S2 HRT"
+      ],
+      "production_components": {
+        "HPR": [
+          "S1 H₂ content"
+        ],
+        "MPR": [
+          "S2 CH₄ content"
+        ]
+      },
+      "mirrors_of_components": {
+        "HPR": [
+          "S1 CO₂ content"
+        ],
+        "MPR": []
+      }
+    },
+    "checks": {
+      "HPR": {
+        "days": 78,
+        "measured_days": 35,
+        "interpolated_days": 43,
+        "first_day": 2,
+        "last_day": 80,
+        "measured_only_rank_agreement_spearman": 0.4047619047619048,
+        "gra_shap_rank_agreement_spearman": -0.6428571428571429,
+        "forest_in_sample_r2": 0.8617573811100743,
+        "forest_leave_one_period_out_r2": -0.16831225073610256,
+        "variables": [
+          "S1 pH",
+          "S1 ORP",
+          "S1 Sugar removal",
+          "S1 COD removal",
+          "S1 Outlet sugar",
+          "S1 Outlet COD",
+          "S1 Inlet sugar",
+          "S1 Inlet COD"
+        ]
+      },
+      "MPR": {
+        "days": 79,
+        "measured_days": 35,
+        "interpolated_days": 44,
+        "first_day": 2,
+        "last_day": 80,
+        "measured_only_rank_agreement_spearman": 0.9030303030303028,
+        "gra_shap_rank_agreement_spearman": 0.33333333333333326,
+        "forest_in_sample_r2": 0.9124863105293695,
+        "forest_leave_one_period_out_r2": 0.6114851183044914,
+        "variables": [
+          "S2 pH",
+          "S2 ORP",
+          "S2 CO₂ content",
+          "S2 COD removal",
+          "S2 Sugar removal",
+          "S2 Outlet COD",
+          "S1 Outlet COD",
+          "S1 Outlet sugar",
+          "S1 pH",
+          "HPR"
+        ]
+      }
+    },
+    "sensor_map": {
+      "S1 pH": [
+        "S1 pH probe"
+      ],
+      "S1 ORP": [
+        "S1 ORP probe"
+      ],
+      "S1 H₂ content": [
+        "S1 gas analyser + flow meter"
+      ],
+      "S1 CO₂ content": [
+        "S1 gas analyser + flow meter"
+      ],
+      "S1 Biogas rate": [
+        "S1 gas analyser + flow meter"
+      ],
+      "HPR": [
+        "S1 gas analyser + flow meter"
+      ],
+      "S1 Inlet sugar": [
+        "Feed COD/sugar analyser"
+      ],
+      "S1 Inlet COD": [
+        "Feed COD/sugar analyser"
+      ],
+      "S1 Outlet sugar": [
+        "Between-stage COD/sugar analyser"
+      ],
+      "S1 Outlet COD": [
+        "Between-stage COD/sugar analyser"
+      ],
+      "S1 Sugar removal": [
+        "Feed COD/sugar analyser",
+        "Between-stage COD/sugar analyser"
+      ],
+      "S1 COD removal": [
+        "Feed COD/sugar analyser",
+        "Between-stage COD/sugar analyser"
+      ],
+      "S2 pH": [
+        "S2 pH probe"
+      ],
+      "S2 ORP": [
+        "S2 ORP probe"
+      ],
+      "S2 CH₄ content": [
+        "S2 gas analyser + flow meter"
+      ],
+      "S2 H₂ content": [
+        "S2 gas analyser + flow meter"
+      ],
+      "S2 CO₂ content": [
+        "S2 gas analyser + flow meter"
+      ],
+      "S2 N₂ content": [
+        "S2 gas analyser + flow meter"
+      ],
+      "S2 Biogas rate": [
+        "S2 gas analyser + flow meter"
+      ],
+      "MPR": [
+        "S2 gas analyser + flow meter"
+      ],
+      "S2 Outlet sugar": [
+        "S2 outlet COD/sugar analyser"
+      ],
+      "S2 Outlet COD": [
+        "S2 outlet COD/sugar analyser"
+      ],
+      "S2 Sugar removal": [
+        "Between-stage COD/sugar analyser",
+        "S2 outlet COD/sugar analyser"
+      ],
+      "S2 COD removal": [
+        "Between-stage COD/sugar analyser",
+        "S2 outlet COD/sugar analyser"
+      ]
+    },
+    "priority_rule": "1: lab-only sensor with a top-3 variable that holds within periods; 2: online sensor with the same; 3: top-3 but trend only; 4: other"
   }
 }

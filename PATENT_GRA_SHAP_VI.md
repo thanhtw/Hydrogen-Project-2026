@@ -6,14 +6,16 @@ Tài liệu này dành cho nhóm nghiên cứu đang chuẩn bị hồ sơ sáng
 
 ## 1. Trả lời ngắn
 
-**Không bắt buộc.** Sáng chế bảo hộ một **thiết bị** hoặc **phương pháp vận hành** (ví dụ: đặt cảm biến đo tải hữu cơ giữa hai bể, điều khiển pH/ORP trong một khoảng giá trị). GRA và SHAP chỉ là **công cụ phân tích** đã dùng để tìm ra ý tưởng; chúng không phải là đối tượng được bảo hộ và cũng không đủ làm bằng chứng cho hiệu quả của sáng chế.
+**Không bắt buộc cho phần yêu cầu bảo hộ, nhưng hữu ích để quyết định cảm biến nào cần tích hợp trước.** GRA và SHAP hiện được dùng trong phần D của [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md) để xếp hạng mức độ quan trọng của từng biến và lập thứ tự ưu tiên cảm biến (xem [mục 6](#6-gra-và-shap-đã-được-dùng-để-ưu-tiên-cảm-biến-phần-d)).
+
+Sáng chế bảo hộ một **thiết bị** hoặc **phương pháp vận hành** (ví dụ: đặt cảm biến đo tải hữu cơ giữa hai bể, điều khiển pH/ORP trong một khoảng giá trị). GRA và SHAP chỉ là **công cụ phân tích** đã dùng để tìm ra ý tưởng; chúng không phải là đối tượng được bảo hộ và cũng không đủ làm bằng chứng cho hiệu quả của sáng chế.
 
 Khuyến nghị:
 
 | Phần của hồ sơ | GRA | SHAP | Nên dùng thay thế / bổ sung |
 |---|---|---|---|
 | Yêu cầu bảo hộ (claims) | Không đưa vào | Không đưa vào | Thiết bị, vị trí cảm biến, khoảng giá trị vận hành, quy tắc điều khiển |
-| Bản mô tả: cách chọn biến | Có thể nhắc như bước sàng lọc ban đầu | Có thể nhắc như bước sàng lọc ban đầu | Liên hệ trong từng giai đoạn vận hành, kết quả soft sensor ([SENSOR_DESIGN.md](SENSOR_DESIGN.md)) |
+| Bản mô tả: cách chọn biến và thứ tự ưu tiên cảm biến | **Có**: xếp hạng mức độ quan trọng (đã căn chiều) | **Có**: xếp hạng mức độ quan trọng | Luôn đi kèm liên hệ trong từng giai đoạn vận hành và kết quả soft sensor ([SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md), phần A, B, D) |
 | Bằng chứng hiệu quả (ví dụ thực hiện) | Không dùng | Không dùng | So sánh trước/sau khi thay đổi vận hành, và **một lần chạy xác nhận mới** |
 | Phụ lục nội bộ / bài báo | Giữ được | Giữ được | — |
 
@@ -75,24 +77,46 @@ Trước khi chạy, cần:
 - **ghi lại giả thuyết và cách phân tích trước khi có dữ liệu**, để việc xác nhận không bị ảnh hưởng bởi kết quả;
 - **ghi thể tích làm việc của cả hai bể**, để tính được năng lượng tổng (H₂ + CH₄) và chứng minh lợi ích thực.
 
-## 6. Nếu vẫn muốn giữ GRA và SHAP
+## 6. GRA và SHAP đã được dùng để ưu tiên cảm biến (phần D)
 
-Có thể giữ, với vai trò phụ:
+Phần D của [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md) dùng GRA và SHAP để trả lời câu hỏi "biến nào quan trọng nhất, và cảm biến nào cần tích hợp trước". Hai điểm yếu ở mục 3 và 4 đã được xử lý như sau:
 
-- Trong bản mô tả, viết một câu như: *"Các biến ứng viên được sàng lọc ban đầu bằng phân tích quan hệ xám và giải thích mô hình (SHAP), sau đó được kiểm tra lại bằng phân tích trong từng giai đoạn vận hành và thí nghiệm xác nhận."* Bằng chứng chính vẫn là phần kiểm tra lại và thí nghiệm xác nhận.
+| Điểm yếu | Cách xử lý trong phần D |
+|---|---|
+| GRA không phân biệt dấu | Biến có tương quan âm được lấy đối xứng (x → −x) trước khi tính GRA |
+| Biến nằm trong công thức tính sản lượng | Loại hàm lượng H₂, CH₄ và CO₂ giai đoạn 1 (phản chiếu của H₂) khỏi xếp hạng |
+| Dữ liệu thiếu | Theo bài báo mẫu (Wang và cộng sự, 2024): các phép phân tích COD/đường được nội suy tuyến tính (`interpolate()` của pandas) trên 78–79 ngày, sản lượng không bao giờ được nội suy; xếp hạng trên 35 ngày đo thực tế được giữ để so sánh (`rank_measured_only`) |
+| Thứ hạng không ổn định | 200 lần bootstrap theo khối, báo cáo tỷ lệ lọt top 3; báo cáo độ thống nhất GRA–SHAP |
+| SHAP giải thích một mô hình có thể kém | Báo cáo R² của mô hình trên giai đoạn vận hành chưa thấy (HPR: −0,17, yếu; MPR: 0,61, trung bình) |
+| Lẫn với xu hướng thời gian | Một cảm biến chỉ được ưu tiên số 1 khi biến của nó **vừa** nằm trong top 3 **vừa** đứng vững trong từng giai đoạn (phần B) |
+
+**Kết quả chính:**
+
+- **Tín hiệu cảm biến quan trọng nhất**: với HPR là các tín hiệu tải hữu cơ (S1 Sugar removal #1, S1 Outlet sugar #2, S1 Inlet sugar #3); với MPR là đầu dò ORP S2 (#1), đã được đo online. Thứ tự cho HPR không ổn định: khi chỉ dùng ngày đo thực tế, ORP S1 đứng #1.
+- **Cảm biến cần tích hợp trước**: thiết bị phân tích COD/đường online **giữa hai bể** (đầu ra giai đoạn 1 / đầu vào giai đoạn 2), kèm một thiết bị ở **nguồn cấp** để tính hiệu suất loại bỏ. Các tín hiệu của thiết bị giữa hai bể chiếm 54 % tỷ lệ quan trọng của HPR và 35 % của MPR, và phần A cho thấy không ước lượng được chúng từ các cảm biến hiện có.
+- Thiết bị phân tích đầu ra giai đoạn 2 xếp hạng cao với MPR nhưng chỉ do xu hướng, nên cần kiểm chứng trước khi dựa vào.
+
+Trong hồ sơ sáng chế, kết quả này phù hợp để **giải thích vì sao chọn vị trí cảm biến** trong bản mô tả. Nó vẫn chưa phải bằng chứng hiệu quả: điều đó cần lần chạy xác nhận (H1).
+
+## 7. Cách trình bày GRA và SHAP trong hồ sơ
+
+Nên giữ, với vai trò hỗ trợ:
+
+- Trong bản mô tả, viết một câu như: *"Vị trí cảm biến được chọn dựa trên xếp hạng mức độ quan trọng bằng phân tích quan hệ xám (đã căn chiều) và giải thích mô hình (SHAP), kết hợp với phân tích trong từng giai đoạn vận hành, và được xác nhận bằng thí nghiệm."* Bằng chứng chính vẫn là thí nghiệm xác nhận.
 - **Không** viết claim dạng "phương pháp chọn cảm biến bằng GRA". GRA và SHAP là phương pháp đã công bố rộng rãi; dùng chúng cho một bộ dữ liệu mới khó được xem là có trình độ sáng tạo, và một phương pháp phân tích dữ liệu thuần túy có thể bị xếp vào nhóm không được bảo hộ ở nhiều quốc gia.
 - Khi trích dẫn thứ hạng GRA, luôn kèm dấu tương quan (r) và kết quả kiểm tra độ nhạy (`gra_sensitivity.csv`), để người đọc không hiểu nhầm thứ hạng là chiều tác động.
 - GRA và SHAP vẫn hữu ích cho **bài báo khoa học** hoặc báo cáo nội bộ, nơi mục tiêu là mô tả dữ liệu chứ không phải chứng minh hiệu quả.
 
-## 7. Tóm tắt
+## 8. Tóm tắt
 
-- GRA và SHAP: **không cần** cho claims, **không đủ** làm bằng chứng. Có thể nhắc đến như bước sàng lọc ban đầu.
+- GRA và SHAP: **không cần** cho claims, **không đủ** làm bằng chứng hiệu quả, nhưng **hữu ích để xếp hạng biến và chọn cảm biến tích hợp trước** (phần D).
+- Kết quả: cảm biến mới cần tích hợp trước là thiết bị phân tích COD/đường giữa hai bể (và ở nguồn cấp); trong các cảm biến đã có, đầu dò ORP (nhất là ORP S2 cho metan) là tín hiệu online quan trọng nhất.
 - Nội dung cần cho sáng chế: vị trí cảm biến, chiều và khoảng giá trị của biến vận hành, và hiệu quả đo được so với vận hành thông thường.
 - Bước tiếp theo quan trọng nhất: **thiết kế và thực hiện lần chạy xác nhận** dựa trên H1–H6.
 
 ## Tài liệu liên quan
 
-- [SENSOR_DESIGN.md](SENSOR_DESIGN.md): phân tích cảm biến, khoảng giá trị tốt và tác động của thay đổi vận hành (tiếng Anh).
+- [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md) / [SENSOR_DESIGN.md](SENSOR_DESIGN.md): phân tích cảm biến, khoảng giá trị tốt, tác động của thay đổi vận hành, và mức độ quan trọng GRA + SHAP (tiếng Việt / tiếng Anh).
 - [FEATURE_GROUP_RESULTS.md](FEATURE_GROUP_RESULTS.md): kết quả GRA, SHAP và so sánh 5 mô hình (tiếng Anh).
 - [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md): dự báo CH₄ ngày hôm sau và SHAP của mô hình chuỗi thời gian (tiếng Anh).
 - [README.md](README.md): cách chạy và chi tiết phương pháp GRA/SHAP.

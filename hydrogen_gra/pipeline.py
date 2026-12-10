@@ -28,6 +28,7 @@ def count_files(folder):
     return {
         "png": len(list(folder.rglob("*.png"))),
         "csv": len(list(folder.rglob("*.csv"))),
+        "xlsx": len(list(folder.rglob("*.xlsx"))),
     }
 
 
@@ -111,7 +112,9 @@ def run_pipeline(
     print("\n=== Done ===", flush=True)
     for name, step in manifest["steps"].items():
         print(
-            f"{name}: {step['png']} PNG, {step['csv']} CSV in {step['output']} "
+            f"{name}: {step['png']} PNG, {step['csv']} CSV"
+            + (f", {step['xlsx']} XLSX" if step.get("xlsx") else "")
+            + f" in {step['output']} "
             f"({step['seconds']} s)",
             flush=True,
         )

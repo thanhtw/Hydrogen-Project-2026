@@ -1,97 +1,97 @@
-assay,input,standardized_weight
-S1 COD removal,Molasses,-0.33642160959296735
-S1 COD removal,S2 H₂ content,-0.20265931701782988
-S1 COD removal,S2 HRT,-0.1950030017194858
-S1 COD removal,S1 Biogas rate,0.18474498403028947
-S1 COD removal,S1 ORP,-0.17952086099294295
-S1 COD removal,S2 CO₂ content,-0.1783758600204413
-S1 COD removal,S2 Biogas rate,-0.16151003397741895
-S1 COD removal,S1 pH,-0.15095247288758987
-S1 COD removal,S1 CO₂ content,-0.13393468857814986
-S1 COD removal,HPR,0.13351522804250648
-S1 COD removal,MPR,-0.11585845446111329
-S1 COD removal,S2 ORP,-0.11186803291808683
-S1 COD removal,S2 N₂ content,-0.08318998192095478
-S1 COD removal,S1 H₂ content,0.07440784777959727
-S1 COD removal,S2 pH,-0.05630848796864374
-S1 COD removal,S2 CH₄ content,0.0007530431963763361
-S1 Outlet COD,S2 CO₂ content,0.33000747920416856
-S1 Outlet COD,S1 CO₂ content,0.3126611606370045
-S1 Outlet COD,S2 ORP,0.29673755174931193
-S1 Outlet COD,S2 Biogas rate,0.2205708726770183
-S1 Outlet COD,MPR,0.1968735296316006
-S1 Outlet COD,S2 pH,-0.1911679221335743
-S1 Outlet COD,S1 H₂ content,0.18105636700617947
-S1 Outlet COD,S2 H₂ content,0.15157686825121866
-S1 Outlet COD,S1 ORP,0.14546537225442
-S1 Outlet COD,S1 pH,0.1264124688221655
-S1 Outlet COD,S1 Biogas rate,-0.11064584675440638
-S1 Outlet COD,S2 HRT,-0.10686186543342938
-S1 Outlet COD,S2 N₂ content,0.1013119573395124
-S1 Outlet COD,S2 CH₄ content,-0.05161538203481333
-S1 Outlet COD,Molasses,0.05003280064202694
-S1 Outlet COD,HPR,0.011434537892900103
-S1 Outlet sugar,S1 ORP,0.4210281281033782
-S1 Outlet sugar,S2 HRT,0.3691290173333529
-S1 Outlet sugar,S1 pH,-0.30146086334414285
-S1 Outlet sugar,S2 CO₂ content,0.28570542221542866
-S1 Outlet sugar,S1 Biogas rate,-0.27065052786633326
-S1 Outlet sugar,MPR,0.26528152792668985
-S1 Outlet sugar,HPR,0.24898445435491415
-S1 Outlet sugar,S2 N₂ content,0.24052256180150383
-S1 Outlet sugar,S2 Biogas rate,0.20731912710028322
-S1 Outlet sugar,S2 ORP,0.18710299428397226
-S1 Outlet sugar,S1 H₂ content,0.09393256387013026
-S1 Outlet sugar,S1 CO₂ content,0.03460858783836967
-S1 Outlet sugar,S2 H₂ content,-0.03366585958540985
-S1 Outlet sugar,S2 pH,-0.03286257777243885
-S1 Outlet sugar,S2 CH₄ content,0.029062216553047963
-S1 Outlet sugar,Molasses,-0.011539878345514969
-S1 Sugar removal,S1 ORP,-0.4571309398791343
-S1 Sugar removal,S2 HRT,-0.32677642437478394
-S1 Sugar removal,S1 Biogas rate,0.3005332415129592
-S1 Sugar removal,S1 pH,0.2967253350966133
-S1 Sugar removal,MPR,-0.2652718420504705
-S1 Sugar removal,S2 CO₂ content,-0.24944079265885225
-S1 Sugar removal,S2 N₂ content,-0.20521945233292732
-S1 Sugar removal,S2 Biogas rate,-0.19438129481192973
-S1 Sugar removal,HPR,-0.1934354135983366
-S1 Sugar removal,S2 ORP,-0.14742346395914774
-S1 Sugar removal,S2 CH₄ content,-0.06610517200200154
-S1 Sugar removal,Molasses,-0.04199609094323313
-S1 Sugar removal,S1 CO₂ content,0.0408081818831751
-S1 Sugar removal,S1 H₂ content,-0.040182099546628755
-S1 Sugar removal,S2 H₂ content,0.03173960429971153
-S1 Sugar removal,S2 pH,0.02543797000195566
-S2 COD removal,Molasses,0.3232277235524981
-S2 COD removal,S1 H₂ content,-0.21471609942542383
-S2 COD removal,S2 Biogas rate,0.21124719427196753
-S2 COD removal,S2 CH₄ content,-0.21049718117928437
-S2 COD removal,MPR,0.16369825354461356
-S2 COD removal,S2 H₂ content,-0.1353927316090352
-S2 COD removal,S2 pH,-0.12344405889159502
-S2 COD removal,S1 pH,0.09277886385127604
-S2 COD removal,HPR,-0.08963448976958306
-S2 COD removal,S2 HRT,-0.0670590581648089
-S2 COD removal,S1 ORP,0.04931515079170866
-S2 COD removal,S2 N₂ content,-0.04495812602363766
-S2 COD removal,S2 CO₂ content,0.03404969173035277
-S2 COD removal,S1 Biogas rate,-0.023250781321893687
-S2 COD removal,S2 ORP,0.006699402465137877
-S2 COD removal,S1 CO₂ content,0.004056377072050597
-S2 Outlet COD,Molasses,-0.2962591393400495
-S2 Outlet COD,S1 H₂ content,0.242511392946791
-S2 Outlet COD,S2 CH₄ content,0.18350208622956132
-S2 Outlet COD,S2 H₂ content,0.180520367558764
-S2 Outlet COD,S2 Biogas rate,-0.16058677418390907
-S2 Outlet COD,MPR,-0.12269319157711821
-S2 Outlet COD,S2 N₂ content,0.07796601077200357
-S2 Outlet COD,HPR,0.07499669883000032
-S2 Outlet COD,S2 ORP,0.06010608720875953
-S2 Outlet COD,S2 pH,0.05481702098203649
-S2 Outlet COD,S1 pH,-0.0494107401480345
-S2 Outlet COD,S2 CO₂ content,0.03462334833180348
-S2 Outlet COD,S1 CO₂ content,0.02221248007610881
-S2 Outlet COD,S1 ORP,-0.01179062064178972
-S2 Outlet COD,S1 Biogas rate,-0.007521065519751147
-S2 Outlet COD,S2 HRT,-0.0011026821831715162
+assay,sensor_to_replace,input,input_sensor,standardized_weight
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,Molasses,feed recipe (setting),-0.33642160959296735
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 H₂ content,S2 gas analyser + flow meter,-0.20265931701782988
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 HRT,S2 feed pump (setting),-0.1950030017194858
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 Biogas rate,S1 gas analyser + flow meter,0.18474498403028947
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 ORP,S1 ORP probe,-0.17952086099294295
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 CO₂ content,S2 gas analyser + flow meter,-0.1783758600204413
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 Biogas rate,S2 gas analyser + flow meter,-0.16151003397741895
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 pH,S1 pH probe,-0.15095247288758987
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 CO₂ content,S1 gas analyser + flow meter,-0.13393468857814986
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,HPR,S1 gas analyser + flow meter,0.13351522804250648
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,MPR,S2 gas analyser + flow meter,-0.11585845446111329
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 ORP,S2 ORP probe,-0.11186803291808683
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 N₂ content,S2 gas analyser + flow meter,-0.08318998192095478
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 H₂ content,S1 gas analyser + flow meter,0.07440784777959727
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 pH,S2 pH probe,-0.05630848796864374
+S1 COD removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 CH₄ content,S2 gas analyser + flow meter,0.0007530431963763361
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 CO₂ content,S2 gas analyser + flow meter,0.33000747920416856
+S1 Outlet COD,Between-stage COD/sugar analyser,S1 CO₂ content,S1 gas analyser + flow meter,0.3126611606370045
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 ORP,S2 ORP probe,0.29673755174931193
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 Biogas rate,S2 gas analyser + flow meter,0.2205708726770183
+S1 Outlet COD,Between-stage COD/sugar analyser,MPR,S2 gas analyser + flow meter,0.1968735296316006
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 pH,S2 pH probe,-0.1911679221335743
+S1 Outlet COD,Between-stage COD/sugar analyser,S1 H₂ content,S1 gas analyser + flow meter,0.18105636700617947
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 H₂ content,S2 gas analyser + flow meter,0.15157686825121866
+S1 Outlet COD,Between-stage COD/sugar analyser,S1 ORP,S1 ORP probe,0.14546537225442
+S1 Outlet COD,Between-stage COD/sugar analyser,S1 pH,S1 pH probe,0.1264124688221655
+S1 Outlet COD,Between-stage COD/sugar analyser,S1 Biogas rate,S1 gas analyser + flow meter,-0.11064584675440638
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 HRT,S2 feed pump (setting),-0.10686186543342938
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 N₂ content,S2 gas analyser + flow meter,0.1013119573395124
+S1 Outlet COD,Between-stage COD/sugar analyser,S2 CH₄ content,S2 gas analyser + flow meter,-0.05161538203481333
+S1 Outlet COD,Between-stage COD/sugar analyser,Molasses,feed recipe (setting),0.05003280064202694
+S1 Outlet COD,Between-stage COD/sugar analyser,HPR,S1 gas analyser + flow meter,0.011434537892900103
+S1 Outlet sugar,Between-stage COD/sugar analyser,S1 ORP,S1 ORP probe,0.4210281281033782
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 HRT,S2 feed pump (setting),0.3691290173333529
+S1 Outlet sugar,Between-stage COD/sugar analyser,S1 pH,S1 pH probe,-0.30146086334414285
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 CO₂ content,S2 gas analyser + flow meter,0.28570542221542866
+S1 Outlet sugar,Between-stage COD/sugar analyser,S1 Biogas rate,S1 gas analyser + flow meter,-0.27065052786633326
+S1 Outlet sugar,Between-stage COD/sugar analyser,MPR,S2 gas analyser + flow meter,0.26528152792668985
+S1 Outlet sugar,Between-stage COD/sugar analyser,HPR,S1 gas analyser + flow meter,0.24898445435491415
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 N₂ content,S2 gas analyser + flow meter,0.24052256180150383
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 Biogas rate,S2 gas analyser + flow meter,0.20731912710028322
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 ORP,S2 ORP probe,0.18710299428397226
+S1 Outlet sugar,Between-stage COD/sugar analyser,S1 H₂ content,S1 gas analyser + flow meter,0.09393256387013026
+S1 Outlet sugar,Between-stage COD/sugar analyser,S1 CO₂ content,S1 gas analyser + flow meter,0.03460858783836967
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 H₂ content,S2 gas analyser + flow meter,-0.03366585958540985
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 pH,S2 pH probe,-0.03286257777243885
+S1 Outlet sugar,Between-stage COD/sugar analyser,S2 CH₄ content,S2 gas analyser + flow meter,0.029062216553047963
+S1 Outlet sugar,Between-stage COD/sugar analyser,Molasses,feed recipe (setting),-0.011539878345514969
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 ORP,S1 ORP probe,-0.4571309398791343
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 HRT,S2 feed pump (setting),-0.32677642437478394
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 Biogas rate,S1 gas analyser + flow meter,0.3005332415129592
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 pH,S1 pH probe,0.2967253350966133
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,MPR,S2 gas analyser + flow meter,-0.2652718420504705
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 CO₂ content,S2 gas analyser + flow meter,-0.24944079265885225
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 N₂ content,S2 gas analyser + flow meter,-0.20521945233292732
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 Biogas rate,S2 gas analyser + flow meter,-0.19438129481192973
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,HPR,S1 gas analyser + flow meter,-0.1934354135983366
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 ORP,S2 ORP probe,-0.14742346395914774
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 CH₄ content,S2 gas analyser + flow meter,-0.06610517200200154
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,Molasses,feed recipe (setting),-0.04199609094323313
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 CO₂ content,S1 gas analyser + flow meter,0.0408081818831751
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S1 H₂ content,S1 gas analyser + flow meter,-0.040182099546628755
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 H₂ content,S2 gas analyser + flow meter,0.03173960429971153
+S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,S2 pH,S2 pH probe,0.02543797000195566
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,Molasses,feed recipe (setting),0.3232277235524981
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S1 H₂ content,S1 gas analyser + flow meter,-0.21471609942542383
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 Biogas rate,S2 gas analyser + flow meter,0.21124719427196753
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 CH₄ content,S2 gas analyser + flow meter,-0.21049718117928437
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,MPR,S2 gas analyser + flow meter,0.16369825354461356
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 H₂ content,S2 gas analyser + flow meter,-0.1353927316090352
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 pH,S2 pH probe,-0.12344405889159502
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S1 pH,S1 pH probe,0.09277886385127604
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,HPR,S1 gas analyser + flow meter,-0.08963448976958306
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 HRT,S2 feed pump (setting),-0.0670590581648089
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S1 ORP,S1 ORP probe,0.04931515079170866
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 N₂ content,S2 gas analyser + flow meter,-0.04495812602363766
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 CO₂ content,S2 gas analyser + flow meter,0.03404969173035277
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S1 Biogas rate,S1 gas analyser + flow meter,-0.023250781321893687
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S2 ORP,S2 ORP probe,0.006699402465137877
+S2 COD removal,Between-stage COD/sugar analyser + S2 outlet COD/sugar analyser,S1 CO₂ content,S1 gas analyser + flow meter,0.004056377072050597
+S2 Outlet COD,S2 outlet COD/sugar analyser,Molasses,feed recipe (setting),-0.2962591393400495
+S2 Outlet COD,S2 outlet COD/sugar analyser,S1 H₂ content,S1 gas analyser + flow meter,0.242511392946791
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 CH₄ content,S2 gas analyser + flow meter,0.18350208622956132
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 H₂ content,S2 gas analyser + flow meter,0.180520367558764
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 Biogas rate,S2 gas analyser + flow meter,-0.16058677418390907
+S2 Outlet COD,S2 outlet COD/sugar analyser,MPR,S2 gas analyser + flow meter,-0.12269319157711821
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 N₂ content,S2 gas analyser + flow meter,0.07796601077200357
+S2 Outlet COD,S2 outlet COD/sugar analyser,HPR,S1 gas analyser + flow meter,0.07499669883000032
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 ORP,S2 ORP probe,0.06010608720875953
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 pH,S2 pH probe,0.05481702098203649
+S2 Outlet COD,S2 outlet COD/sugar analyser,S1 pH,S1 pH probe,-0.0494107401480345
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 CO₂ content,S2 gas analyser + flow meter,0.03462334833180348
+S2 Outlet COD,S2 outlet COD/sugar analyser,S1 CO₂ content,S1 gas analyser + flow meter,0.02221248007610881
+S2 Outlet COD,S2 outlet COD/sugar analyser,S1 ORP,S1 ORP probe,-0.01179062064178972
+S2 Outlet COD,S2 outlet COD/sugar analyser,S1 Biogas rate,S1 gas analyser + flow meter,-0.007521065519751147
+S2 Outlet COD,S2 outlet COD/sugar analyser,S2 HRT,S2 feed pump (setting),-0.0011026821831715162

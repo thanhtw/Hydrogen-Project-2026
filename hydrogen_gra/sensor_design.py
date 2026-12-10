@@ -2,12 +2,19 @@
 
 Run: python -m hydrogen_gra.sensor_design [--data WORKBOOK]
 
-Three questions, all from measured values only (no interpolation):
+First writes the monitoring dataset (sensor_dataset.*): every input and output
+signal per day, its sensor, and whether a value was measured or interpolated.
+
+Parts A-C use measured values only (no interpolation):
   A. Which lab assays could an online soft sensor replace?  (soft_sensor_*)
   B. Which values of each variable go with high Hydrogen / Methane production,
      and does that still hold inside one operating condition?  (good_range_*)
   C. What happened to production when the operators changed a setting?
      (operating_*)
+  D. Which variables are most important (GRA + SHAP), and which physical
+     sensor should be integrated first?  (feature_importance_*, sensor_priority)
+     Part D alone fills lab-assay gaps by linear interpolation, the example
+     paper's missing-value method; its measured-only ranking is kept too.
 Results are hypotheses for designed experiments, not proven setpoints.
 """
 
@@ -34,6 +41,8 @@ from sklearn.preprocessing import StandardScaler
 
 from .data import load_stage_groups, resolve_workbook
 from .coupled_data import raw_measurements
+from . import sensor_importance as importance
+from . import sensor_catalog as catalog
 
 # Validated categorical palette (light surface): stage 2 / MPR, stage 1 / HPR, third.
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
@@ -438,7 +447,7 @@ def soft_sensor_plots(scores, predictions, folder):
         for yi, r, m in zip(y, ratio, subset.method):
             ax.text(r + 0.03, yi, f"{r:.2f} ({m})", va="center", fontsize=8, color=INK)
         ax.set_yticks(y)
-        ax.set_yticklabels(ASSAYS)
+        ax.set_yticklabels([catalog.label(a, ONLINE) for a in ASSAYS], fontsize=8)
         ax.invert_yaxis()
         ax.set_title(title, fontsize=10, color=INK)
         ax.set_xlabel("Error relative to last lab result (MAE ratio)")
@@ -455,7 +464,7 @@ def soft_sensor_plots(scores, predictions, folder):
         bbox_to_anchor=(0.5, -0.06),
     )
     fig.suptitle(
-        "Soft sensor: estimating lab assays from online sensors\n"
+        "Soft sensor: can the online sensors replace the lab assays of the proposed analysers?\n"
         "Best of Ridge / Random Forest; dashed line = carry the previous lab result forward",
         fontsize=11,
         color=INK,
@@ -467,7 +476,7 @@ def soft_sensor_plots(scores, predictions, folder):
         method = best[(best.assay == assay) & (best.test == "leave_one_period_out")].method.iloc[0]
         fig, ax = plt.subplots(figsize=(10, 4))
         shade_periods(ax)
-        ax.plot(rows.day, rows.measured, "o-", color=INK, ms=4, lw=1, label="Lab assay")
+        ax.plot(rows.day, rows.measured, "o-", color=INK, ms=4, lw=1, label=f"Lab assay (what the {catalog.sensor(assay)} would measure)")
         ax.plot(
             rows.day,
             rows[f"{method}_leave_one_period_out"],
@@ -475,7 +484,7 @@ def soft_sensor_plots(scores, predictions, folder):
             color=BLUE,
             ms=4,
             lw=1.5,
-            label=f"Soft sensor ({method}, period left out)",
+            label=f"Soft sensor from online sensors ({method}, period left out)",
         )
         ax.plot(
             rows.day,
@@ -486,7 +495,8 @@ def soft_sensor_plots(scores, predictions, folder):
             label="Previous lab result",
         )
         ax.set(xlabel="Cultivation day", ylabel=f"{assay} ({unit(assay)})")
-        ax.set_title(f"Soft-sensor estimate of {assay}", fontsize=11, color=INK)
+        ax.set_title(f"Soft-sensor estimate of {assay}  [sensor needed: {catalog.sensor(assay)}]\n"
+                     "Inputs: online pH, ORP and gas sensors of both stages + settings", fontsize=10, color=INK)
         style(ax)
         ax.legend(fontsize=8, frameon=False, loc="best")
         save(fig, folder, "soft_sensor_" + slug(assay))
@@ -556,6 +566,8 @@ def good_ranges(table, repeats=1000, seed=42):
                 {
                     "target": target,
                     "variable": variable,
+                    "sensor": catalog.sensor(variable),
+                    "sensor_status": catalog.status(variable, ONLINE),
                     "unit": unit(variable),
                     "observed_days": len(data),
                     "periods_with_variation": int(within_periods.sum()),
@@ -590,11 +602,11 @@ def good_range_plots(table, ranges, folder):
         ax.plot(order.overall_spearman, y, "o", ms=8, mfc="white", mec=GREY, mew=1.6, label="All days (trend included)")
         ax.plot(order.within_period_spearman, y, "o", ms=8, color=BLUE, mec="white", mew=1.5, label="Within operating periods, 95 % interval")
         ax.set_yticks(y)
-        ax.set_yticklabels(order.variable)
+        ax.set_yticklabels([catalog.label(v, ONLINE) for v in order.variable], fontsize=8)
         ax.set_xlim(-1, 1)
         ax.set_xlabel(f"Spearman correlation with {target} (same day)")
         ax.set_title(
-            f"Which variables move with {TARGET_NAMES[target]}?\n"
+            f"Which sensor signals move with {TARGET_NAMES[target]}?\n"
             "Hollow: whole run. Filled: after removing each operating period's average",
             fontsize=11,
             color=INK,
@@ -614,9 +626,8 @@ def good_range_plots(table, ranges, folder):
             ax.axvspan(record.high_production_range_q1, record.high_production_range_q3, color=TARGET_COLORS[target], alpha=0.15, lw=0)
             ax.scatter(data.loc[~high, record.variable], data.loc[~high, target], s=18, color=GREY, alpha=0.7, lw=0)
             ax.scatter(data.loc[high, record.variable], data.loc[high, target], s=26, color=TARGET_COLORS[target], edgecolor="white", lw=0.6)
-            name = record.variable + (f" ({record.unit})" if record.unit else "")
-            ax.set_xlabel(name, fontsize=9)
-            ax.set_ylabel(target, fontsize=9)
+            ax.set_xlabel(catalog.label(record.variable, ONLINE, record.unit).replace("  [", "\n["), fontsize=8)
+            ax.set_ylabel(f"{target} [{catalog.tag(target)}]", fontsize=8)
             ax.set_title(record.evidence, fontsize=8, color=INK)
             style(ax)
         for ax in axes[len(variables):]:
@@ -633,7 +644,7 @@ def good_range_plots(table, ranges, folder):
             bbox_to_anchor=(0.5, -0.02),
         )
         fig.suptitle(
-            f"Observed values on high-production days: {TARGET_NAMES[target]}\n"
+            f"Sensor readings on high-production days: {TARGET_NAMES[target]}\n"
             "Shaded band is descriptive, not a verified optimum; panel title gives the evidence grade",
             fontsize=11,
             color=INK,
@@ -713,7 +724,7 @@ def operating_plots(table, periods, changes, folder):
         ax.plot(table.day, table[target], "o-", ms=3, lw=1.2, color=TARGET_COLORS[target])
         for record in periods[periods.target.eq(target)].itertuples():
             ax.hlines(record.mean, record.first_day - 0.5, record.last_day + 0.5, color=INK, lw=2)
-        ax.set_ylabel(f"{target} (L/L/d)")
+        ax.set_ylabel(f"{target} (L/L/d)\n[{catalog.tag(target)}]")
         ax.set_title(TARGET_NAMES[target], fontsize=10, color=INK, loc="left", pad=30)
         style(ax)
         for name, start, end, _ in PERIODS:
@@ -752,6 +763,99 @@ def operating_plots(table, periods, changes, folder):
     save(fig, folder, "operating_change_effects")
 
 
+# ------------------------------------------------------- monitoring dataset
+def lab_assay_columns(table):
+    return [c for c in table.columns if c in ASSAYS or any(k in c for k in ("Inlet", "Outlet", "removal"))]
+
+
+def with_sensor(frame, column, after=None):
+    """Insert sensor, location and online/lab status for the variable in `column`."""
+    out = frame.copy()
+    position = out.columns.get_loc(after) + 1 if after else len(out.columns)
+    for offset, (name, values) in enumerate({
+        "sensor": out[column].map(catalog.sensor),
+        "sensor_location": out[column].map(catalog.location),
+        "sensor_status": out[column].map(lambda v: catalog.status(v, ONLINE)),
+    }.items()):
+        if name in out:
+            out = out.drop(columns=name)
+        out.insert(min(position + offset, len(out.columns)), name, values)
+    return out
+
+
+def header(variable):
+    """Column header of the monitoring dataset: name, unit and sensor."""
+    u = unit(variable)
+    return f"{variable}{f' ({u})' if u else ''} [{catalog.sensor(variable)}]"
+
+
+def monitoring_dataset(table, sources, folder):
+    """One file with every input and output signal per day, for monitoring.
+
+    sensor_dataset.csv  - values as used in part D: lab assays filled by the
+                          example paper's linear interpolation; production
+                          (HPR, MPR) and online sensors never interpolated.
+    sensor_dataset.xlsx - sheets: dataset (same), measured (no interpolation),
+                          value_source (measured / interpolated / missing per
+                          cell) and dictionary.
+    sensor_dataset_dictionary.csv - one row per signal: sensor, location,
+                          status, role (input/output for HPR, MPR), source.
+    """
+    assays = lab_assay_columns(table)
+    signals = [c for c in table.columns if c not in ("day", "Period")]
+    filled = importance.fill_like_paper(table, assays)
+    measured = table.sort_values("day").reset_index(drop=True)
+    source = pd.DataFrame("measured", index=measured.index, columns=signals)
+    source[measured[signals].isna()] = "missing"
+    source[measured[signals].isna() & filled[signals].notna()] = "interpolated"
+    source.loc[:, [c for c in signals if c in SETTINGS]] = "setting"
+    flagged = measured.HPR.isna()  # only the remark-flagged day lacks HPR
+
+    def frame(values):
+        out = values[["day", "Period"]].rename(columns={"day": "Cultivation day", "Period": "Operating period"})
+        out["Lab assays measured today"] = measured[assays].notna().all(axis=1).to_numpy()
+        out["HPR flagged (remark)"] = flagged.to_numpy()
+        for name in signals:
+            out[header(name)] = values[name].to_numpy()
+        return out
+
+    dataset, raw = frame(filled), frame(measured)
+    labels = sources.set_index("variable").source_column.to_dict()
+    sheets = sources.set_index("variable").sheet.to_dict()
+    rows = []
+    for name in signals:
+        roles = [f"input for {t}" for t, v in RANGE_VARIABLES.items() if name in v]
+        if name in ("HPR", "MPR"):
+            roles.insert(0, f"output ({TARGET_NAMES[name]})")
+        rows.append({
+            "variable": name,
+            "column": header(name),
+            "unit": unit(name),
+            "sensor": catalog.sensor(name),
+            "sensor_location": catalog.location(name),
+            "sensor_status": catalog.status(name, ONLINE),
+            "role": "; ".join(roles) or "recorded only",
+            "measured_days": int(measured[name].notna().sum()),
+            "interpolated_days": int(source[name].eq("interpolated").sum()),
+            "missing_days": int(source[name].eq("missing").sum()),
+            "source_sheet": sheets.get(name, ""),
+            "source_column": labels.get(name, ""),
+        })
+    dictionary = pd.DataFrame(rows)
+    source.columns = [header(c) for c in signals]
+    source.insert(0, "Cultivation day", measured.day.to_numpy())
+    dataset.to_csv(folder / "sensor_dataset.csv", index=False, encoding="utf-8-sig")
+    dictionary.to_csv(folder / "sensor_dataset_dictionary.csv", index=False, encoding="utf-8-sig")
+    with pd.ExcelWriter(folder / "sensor_dataset.xlsx", engine="openpyxl") as writer:
+        for name, sheet in [("dataset", dataset), ("measured", raw), ("value_source", source), ("dictionary", dictionary)]:
+            sheet.to_excel(writer, sheet_name=name, index=False)
+            ws = writer.sheets[name]
+            ws.freeze_panes = "C2" if name != "dictionary" else "B2"
+            for cells in ws.columns:  # width from the header text
+                ws.column_dimensions[cells[0].column_letter].width = min(max(10, 0.9 * len(str(cells[0].value))), 42)
+    return dataset, dictionary
+
+
 # --------------------------------------------------------------------- run
 def run(data=None, output="results/sensor_design", exclude_flagged=True):
     source = resolve_workbook(data)
@@ -759,16 +863,20 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
     folder.mkdir(parents=True, exist_ok=True)
     table, sources, sheets = daily_table(source, exclude_flagged)
     checks = check_periods(source, sheets)
+    print("0. monitoring dataset (sensor_dataset.csv / .xlsx)", flush=True)
+    _, dictionary = monitoring_dataset(table, sources, folder)
     inventory = []
     for name in [c for c in table.columns if c not in ("day", "Period")]:
         kind = (
             "operating setting" if name in SETTINGS
-            else "lab assay" if name in ASSAYS or "Inlet" in name or "Outlet" in name
+            else "lab assay" if name in lab_assay_columns(table)
             else "online measurement"
         )
         inventory.append(
             {
                 "variable": name,
+                "sensor": catalog.sensor(name),
+                "sensor_location": catalog.location(name),
                 "unit": unit(name),
                 "type": kind,
                 "measured_days": int(table[name].notna().sum()),
@@ -785,11 +893,30 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
         [scores.assign(inputs="online + settings"), online_scores.assign(inputs="online only")],
         ignore_index=True,
     )
+    # Name the analyser each assay stands for, and the sensor behind each input.
+    scores.insert(1, "sensor_to_replace", scores.assay.map(catalog.sensor))
+    predictions.insert(1, "sensor_to_replace", predictions.assay.map(catalog.sensor))
+    drivers.insert(1, "sensor_to_replace", drivers.assay.map(catalog.sensor))
+    drivers.insert(3, "input_sensor", drivers.input.map(catalog.sensor))
     print("B. good ranges", flush=True)
     ranges = good_ranges(table)
     print("C. operating periods", flush=True)
     periods = period_summary(table)
     changes = change_effects(table)
+    print("D. feature importance and sensor priority", flush=True)
+    rankings, shap_tables, importance_checks = [], [], {}
+    for target in RANGE_VARIABLES:
+        variables = importance.candidates(target, RANGE_VARIABLES, SETTINGS, TARGET_COMPONENTS)
+        ranking, shap_frame, used, check = importance.feature_importance(table, target, variables, block_indices)
+        rankings.append(ranking)
+        shap_tables.append(shap_frame.assign(target=target))
+        importance_checks[target] = {**check, "variables": variables}
+        importance.importance_plot(ranking, check, ranges, target, TARGET_COLORS[target], folder, save, style, INK, GREY, set(ONLINE))
+        importance.shap_beeswarm(shap_frame, used, target, folder, save, set(ONLINE))
+    rankings = pd.concat(rankings, ignore_index=True)
+    rankings = with_sensor(rankings, "variable", after="variable")
+    priority = importance.sensor_priority(rankings, ranges, set(ONLINE))
+    importance.priority_plot(priority, folder, save, style, INK)
     for name, frame in {
         "measurement_inventory": inventory,
         "daily_measurements": table,
@@ -799,6 +926,9 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
         "good_ranges": ranges,
         "operating_periods": periods,
         "operating_change_effects": changes,
+        "feature_importance": rankings,
+        "feature_importance_shap_values": pd.concat(shap_tables, ignore_index=True),
+        "sensor_priority": priority,
     }.items():
         frame.to_csv(folder / f"{name}.csv", index=False)
     soft_sensor_plots(scores, predictions, folder)
@@ -814,6 +944,13 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
             {"name": n, "first_day": s, "last_day": e} for n, s, e, _ in PERIODS
         ],
         "period_remark_checks": checks,
+        "monitoring_dataset": {
+            "files": ["sensor_dataset.csv", "sensor_dataset.xlsx", "sensor_dataset_dictionary.csv"],
+            "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); "
+                      "online sensors and production never interpolated; leading days before the first assay stay empty",
+            "signals": len(dictionary),
+        },
+        "sensor_catalog": {v: catalog.sensor(v) for v in dictionary.variable},
         "soft_sensor": {
             "inputs": ONLINE + SETTINGS,
             "models": {"Ridge": "alpha 3", "RF": "200 trees, depth 3, leaf 3"},
@@ -825,9 +962,28 @@ def run(data=None, output="results/sensor_design", exclude_flagged=True):
             "within_period": "Spearman on values minus each operating period's mean",
             "interval": "95 % moving-block bootstrap, block 3, inside periods, 1000 repeats, seed 42",
         },
+        "feature_importance": {
+            "days": "all days with a measured target; inputs filled by pandas linear interpolate() "
+                    "(default forward direction) as in the example paper, section 2.1; "
+                    "days before the first lab assay and remark-flagged targets dropped",
+            "missing_value_source": "Wang et al., Int. J. Hydrogen Energy 68 (2024) 388-397",
+            "sensitivity": "rank_measured_only: same composite ranking on the measured-only days",
+            "gra": "Deng, xi 0.5, min-max; variables with negative Spearman mirrored first",
+            "gra_sensitivity": "paper-style min-max + mean division, not mirrored (gra_rank_paper_style)",
+            "shap": f"TreeSHAP of RandomForest {importance.FOREST}",
+            "composite": "mean of GRA grade / max and mean |SHAP| / max; rate = composite / sum",
+            "stability": f"{importance.REPEATS} block-bootstrap resamples inside periods; top-{importance.TOP} share",
+            "excluded": {"settings": SETTINGS, "production_components": {k: sorted(v) for k, v in TARGET_COMPONENTS.items()},
+                         "mirrors_of_components": {k: sorted(v) for k, v in importance.MIRRORS.items()}},
+            "checks": importance_checks,
+            "sensor_map": importance.SENSORS,
+            "priority_rule": "1: lab-only sensor with a top-3 variable that holds within periods; "
+                             "2: online sensor with the same; 3: top-3 but trend only; 4: other",
+        },
     }
     (folder / "provenance.json").write_text(json.dumps(provenance, indent=2, ensure_ascii=False), encoding="utf-8")
-    return {"scores": scores, "ranges": ranges, "periods": periods, "changes": changes}
+    return {"scores": scores, "ranges": ranges, "periods": periods, "changes": changes,
+            "importance": rankings, "priority": priority}
 
 
 def main():
