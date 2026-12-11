@@ -1,5 +1,7 @@
 # Connecting Hydrogen production to future Methane production
 
+*Vietnamese translation: [COUPLED_TIMESERIES_VI.md](COUPLED_TIMESERIES_VI.md).*
+
 ## Research question and short answer
 
 **Can stage-1 information improve future Methane production rate (MPR) prediction, and which minimum set of measurements gives reliable Hydrogen and Methane predictions?**

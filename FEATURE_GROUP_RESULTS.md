@@ -1,5 +1,7 @@
 # Feature-group results: figures, tables and interpretation
 
+*Vietnamese translation: [FEATURE_GROUP_RESULTS_VI.md](FEATURE_GROUP_RESULTS_VI.md).*
+
 This page is the single guide to the **feature-group analysis** in `results/feature_groups/`. Stage 1 predicts **Hydrogen production rate**, stage 2 predicts **Methane production rate**, and each stage is analyzed separately with its **Feature** and **UseFeature** input groups. The workbook `Data/Data-v2.xlsx` holds two scales. **Sections 2–4 describe the lab scale** (2 L + 2 L, `results/feature_groups/lab_scale/`); these numbers are unchanged from the earlier `Data.xlsx` run. **Section 4b describes the pilot scale** (60 L + 550 L, `results/feature_groups/pilot_scale/`). Every figure and CSV is linked below, together with what the results do and do not establish.
 
 The project's other result set, next-day Methane forecasting with upstream stage-1 inputs, is in `results/coupled_timeseries/` and described in [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md). It runs on the lab scale only, because the 29-day pilot run is too short for that design. Its validation selects persistence overall. UseFeature +HPR improves the final test comparator, but reliable minimal-measurement forecasting is not yet established.

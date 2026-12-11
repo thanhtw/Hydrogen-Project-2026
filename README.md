@@ -20,6 +20,8 @@ Compare **Feature** and **UseFeature** separately for **Hydrogen production rate
 - [COUPLED_TIMESERIES.md](COUPLED_TIMESERIES.md): the next-day Methane forecasting experiment.
 - [SENSOR_DESIGN.md](SENSOR_DESIGN.md): which measurements a new sensor should cover, which variable values go with high production, what each operating change did, and which features (GRA + SHAP) and sensors matter most. Hypotheses for the next run.
 - [SENSOR_DESIGN_VI.md](SENSOR_DESIGN_VI.md) (Tiếng Việt): Vietnamese translation of SENSOR_DESIGN.md.
+- [FEATURE_GROUP_RESULTS_VI.md](FEATURE_GROUP_RESULTS_VI.md) (Tiếng Việt): Vietnamese translation of FEATURE_GROUP_RESULTS.md.
+- [COUPLED_TIMESERIES_VI.md](COUPLED_TIMESERIES_VI.md) (Tiếng Việt): Vietnamese translation of COUPLED_TIMESERIES.md.
 - [PATENT_GRA_SHAP_VI.md](PATENT_GRA_SHAP_VI.md) (Tiếng Việt): whether GRA rankings and SHAP are needed for a patent application, and what evidence is needed instead.
 
 ## 0. Run all results with one command
