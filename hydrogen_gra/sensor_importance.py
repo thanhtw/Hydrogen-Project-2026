@@ -4,9 +4,9 @@ into a priority list of physical sensors.
 Missing values follow the example paper (Wang et al., IJHE 68 (2024) 388-397,
 section 2.1): pandas linear interpolate() fills the gaps in each input series.
 The lab assays (COD/sugar, every ~2 days) are interpolated along the single
-reactor run with pandas' default forward direction; the production target is
-never interpolated, and days still missing an input (before the first assay)
-or the target (flagged day 58) are dropped. The ranking on the measured-only
+reactor run with pandas' default forward direction. The production target
+is used as recorded; days still missing an input (before the first assay)
+are dropped. The ranking on the measured-only
 days is kept as a sensitivity column (rank_measured_only).
 
 - GRA: Deng grey relational grade (xi 0.5, min-max). Deng GRA is sign-blind,

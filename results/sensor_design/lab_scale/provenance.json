@@ -22,7 +22,6 @@
     "Lab scale (2L)_1st stage",
     "Lab scale (2L)_2nd stage"
   ],
-  "exclude_flagged_labels": true,
   "variables": [
     {
       "variable": "S1 pH",
@@ -263,7 +262,7 @@
       "sensor_dataset.xlsx",
       "sensor_dataset_dictionary.csv"
     ],
-    "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); online sensors and production never interpolated; leading days before the first assay stay empty",
+    "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); online sensors and production as measured; leading days before the first assay stay empty",
     "signals": 26
   },
   "sensor_catalog": {
@@ -326,7 +325,7 @@
     "interval": "95 % moving-block bootstrap, block 3, inside periods, 1000 repeats, seed 42"
   },
   "feature_importance": {
-    "days": "all days with a measured target; inputs filled by pandas linear interpolate() (default forward direction) as in the example paper, section 2.1; days before the first lab assay and remark-flagged targets dropped",
+    "days": "all days with a measured target; inputs filled by pandas linear interpolate() (default forward direction) as in the example paper, section 2.1; days before the first lab assay dropped",
     "missing_value_source": "Wang et al., Int. J. Hydrogen Energy 68 (2024) 388-397",
     "sensitivity": "rank_measured_only: same composite ranking on the measured-only days",
     "gra": "Deng, xi 0.5, min-max; variables with negative Spearman mirrored first",
@@ -357,15 +356,15 @@
     },
     "checks": {
       "HPR": {
-        "days": 78,
+        "days": 79,
         "measured_days": 35,
-        "interpolated_days": 43,
+        "interpolated_days": 44,
         "first_day": 2,
         "last_day": 80,
-        "measured_only_rank_agreement_spearman": 0.4047619047619048,
-        "gra_shap_rank_agreement_spearman": -0.6428571428571429,
-        "forest_in_sample_r2": 0.8617573811100743,
-        "forest_leave_one_period_out_r2": -0.16831225073610256,
+        "measured_only_rank_agreement_spearman": 0.5714285714285715,
+        "gra_shap_rank_agreement_spearman": -0.523809523809524,
+        "forest_in_sample_r2": 0.86250827501924,
+        "forest_leave_one_period_out_r2": -0.15533409779333307,
         "variables": [
           "S1 pH",
           "S1 ORP",
@@ -386,7 +385,7 @@
         "measured_only_rank_agreement_spearman": 0.9030303030303028,
         "gra_shap_rank_agreement_spearman": 0.33333333333333326,
         "forest_in_sample_r2": 0.9124863105293695,
-        "forest_leave_one_period_out_r2": 0.6114851183044914,
+        "forest_leave_one_period_out_r2": 0.6113104132232052,
         "variables": [
           "S2 pH",
           "S2 ORP",

@@ -1,4 +1,5 @@
-"""Feature-group analysis: stage × Feature/UseFeature, one chart per file."""
+"""Feature analysis per stage: Feature/UseFeature/Combined comparison, then
+GRA, SHAP and model sweeps for the Combined input set, one chart per file."""
 
 import argparse
 import hashlib
@@ -25,18 +26,23 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
-from .data import FEATURE_GROUPS, load_stage_groups, resolve_workbook, dataset_slug, scale_key
+from .data import COMBINED, load_stage_groups, resolve_workbook, dataset_slug, scale_key
 from .core import gra, gra_sensitivity
 from .preprocessing import prepare_group_cohort as prepare_stage
 from .evaluation import score
 from .names import feature_name, dataset_name, chart_feature_name
 from .group_plots import ranking_chart, shap_chart, variable_chart, target_name
 from .feature_sweep import run_sweep
+from .feature_sets import export_comparison
+from .delta_contribution import export_delta_contribution
 
 
 def fit_group(frame, features, target, train, test):
-    """Descriptive GRA and RF SHAP; no implicit union or model-selection search."""
-    ranking = gra(frame[features], frame[target], normalization="minmax_mean")[0]
+    """GRA on the training rows only (it orders the prefixes the test rows
+    score) and RF SHAP of the all-input model."""
+    ranking = gra(
+        frame.iloc[train][features], frame.iloc[train][target], normalization="minmax_mean"
+    )[0]
     estimator = TransformedTargetRegressor(
         regressor=make_pipeline(
             MinMaxScaler(),
@@ -76,9 +82,10 @@ def fit_group(frame, features, target, train, test):
     )
 
 
-def export_gra_sensitivity(frame, features, target, folder):
-    """Write both GRA normalizations side by side; ranking used is unchanged."""
-    table, diagnostics = gra_sensitivity(frame[features], frame[target])
+def export_gra_sensitivity(frame, features, target, folder, train):
+    """Write both GRA normalizations side by side (training rows)."""
+    rows = frame.iloc[train]
+    table, diagnostics = gra_sensitivity(rows[features], rows[target])
     table = table.rename(index=chart_feature_name)
     table.index.name = "Feature"
     Path(folder).mkdir(parents=True, exist_ok=True)
@@ -86,14 +93,22 @@ def export_gra_sensitivity(frame, features, target, folder):
     return diagnostics
 
 
-def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
+def run_groups(data, output, artifacts, shade=True):
     """Export only requested PNGs; store machine provenance separately."""
-    datasets = load_stage_groups(data, exclude_flagged)
+    datasets = load_stage_groups(data)
     source_hash = hashlib.sha256(Path(data).read_bytes()).hexdigest()
     for dataset in datasets:
         frame, observed, train, test, missing = prepare_stage(dataset)
         slug = dataset_slug(dataset.sheet)
-        for group in FEATURE_GROUPS:
+        comparison = export_comparison(
+            frame, dataset.groups, dataset.target, Path(output) / slug,
+            dataset_name(dataset.sheet) + " | input sets compared",
+        )
+        comparison["delta_contribution"] = export_delta_contribution(
+            frame, dataset.groups[COMBINED], dataset.target, dataset.stage,
+            Path(output) / slug, dataset_name(dataset.sheet) + " | level vs daily-change inputs",
+        )
+        for group in (COMBINED,):
             features = dataset.groups[group]
             folder = Path(output) / slug / group
             internal = Path(artifacts) / slug / group
@@ -104,7 +119,7 @@ def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
             )
             excluded = [f for f in features if f not in ranking.index]
             sensitivity = export_gra_sensitivity(
-                frame, features, dataset.target, folder
+                frame, features, dataset.target, folder, train
             )
             ranking_chart(ranking, folder, title, dataset.target, excluded)
             shap_chart(
@@ -162,7 +177,10 @@ def run_groups(data, output, artifacts, shade=True, exclude_flagged=True):
                     for f in ranking.index
                 ],
                 "GRA_method": "Min-max followed by per-sequence mean division; xi=0.5; global difference extrema within this group",
-                "GRA_scope": "All common retained rows; descriptive association, not a forecast score",
+                "GRA_scope": "Training rows only (orders the prefixes that the test rows score)",
+                "marked_groups": {g: [feature_name(f) for f in dataset.groups[g]] for g in ("Feature", "UseFeature")},
+                "combined_duplicates_dropped": dataset.frame.attrs.get("combined_duplicates", []),
+                "input_set_comparison": comparison,
                 "GRA_sensitivity": {
                     "file": "gra_sensitivity.csv",
                     "ranking_used_for_prefixes": "minmax_mean",
@@ -236,11 +254,6 @@ def main():
         action="store_true",
         help="Omit descriptive green bands from observed scatter plots",
     )
-    parser.add_argument(
-        "--keep-flagged-labels",
-        action="store_true",
-        help="Keep production values whose remark declares missing data (excluded by default)",
-    )
     args = parser.parse_args()
     try:
         data = resolve_workbook(args.data)
@@ -252,7 +265,6 @@ def main():
         args.output,
         args.artifacts,
         not args.no_shading,
-        not args.keep_flagged_labels,
     )
 
 

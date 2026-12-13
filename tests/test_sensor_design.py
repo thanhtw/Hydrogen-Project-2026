@@ -17,9 +17,8 @@ def test_daily_table_uses_measured_values_only():
     # Lab assays are sparse; the daily table itself is not interpolated.
     assert t["S1 Outlet COD"].notna().sum() == 35
     assert t["S2 COD removal"].notna().sum() == 35
-    # Remark-flagged day 58: stage-1 production and biogas are not trusted.
-    assert np.isnan(t.loc[t.day.eq(58), "HPR"]).all()
-    assert np.isnan(t.loc[t.day.eq(58), "S1 Biogas rate"]).all()
+    # Production is used as recorded (day 58 remark does not change it).
+    assert np.isclose(t.set_index("day").HPR[58], 9.0126725)
     assert (t.Period != "").all()
 
 
@@ -131,9 +130,8 @@ def test_monitoring_dataset_names_sensors_and_never_fills_production(tmp_path):
     d = dictionary.set_index("variable")
     # Lab assays are filled from day 2 on; production is never interpolated.
     assert (d.loc[sd.lab_assay_columns(t), "missing_days"] == 2).all()
-    assert d.loc["HPR", "interpolated_days"] == 0 and d.loc["HPR", "missing_days"] == 1
-    assert dataset[sd.header("HPR")].isna().sum() == 1
-    assert dataset["HPR flagged (remark)"].sum() == 1
+    assert d.loc["HPR", "interpolated_days"] == 0 and d.loc["HPR", "missing_days"] == 0
+    assert dataset[sd.header("HPR")].isna().sum() == 0
 
 
 # ------------------------------------------------------------ Data-v2: pilot scale

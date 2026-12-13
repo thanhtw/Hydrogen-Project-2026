@@ -55,9 +55,9 @@ class CoupledDataset:
         return selected
 
 
-def stage_pairs(path, exclude_flagged=True):
+def stage_pairs(path):
     paired = {}
-    for data in load_stage_groups(path, exclude_flagged):
+    for data in load_stage_groups(path):
         # Pair the two stages of one scale; a legacy workbook has one pair.
         prefixed = any(data.sheet.lower().startswith(p) for p in SCALES)
         key = scale_key(data.sheet) if prefixed else "two_stage"
@@ -230,7 +230,7 @@ def build_coupled(
                 "source_key": second.target,
                 "source_sheet": second.sheet,
                 "role": "past measured production",
-                "preprocessing": "Observed Label only",
+                "preprocessing": "Observed Label as recorded",
             }
         ],
     )
@@ -245,7 +245,7 @@ def build_coupled(
                 "source_key": first.target,
                 "source_sheet": first.sheet,
                 "role": "upstream measured production",
-                "preprocessing": "Observed Label only",
+                "preprocessing": "Observed Label as recorded",
             }
         ],
     )
@@ -285,14 +285,9 @@ def build_coupled(
             row[spec["feature"]] = value
         rows.append(row)
     all_rows = pd.DataFrame(rows).reset_index(drop=True)
-    # Persistence needs today's MPR; a flagged (unreliable) MPR target date is
-    # neither a training/test row nor an unobserved future forecast.
-    flagged_mpr = second.frame.set_index(["run_id", "cultivation_day"]).label_flagged
-    target_flagged = [
-        bool(flagged_mpr.get((r, d), False))
-        for r, d in zip(all_rows.run_id, all_rows.target_day)
-    ]
-    dropped = all_rows.current_MPR.isna() | pd.Series(target_flagged)
+    # Persistence needs today's MPR; a date without a recorded MPR is dropped
+    # (filling it would need the next day's value, which is not yet known).
+    dropped = all_rows.current_MPR.isna()
     all_rows = all_rows.loc[~dropped].reset_index(drop=True)
     frame = all_rows.loc[all_rows.target_MPR.notna()].reset_index(drop=True)
     future_frame = all_rows.loc[all_rows.target_MPR.isna()].reset_index(drop=True)
@@ -317,12 +312,7 @@ def build_coupled(
             "alignment": "Exact run and cultivation day, never Excel row; all configurations share common eligible target dates",
             "daily_change_reconstruction": "Gas content, pH1 and ORP changes recomputed from observed adjacent days; no restart crossing; normalization retains x100",
             "physical_delay_warning": "Candidate lag is predictive alignment, not an established reactor residence time",
-            "flagged_labels": {
-                "stage1_HPR": first.frame.attrs.get("flagged_label_rows", []),
-                "stage2_MPR": second.frame.attrs.get("flagged_label_rows", []),
-                "policy": "Remark-flagged production values are treated as missing: as inputs they are imputed from training rows; as targets the date is dropped",
-                "dropped_forecast_rows": int(dropped.sum()),
-            },
+            "dropped_forecast_rows_without_MPR": int(dropped.sum()),
         },
         future_frame,
     )

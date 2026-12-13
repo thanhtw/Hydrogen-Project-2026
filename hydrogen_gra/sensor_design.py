@@ -114,10 +114,10 @@ def remarks(path, sheet_name):
     return found
 
 
-def stage_datasets(path, cfg=LAB, exclude_flagged=True):
+def stage_datasets(path, cfg=LAB):
     """Stage-1 and stage-2 worksheets of one scale."""
     stages = {}
-    for data in load_stage_groups(path, exclude_flagged):
+    for data in load_stage_groups(path):
         if scale_key(data.sheet) == cfg.key:
             stages[data.stage] = data
     if set(stages) != {1, 2}:
@@ -140,9 +140,9 @@ def _run(raw, cfg):
     return runs[-1]  # the official run after a failed start
 
 
-def daily_table(path, exclude_flagged=True, cfg=LAB):
+def daily_table(path, cfg=LAB):
     """One row per cultivation day with stage-1 and stage-2 measured values."""
-    first, second = stage_datasets(path, cfg, exclude_flagged)
+    first, second = stage_datasets(path, cfg)
     raw1 = raw_measurements(path, first)
     raw2 = raw_measurements(path, second)
     raw1 = raw1[raw1.run_id.eq(_run(raw1, cfg))]
@@ -159,15 +159,6 @@ def daily_table(path, exclude_flagged=True, cfg=LAB):
             sources.append(
                 {"variable": name, "sheet": data.sheet, "source_column": column}
             )
-        # Remark-flagged production: the day's metered gas values are unreliable.
-        rows = [r["excel_row"] for r in data.frame.attrs.get("flagged_label_rows", [])]
-        flagged = raw.loc[raw.excel_row.isin(rows), "cultivation_day"]
-        if exclude_flagged and len(flagged):
-            prefix = "S1" if data.stage == 1 else "S2"
-            target = "HPR" if data.stage == 1 else "MPR"
-            for column in [target, f"{prefix} Biogas rate"]:
-                if column in table:
-                    table.loc[table.day.isin(flagged), column] = np.nan
     for name, steps in cfg.settings.items():
         table[name] = 0.0
         for start, value in steps:
@@ -713,7 +704,7 @@ def monitoring_dataset(table, sources, folder, cfg=LAB):
 
     sensor_dataset.csv  - values as used in part D: lab assays filled by the
                           example paper's linear interpolation; production
-                          (HPR, MPR) and online sensors never interpolated.
+                          and online values as measured.
     sensor_dataset.xlsx - sheets: dataset (same), measured (no interpolation),
                           value_source (measured / interpolated / missing per
                           cell) and dictionary.
@@ -728,12 +719,10 @@ def monitoring_dataset(table, sources, folder, cfg=LAB):
     source[measured[signals].isna()] = "missing"
     source[measured[signals].isna() & filled[signals].notna()] = "interpolated"
     source.loc[:, [c for c in signals if c in cfg.setting_names]] = "setting"
-    flagged = measured.HPR.isna()  # only the remark-flagged day lacks HPR
 
     def frame(values):
         out = values[["day", "Period"]].rename(columns={"day": "Cultivation day", "Period": "Operating period"})
         out["Lab assays measured today"] = measured[assays].notna().all(axis=1).to_numpy()
-        out["HPR flagged (remark)"] = flagged.to_numpy()
         for name in signals:
             out[header(name)] = values[name].to_numpy()
         return out
@@ -776,12 +765,12 @@ def monitoring_dataset(table, sources, folder, cfg=LAB):
 
 
 # --------------------------------------------------------------------- run
-def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
+def run_scale(source, folder, cfg=LAB):
     """Parts 0 and A-D for one reactor scale, written to `folder`."""
     source, folder = Path(source), Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     online = set(cfg.online)
-    table, sources, sheets = daily_table(source, exclude_flagged, cfg)
+    table, sources, sheets = daily_table(source, cfg)
     checks = check_periods(source, sheets, cfg)
     print(f"[{cfg.name}] 0. monitoring dataset (sensor_dataset.csv / .xlsx)", flush=True)
     _, dictionary = monitoring_dataset(table, sources, folder, cfg)
@@ -856,7 +845,7 @@ def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
     soft_sensor_plots(scores, predictions, folder, cfg)
     good_range_plots(table, ranges, folder, cfg)
     operating_plots(table, periods, changes, folder, cfg)
-    first, second = stage_datasets(source, cfg, exclude_flagged)
+    first, second = stage_datasets(source, cfg)
     provenance = {
         "scale": cfg.key,
         "scale_name": cfg.name,
@@ -870,7 +859,6 @@ def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
         "source": str(source.resolve()),
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "sheets": list(sheets),
-        "exclude_flagged_labels": exclude_flagged,
         "variables": sources.to_dict("records"),
         "operating_periods": [
             {"name": n, "first_day": s, "last_day": e} for n, s, e, _ in cfg.periods
@@ -879,7 +867,7 @@ def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
         "monitoring_dataset": {
             "files": ["sensor_dataset.csv", "sensor_dataset.xlsx", "sensor_dataset_dictionary.csv"],
             "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); "
-                      "online sensors and production never interpolated; leading days before the first assay stay empty",
+                      "online sensors and production as measured; leading days before the first assay stay empty",
             "signals": len(dictionary),
         },
         "sensor_catalog": {v: catalog.sensor(v) for v in dictionary.variable},
@@ -897,7 +885,7 @@ def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
         "feature_importance": {
             "days": "all days with a measured target; inputs filled by pandas linear interpolate() "
                     "(default forward direction) as in the example paper, section 2.1; "
-                    "days before the first lab assay and remark-flagged targets dropped",
+                    "days before the first lab assay dropped",
             "missing_value_source": "Wang et al., Int. J. Hydrogen Energy 68 (2024) 388-397",
             "sensitivity": "rank_measured_only: same composite ranking on the measured-only days",
             "gra": "Deng, xi 0.5, min-max; variables with negative Spearman mirrored first",
@@ -919,13 +907,13 @@ def run_scale(source, folder, cfg=LAB, exclude_flagged=True):
             "checks": importance_checks}
 
 
-def run(data=None, output="results/sensor_design", exclude_flagged=True):
+def run(data=None, output="results/sensor_design"):
     """Every scale in the workbook, then the lab-vs-pilot comparison."""
     source = resolve_workbook(data)
     folder = Path(output)
     results = {}
     for cfg in available_scales(source):
-        results[cfg.key] = run_scale(source, folder / cfg.key, cfg, exclude_flagged)
+        results[cfg.key] = run_scale(source, folder / cfg.key, cfg)
     if {"lab_scale", "pilot_scale"} <= set(results):
         from .scale_comparison import compare_scales
 
@@ -938,9 +926,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data")
     parser.add_argument("--output", default="results/sensor_design", help="One subfolder per scale plus scale_comparison/")
-    parser.add_argument("--keep-flagged-labels", action="store_true")
     args = parser.parse_args()
-    run(args.data, args.output, not args.keep_flagged_labels)
+    run(args.data, args.output)
 
 
 if __name__ == "__main__":

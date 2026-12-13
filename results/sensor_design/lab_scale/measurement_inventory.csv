@@ -3,8 +3,8 @@ S1 pH,S1 pH probe,stage-1 reactor,,online measurement,81,81
 S1 ORP,S1 ORP probe,stage-1 reactor,mV,online measurement,81,81
 S1 H₂ content,S1 gas analyser + flow meter,stage-1 gas line,%,online measurement,81,81
 S1 CO₂ content,S1 gas analyser + flow meter,stage-1 gas line,%,online measurement,81,81
-S1 Biogas rate,S1 gas analyser + flow meter,stage-1 gas line,L/d,online measurement,80,81
-HPR,S1 gas analyser + flow meter,stage-1 gas line,L/L/d,online measurement,80,81
+S1 Biogas rate,S1 gas analyser + flow meter,stage-1 gas line,L/d,online measurement,81,81
+HPR,S1 gas analyser + flow meter,stage-1 gas line,L/L/d,online measurement,81,81
 S1 Inlet sugar,Feed COD/sugar analyser,"stage-1 inlet, feed",g/L,lab assay,35,81
 S1 Outlet sugar,Between-stage COD/sugar analyser,stage-1 outlet / stage-2 inlet,g/L,lab assay,35,81
 S1 Sugar removal,Feed COD/sugar analyser + Between-stage COD/sugar analyser,"stage-1 inlet, feed + stage-1 outlet / stage-2 inlet",%,lab assay,35,81

@@ -1,51 +1,59 @@
-"""Shared within-run linear interpolation for descriptive paper-style analysis."""
+"""Example-paper missing-value step and the shared stage cohort.
+
+Wang et al. (IJHE 2024, §2.1) fill data lost to manual recording or machine
+failures with pandas linear ``interpolate()``. This module is the single place
+where the feature-group step does that, for every missing cell alike: inputs
+and the production Label. Values present in the workbook are never changed.
+"""
+
+import numpy as np
+from sklearn.model_selection import train_test_split
 
 
-def interpolate_features(frame, features):
-    """pandas linear interpolation within each run, never inventing Labels.
+def fill_missing(frame, columns, label=None):
+    """pandas linear interpolation within each run (runs are never joined).
 
-    Default forward direction matches pandas interpolate(): leading gaps and
-    wholly missing run-level assays remain missing. Exclude unresolved rows;
-    neither use an unreported backward fill nor switch to median imputation.
+    Inputs use pandas' default forward direction, so a gap before the first
+    measurement of a run (e.g. lab assays before day 2) stays missing. A
+    missing Label is filled only between two measured Labels
+    (``limit_area="inside"``); a Label is never extrapolated.
     """
     out = frame.copy()
-    before = out[features].isna().sum().to_dict()
-    for _, inds in out.groupby("run_id", sort=False).groups.items():
-        out.loc[inds, features] = out.loc[inds, features].interpolate(method="linear")
-    unresolved = out[features].isna().any(axis=1)
+    for _, index in out.groupby("run_id", sort=False).groups.items():
+        out.loc[index, columns] = out.loc[index, columns].interpolate(method="linear")
+        if label is not None:
+            out.loc[index, label] = out.loc[index, label].interpolate(
+                method="linear", limit_area="inside"
+            )
+    return out
+
+
+def interpolate_features(frame, features, label=None):
+    """Fill missing values, then drop rows that are still incomplete."""
+    columns = [*features, *([label] if label else [])]
+    before = frame[columns].isna().sum()
+    out = fill_missing(frame, features, label)
+    unresolved = out[columns].isna().any(axis=1)
     excluded = out.loc[unresolved, "excel_row"].astype(int).tolist()
     out = out.loc[~unresolved].reset_index(drop=True)
     if len(out) < 10:
         raise ValueError("Too few rows remain after paper-method interpolation")
     return out, {
-        "missing_before": before,
+        "missing_before": {k: int(v) for k, v in before.items()},
         "excluded_unresolved_excel_rows": excluded,
         "retained_rows": len(out),
         "source_rows": len(frame),
+        "missing_value_method": "pandas linear interpolate() within each run (example paper §2.1); inputs forward direction, Label only between measured days",
         "run_boundary_adaptation": "Interpolate within runs; never join a pilot restart",
-        "edge_policy": "pandas default forward direction; exclude unresolved leading/all-missing rows",
+        "edge_policy": "Rows still missing after interpolation (leading days before the first assay of a run) are excluded",
     }
 
 
-def prepare_group_cohort(dataset):
-    """Same retained observations and seeded split for both feature groups."""
-    import numpy as np
-    from sklearn.model_selection import train_test_split
-
-    columns = [
-        column
-        for group in ("Feature", "UseFeature")
-        for column in dataset.groups[group]
-    ]
-    prepared, audit = interpolate_features(dataset.frame, columns)
-    # Flagged rows inform feature interpolation but never act as a Label.
-    unlabeled = prepared[dataset.target].isna()
-    audit["excluded_flagged_label_excel_rows"] = (
-        prepared.loc[unlabeled, "excel_row"].astype(int).tolist()
-    )
-    audit["flagged_label_rows"] = dataset.frame.attrs.get("flagged_label_rows", [])
-    prepared = prepared.loc[~unlabeled].reset_index(drop=True)
-    audit["retained_rows"] = len(prepared)
+def prepare_group_cohort(dataset, groups=None):
+    """Same retained observations and seeded split for every input group."""
+    groups = groups or dataset.groups
+    columns = list(dict.fromkeys(c for features in groups.values() for c in features))
+    prepared, audit = interpolate_features(dataset.frame, columns, dataset.target)
     observed = (
         dataset.frame.set_index("excel_row").loc[prepared.excel_row].reset_index()
     )

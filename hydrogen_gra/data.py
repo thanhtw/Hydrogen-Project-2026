@@ -1,4 +1,4 @@
-"""Read stage targets and disjoint Feature / UseFeature groups from Excel."""
+"""Read stage targets, the marked Feature / UseFeature groups and their de-duplicated union (Combined) from Excel."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -7,17 +7,49 @@ import numpy as np
 import pandas as pd
 import openpyxl
 
-FEATURE_GROUPS = ("Feature", "UseFeature")
+FEATURE_GROUPS = ("Feature", "UseFeature")  # groups marked in workbook row 1
+# One candidate set = union of the marked groups without exact re-encodings
+# (e.g. Residual COD = 100 - COD removal, ΔpH2_normalization = pH - reference).
+COMBINED = "Combined"
+ANALYSIS_GROUPS = (*FEATURE_GROUPS, COMBINED)
+DUPLICATE_R = 0.999
 # Data-v2 holds the lab-scale run (identical to Data.xlsx) and the pilot run.
 DEFAULT_DATA = Path("Data/Data-v2.xlsx")
 LEGACY_DATA = Path("Data/Data.xlsx")
 # Scale prefix of a worksheet title -> folder key. Sheets without a prefix
 # (Data.xlsx: "1st stage", "2nd stage") are the lab-scale run.
 SCALES = {"lab scale": "lab_scale", "pilot scale": "pilot_scale"}
-# Operator remarks that declare the day's recorded production unreliable.
-# 數據缺失 = "data missing" (e.g. 1st stage day 58: exhaust line disconnected,
-# the production value was typed in by hand rather than metered).
-MISSING_LABEL_MARKERS = ("數據缺失", "缺失", "missing data", "data missing")
+
+
+def _column_index(key):
+    return openpyxl.utils.column_index_from_string(key.split(":", 1)[0])
+
+
+def _derived(key):
+    """Re-encoded forms to drop when they duplicate a direct measurement."""
+    return key.split(": ", 1)[1].startswith(("Residual", "ΔpH2"))
+
+
+def combined_group(frame, groups):
+    """Union of the marked groups minus exact duplicates (|r| > DUPLICATE_R on
+    rows where both are recorded). The direct measurement is kept (pH over
+    ΔpH2, removal % over residual %). Returns (columns, dropped records)."""
+    union = sorted({c for g in FEATURE_GROUPS for c in groups[g]}, key=_column_index)
+    kept, dropped = [], []
+    for column in sorted(union, key=lambda c: (_derived(c), _column_index(c))):
+        twin = None
+        for other in kept:
+            pair = frame[[column, other]].dropna()
+            if len(pair) >= 5 and pair[column].std() > 0 and pair[other].std() > 0:
+                r = pair[column].corr(pair[other])
+                if abs(r) > DUPLICATE_R:
+                    twin = (other, r)
+                    break
+        if twin is None:
+            kept.append(column)
+        else:
+            dropped.append({"dropped": column, "duplicate_of": twin[0], "r": float(twin[1])})
+    return sorted(kept, key=_column_index), dropped
 
 
 @dataclass
@@ -82,29 +114,13 @@ def infer_stage(sheet):
     raise ValueError(f"{sheet}: expected a stage-1 or stage-2 worksheet name")
 
 
-def remark_flags(sheet, row, ignored_columns):
-    """Return (note text, label unreliable?) from unmarked text cells of a row."""
-    notes = [
-        str(cell.value).strip()
-        for cell in sheet[row]
-        if cell.column not in ignored_columns
-        and isinstance(cell.value, str)
-        and cell.value.strip() not in ("", "-")
-    ]
-    text = "; ".join(notes)
-    flagged = any(marker in text.casefold() for marker in MISSING_LABEL_MARKERS)
-    return text, flagged
-
-
-def load_stage_groups(path, exclude_flagged=True):
+def load_stage_groups(path):
     """Use row-1 markers, row-2 names and original cultivation-time row order.
 
-    Inputs belong only to the group marked in the workbook. UseFeature is not
-    assumed to mean a union with Feature or to contain only daily differences.
-
-    Rows whose operator remark declares missing data keep their row and
-    measured inputs, but their production Label is set to missing when
-    ``exclude_flagged`` is true. ``label_flagged`` / ``remark`` record this.
+    Inputs belong only to the group marked in the workbook. Values are read as
+    recorded; operator remarks are not used to change or drop any value.
+    Missing cells stay missing here and are filled by the paper's
+    preprocessing step (``preprocessing.fill_missing``).
     """
     workbook = openpyxl.load_workbook(path, data_only=True)
     datasets = []
@@ -149,14 +165,9 @@ def load_stage_groups(path, exclude_flagged=True):
             if not isinstance(day, (int, float)) or not np.isfinite(day):
                 continue
             values = {keys[c]: sheet.cell(row, c).value for c in columns}
-            remark, flagged = remark_flags(
-                sheet, row, {*columns, labels[0], time_column}
-            )
             values.update(
                 excel_row=row,
                 cultivation_day=day,
-                remark=remark,
-                label_flagged=flagged,
                 **{target: sheet.cell(row, labels[0]).value},
             )
             rows.append(values)
@@ -167,31 +178,18 @@ def load_stage_groups(path, exclude_flagged=True):
             frame[key] = pd.to_numeric(frame[key], errors="coerce")
         frame = frame.replace([np.inf, -np.inf], np.nan)
         frame["run_id"] = frame.cultivation_day.diff().lt(0).cumsum().astype(int)
-        # Unflagged rows without a numeric Label are dropped as before; flagged
-        # rows stay (Label missing) so their measured inputs remain usable.
-        frame = frame.loc[
-            frame[target].notna() | frame.label_flagged
-        ].reset_index(drop=True)
-        if exclude_flagged:
-            frame.loc[frame.label_flagged, target] = np.nan
         frame.attrs["header_corrections"] = corrections
-        frame.attrs["flagged_label_rows"] = [
-            {
-                "excel_row": int(r.excel_row),
-                "cultivation_day": float(r.cultivation_day),
-                "remark": r.remark,
-                "excluded": bool(exclude_flagged),
-            }
-            for r in frame.loc[frame.label_flagged].itertuples()
-        ]
         if frame[target].notna().sum() == 0:
             raise ValueError(f"{sheet.title}: no numeric production-rate target values")
+        groups = {group: [keys[c] for c in marked[group]] for group in FEATURE_GROUPS}
+        groups[COMBINED], duplicates = combined_group(frame, groups)
+        frame.attrs["combined_duplicates"] = duplicates
         datasets.append(
             StageData(
                 sheet.title,
                 stage,
                 frame,
-                {group: [keys[c] for c in marked[group]] for group in FEATURE_GROUPS},
+                groups,
                 target,
                 str(sheet.cell(2, labels[0]).value),
             )

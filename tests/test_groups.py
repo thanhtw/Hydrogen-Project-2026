@@ -111,30 +111,77 @@ class GroupAnalysisTests(unittest.TestCase):
                 set(data.groups["Feature"]) & set(data.groups["UseFeature"])
             )
 
-    def test_remark_flagged_label_is_excluded_but_inputs_are_kept(self):
+    def test_remarks_do_not_change_values_and_missing_cells_are_interpolated(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "Data.xlsx"
             self.create_workbook(path)
+            raw = load_stage_groups(path)[0].frame.set_index("cultivation_day")
             workbook = openpyxl.load_workbook(path)
             for sheet in workbook:
                 sheet.cell(2, 7, "備註")
-                sheet.cell(12, 7, "排氣管線未接，數據缺失")  # day 9
-                sheet.cell(14, 7, "pH改5.5")  # process note, not a data flag
+                sheet.cell(12, 7, "排氣管線未接，數據缺失")  # remark only: ignored
+                sheet.cell(15, 5).value = None  # day 12 Label genuinely missing
             workbook.save(path)
             data = load_stage_groups(path)[0]
-            kept = load_stage_groups(path, exclude_flagged=False)[0]
-        flagged = data.frame.set_index("cultivation_day")
-        self.assertTrue(flagged.loc[9, "label_flagged"])
-        self.assertFalse(flagged.loc[11, "label_flagged"])
-        self.assertTrue(np.isnan(flagged.loc[9, data.target]))
-        self.assertFalse(flagged.loc[9, data.groups["Feature"]].isna().any())
-        self.assertEqual(data.frame.attrs["flagged_label_rows"][0]["excel_row"], 12)
-        frame, _, train, test, audit = prepare_stage(data)
-        self.assertNotIn(12, frame.excel_row.tolist())
-        self.assertEqual(audit["excluded_flagged_label_excel_rows"], [12])
-        self.assertEqual(len(frame), 18)
-        self.assertFalse(frame[data.target].isna().any())
-        self.assertEqual(len(prepare_stage(kept)[0]), 19)
+        frame = data.frame.set_index("cultivation_day")
+        # The remark changes nothing; the recorded value is used.
+        self.assertEqual(frame.loc[9, data.target], raw.loc[9, data.target])
+        self.assertTrue(np.isnan(frame.loc[12, data.target]))
+        prepared, _, _, _, audit = prepare_stage(data)
+        filled = prepared.set_index("cultivation_day")[data.target]
+        expected = (raw.loc[11, data.target] + raw.loc[13, data.target]) / 2
+        self.assertAlmostEqual(filled.loc[12], expected)
+        self.assertEqual(len(prepared), 19)
+        self.assertEqual(audit["missing_before"][data.target], 1)
+
+    def test_label_gap_at_run_edge_is_not_extrapolated(self):
+        from hydrogen_gra.preprocessing import fill_missing
+        frame = pd.DataFrame({"run_id": [0, 0, 0, 1, 1], "x": [1.0] * 5,
+                              "y": [1.0, np.nan, 3.0, np.nan, 5.0]})
+        out = fill_missing(frame, ["x"], "y")
+        self.assertEqual(out.y.tolist()[:3], [1.0, 2.0, 3.0])
+        self.assertTrue(np.isnan(out.y[3]))  # first day of run 1: never joined across runs
+        self.assertEqual(out.y[4], 5.0)
+
+    def test_combined_set_drops_exact_re_encodings(self):
+        from hydrogen_gra.data import combined_group
+        x = np.arange(12, dtype=float)
+        frame = pd.DataFrame({
+            "A: pH": 6 + np.sin(x) / 10,
+            "B: Residual COD (%)": 100 - 3 * x,
+            "C: ΔpH2_normalization": (np.sin(x) / 10 - 0.1) * 100,
+            "D: Total COD (%)": 3 * x,
+            "E: ΔORP": np.cos(x),
+        })
+        groups = {"Feature": ["A: pH", "B: Residual COD (%)"],
+                  "UseFeature": ["C: ΔpH2_normalization", "D: Total COD (%)", "E: ΔORP"]}
+        kept, dropped = combined_group(frame, groups)
+        self.assertEqual(kept, ["A: pH", "D: Total COD (%)", "E: ΔORP"])
+        self.assertEqual({d["dropped"] for d in dropped},
+                         {"B: Residual COD (%)", "C: ΔpH2_normalization"})
+
+    def test_workbook_combined_set_and_set_comparison(self):
+        from hydrogen_gra.feature_sets import compare_sets
+        data = load_stage_groups(resolve_workbook("Data/Data-v2.xlsx"))[0]
+        combined = data.groups["Combined"]
+        self.assertIn("K: pH", combined)
+        self.assertFalse(any(": Residual" in c for c in combined))
+        self.assertEqual(len(combined), 9)
+        frame = prepare_stage(data)[0]
+        small = {g: data.groups[g][:2] for g in ("Feature", "UseFeature", "Combined")}
+        table = compare_sets(frame, small, data.target)
+        self.assertEqual(len(table), 15)
+        self.assertTrue(table.CV_R2_mean.between(-10, 1).all())
+
+    def test_daily_change_stays_within_runs_and_consecutive_days(self):
+        from hydrogen_gra.delta_contribution import daily_change, is_delta, own_gas
+        frame = pd.DataFrame({"run_id": [0, 0, 0, 1, 1], "cultivation_day": [0, 1, 3, 0, 1],
+                              "y": [1.0, 3.0, 4.0, 9.0, 8.0]})
+        change = daily_change(frame, "y")
+        self.assertTrue(np.isnan(change[0]) and np.isnan(change[2]) and np.isnan(change[3]))
+        self.assertEqual([change[1], change[4]], [2.0, -1.0])
+        self.assertTrue(is_delta("E: ΔH2 conetnt (%)") and not is_delta("K: pH"))
+        self.assertTrue(own_gas("E: ΔH2 conetnt (%)", 1) and not own_gas("E: ΔH2 conetnt (%)", 2))
 
     def test_gra_sensitivity_exposes_single_spike_flattening(self):
         from hydrogen_gra.core import gra_sensitivity

@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import joblib
-from .data import resolve_workbook
+from .data import COMBINED, resolve_workbook
 import pandas as pd
 from .coupled_data import stage_pairs, build_coupled, SELECTED
 from .coupled_importance import cross_stage_correlation
@@ -34,12 +34,11 @@ def run(
     data=None,
     output="results/coupled_timeseries",
     artifacts=".analysis/coupled_timeseries",
-    exclude_flagged=True,
 ):
     source = resolve_workbook(data)
     summaries = []
-    for pair, first, second in stage_pairs(source, exclude_flagged):
-        for group in ["Feature", "UseFeature"]:
+    for pair, first, second in stage_pairs(source):
+        for group in [COMBINED]:
             folder = Path(output) / pair / group
             folder.mkdir(parents=True, exist_ok=True)
             internal = Path(artifacts) / pair / group
@@ -211,13 +210,8 @@ def main():
     parser.add_argument("--data")
     parser.add_argument("--output", default="results/coupled_timeseries")
     parser.add_argument("--artifacts", default=".analysis/coupled_timeseries")
-    parser.add_argument(
-        "--keep-flagged-labels",
-        action="store_true",
-        help="Keep production values whose remark declares missing data (excluded by default)",
-    )
     args = parser.parse_args()
-    run(args.data, args.output, args.artifacts, not args.keep_flagged_labels)
+    run(args.data, args.output, args.artifacts)
 
 
 if __name__ == "__main__":

@@ -47,7 +47,6 @@
     "Pilot scale_1st stage",
     "Pilot scale_2nd stage"
   ],
-  "exclude_flagged_labels": true,
   "variables": [
     {
       "variable": "S1 pH",
@@ -242,7 +241,7 @@
       "sensor_dataset.xlsx",
       "sensor_dataset_dictionary.csv"
     ],
-    "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); online sensors and production never interpolated; leading days before the first assay stay empty",
+    "values": "lab assays filled by pandas linear interpolate() (example paper, section 2.1); online sensors and production as measured; leading days before the first assay stay empty",
     "signals": 25
   },
   "sensor_catalog": {
@@ -301,7 +300,7 @@
     "interval": "95 % moving-block bootstrap, block 3, inside periods, 1000 repeats, seed 42"
   },
   "feature_importance": {
-    "days": "all days with a measured target; inputs filled by pandas linear interpolate() (default forward direction) as in the example paper, section 2.1; days before the first lab assay and remark-flagged targets dropped",
+    "days": "all days with a measured target; inputs filled by pandas linear interpolate() (default forward direction) as in the example paper, section 2.1; days before the first lab assay dropped",
     "missing_value_source": "Wang et al., Int. J. Hydrogen Energy 68 (2024) 388-397",
     "sensitivity": "rank_measured_only: same composite ranking on the measured-only days",
     "gra": "Deng, xi 0.5, min-max; variables with negative Spearman mirrored first",

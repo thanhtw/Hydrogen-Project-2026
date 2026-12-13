@@ -1,0 +1,11 @@
+﻿Rank,Feature,Source column
+1,COD,AE: Total COD (%)
+2,pH,O: pH
+3,ΔH₂ content,E: ΔH2 conetnt (%)
+4,ΔCH₄ content,H: ΔCH4 conetnt (%)
+5,ΔpH1,Q: ΔpH1_normalization
+6,ΔORP,U: ΔORP
+7,CH₄ content,G: CH4 content (%)
+8,Sugar,AA: Total sugar removal (%)
+9,H₂ content,D: H2 content (%)
+10,ORP,T: ORP (mV)

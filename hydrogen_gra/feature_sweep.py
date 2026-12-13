@@ -11,7 +11,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
 from .core import gra
-from .data import FEATURE_GROUPS, resolve_workbook, dataset_slug
+from .data import COMBINED, resolve_workbook, dataset_slug
 from .data import load_stage_groups
 from .evaluation import score
 from .models import MODEL_NAMES, paper_regressor
@@ -92,7 +92,7 @@ def run_sweep(
         "target": chart_target_name(target),
         "target_key": target,
         "method": "Five regression models, GRA-ranked prefixes from 1 through all marked inputs",
-        "GRA_scope": "Full common retained stage cohort, min-max then mean preprocessing",
+        "GRA_scope": "Training rows only, min-max then mean preprocessing",
         "ranked_feature_names": [chart_feature_name(f) for f in ordered],
         "ranked_feature_keys": ordered,
         "unranked_inputs_appended": [f for f in features if f not in ranking.index],
@@ -104,7 +104,7 @@ def run_sweep(
         "normalized_MSE_definition": "Physical MSE multiplied by the training-fitted target min-max scale squared",
         "scaling": "Feature and target MinMaxScalers fitted separately on training rows for each candidate",
         "selection_warning": "Bold entries are descriptive best prefixes on the reused test set, not independently validated choices",
-        "future_prediction_warning": "Full-series interpolation and GRA precede random split; this is a retrospective paper-style comparison, not leakage-free forecasting",
+        "future_prediction_warning": "Full-series interpolation precedes the random split; this is a retrospective paper-style comparison, not leakage-free forecasting",
         "model_settings_source": "Paper KNN uses 5 neighbors; remaining explicit project settings are not a recovered author configuration",
         "model_parameters": {
             name: paper_regressor(name).get_params() for name in MODEL_NAMES
@@ -131,24 +131,21 @@ def main():
     parser.add_argument("--data", type=Path)
     parser.add_argument("--output", type=Path, default=Path("results/feature_groups"))
     parser.add_argument("--artifacts", type=Path, default=Path(".analysis/feature_groups"))
-    parser.add_argument(
-        "--keep-flagged-labels",
-        action="store_true",
-        help="Keep production values whose remark declares missing data (excluded by default)",
-    )
     args = parser.parse_args()
     try:
         source = resolve_workbook(args.data)
     except FileNotFoundError as error:
         parser.error(str(error))
     print(f"Workbook actually read: {source.resolve()}", flush=True)
-    for dataset in load_stage_groups(source, not args.keep_flagged_labels):
+    for dataset in load_stage_groups(source):
         frame, _, train, test, _ = prepare_group_cohort(dataset)
         slug = dataset_slug(dataset.sheet)
-        for group in FEATURE_GROUPS:
+        for group in (COMBINED,):
             features = dataset.groups[group]
             ranking = gra(
-                frame[features], frame[dataset.target], normalization="minmax_mean"
+                frame.iloc[train][features],
+                frame.iloc[train][dataset.target],
+                normalization="minmax_mean",
             )[0]
             internal = args.artifacts / slug / group
             metadata = run_sweep(

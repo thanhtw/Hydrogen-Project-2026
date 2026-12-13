@@ -38,7 +38,6 @@ def run_pipeline(
     results=Path("results"),
     artifacts=Path(".analysis"),
     steps=STEPS,
-    exclude_flagged=True,
     shade=True,
 ):
     source = resolve_workbook(data)
@@ -48,7 +47,7 @@ def run_pipeline(
         "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source_workbook": str(source.resolve()),
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-        "exclude_flagged_labels": exclude_flagged,
+        "missing_values": "Workbook values as recorded; missing cells filled by within-run linear interpolation (example paper)",
         "steps": {},
         "versions": {
             p: version(p)
@@ -64,7 +63,7 @@ def run_pipeline(
         )
         start = time.perf_counter()
         output = results / "feature_groups"
-        run_groups(source, output, artifacts / "feature_groups", shade, exclude_flagged)
+        run_groups(source, output, artifacts / "feature_groups", shade)
         manifest["steps"]["feature_groups"] = {
             "output": str(output),
             "seconds": round(time.perf_counter() - start, 1),
@@ -80,7 +79,7 @@ def run_pipeline(
         start = time.perf_counter()
         output = results / "coupled_timeseries"
         summaries = run_coupled(
-            source, output, artifacts / "coupled_timeseries", exclude_flagged
+            source, output, artifacts / "coupled_timeseries"
         )
         manifest["steps"]["coupled"] = {
             "output": str(output),
@@ -99,7 +98,7 @@ def run_pipeline(
         )
         start = time.perf_counter()
         output = results / "sensor_design"
-        run_sensor_design(source, output, exclude_flagged)
+        run_sensor_design(source, output)
         manifest["steps"]["sensor_design"] = {
             "output": str(output),
             "seconds": round(time.perf_counter() - start, 1),
@@ -147,11 +146,6 @@ def main():
         help="Run only the named step(s); default runs all three",
     )
     parser.add_argument(
-        "--keep-flagged-labels",
-        action="store_true",
-        help="Keep production values whose remark declares missing data (excluded by default)",
-    )
-    parser.add_argument(
         "--no-shading",
         action="store_true",
         help="Omit descriptive green bands from feature-group variable scatter plots",
@@ -166,7 +160,6 @@ def main():
         args.results,
         args.artifacts,
         args.only,
-        not args.keep_flagged_labels,
         not args.no_shading,
     )
 
