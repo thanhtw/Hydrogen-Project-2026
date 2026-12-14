@@ -1,4 +1,7 @@
-"""Read stage targets, the marked Feature / UseFeature groups and their de-duplicated union (Combined) from Excel."""
+"""Read stage targets and the Combined input set from Excel.
+
+Combined = every input column marked in workbook row 1, without exact
+re-encodings of another input (|r| > 0.999)."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -7,11 +10,11 @@ import numpy as np
 import pandas as pd
 import openpyxl
 
-FEATURE_GROUPS = ("Feature", "UseFeature")  # groups marked in workbook row 1
-# One candidate set = union of the marked groups without exact re-encodings
-# (e.g. Residual COD = 100 - COD removal, ΔpH2_normalization = pH - reference).
+# Row-1 markers that the workbook uses for input columns (case-insensitive).
+INPUT_MARKERS = ("feature", "usefeature")
+# The single input set of the project: all marked inputs without exact
+# re-encodings (e.g. Residual COD = 100 - COD removal, ΔpH2 = pH - reference).
 COMBINED = "Combined"
-ANALYSIS_GROUPS = (*FEATURE_GROUPS, COMBINED)
 DUPLICATE_R = 0.999
 # Data-v2 holds the lab-scale run (identical to Data.xlsx) and the pilot run.
 DEFAULT_DATA = Path("Data/Data-v2.xlsx")
@@ -30,11 +33,11 @@ def _derived(key):
     return key.split(": ", 1)[1].startswith(("Residual", "ΔpH2"))
 
 
-def combined_group(frame, groups):
-    """Union of the marked groups minus exact duplicates (|r| > DUPLICATE_R on
-    rows where both are recorded). The direct measurement is kept (pH over
-    ΔpH2, removal % over residual %). Returns (columns, dropped records)."""
-    union = sorted({c for g in FEATURE_GROUPS for c in groups[g]}, key=_column_index)
+def combined_group(frame, columns):
+    """Marked input columns minus exact duplicates (|r| > DUPLICATE_R on rows
+    where both are recorded). The direct measurement is kept (pH over ΔpH2,
+    removal % over residual %). Returns (columns, dropped records)."""
+    union = sorted(set(columns), key=_column_index)
     kept, dropped = [], []
     for column in sorted(union, key=lambda c: (_derived(c), _column_index(c))):
         twin = None
@@ -57,9 +60,14 @@ class StageData:
     sheet: str
     stage: int
     frame: pd.DataFrame
-    groups: dict[str, list[str]]
+    features: list[str]  # the Combined input set
     target: str
     source_target: str
+    marked: list[str]  # every marked input column, before de-duplication
+
+    @property
+    def groups(self):
+        return {COMBINED: self.features}
 
 
 def resolve_workbook(requested=None):
@@ -117,29 +125,24 @@ def infer_stage(sheet):
 def load_stage_groups(path):
     """Use row-1 markers, row-2 names and original cultivation-time row order.
 
-    Inputs belong only to the group marked in the workbook. Values are read as
+    Every column with an input marker is a candidate input. Values are read as
     recorded; operator remarks are not used to change or drop any value.
     Missing cells stay missing here and are filled by the paper's
     preprocessing step (``preprocessing.fill_missing``).
     """
     workbook = openpyxl.load_workbook(path, data_only=True)
     datasets = []
-    marker_names = {group.casefold(): group for group in FEATURE_GROUPS}
     for sheet in workbook:
         stage = infer_stage(sheet.title)
-        marked = {group: [] for group in FEATURE_GROUPS}
-        labels = []
+        columns, labels = [], []
         for cell in sheet[1]:
             marker = str(cell.value).strip().casefold()
-            if marker in marker_names:
-                marked[marker_names[marker]].append(cell.column)
+            if marker in INPUT_MARKERS:
+                columns.append(cell.column)
             elif marker == "label":
                 labels.append(cell.column)
-        if len(labels) != 1 or any(not columns for columns in marked.values()):
-            raise ValueError(
-                f"{sheet.title}: need one Label and nonempty Feature and UseFeature groups"
-            )
-        columns = sorted({c for group in marked.values() for c in group})
+        if len(labels) != 1 or not columns:
+            raise ValueError(f"{sheet.title}: need one Label column and marked input columns")
         keys = {
             c: f"{openpyxl.utils.get_column_letter(c)}: {corrected_header(stage, sheet.cell(2, c).value)}"
             for c in columns
@@ -181,17 +184,18 @@ def load_stage_groups(path):
         frame.attrs["header_corrections"] = corrections
         if frame[target].notna().sum() == 0:
             raise ValueError(f"{sheet.title}: no numeric production-rate target values")
-        groups = {group: [keys[c] for c in marked[group]] for group in FEATURE_GROUPS}
-        groups[COMBINED], duplicates = combined_group(frame, groups)
+        marked = [keys[c] for c in columns]
+        features, duplicates = combined_group(frame, marked)
         frame.attrs["combined_duplicates"] = duplicates
         datasets.append(
             StageData(
                 sheet.title,
                 stage,
                 frame,
-                groups,
+                features,
                 target,
                 str(sheet.cell(2, labels[0]).value),
+                marked,
             )
         )
     return datasets

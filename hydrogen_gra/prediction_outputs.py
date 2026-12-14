@@ -84,7 +84,7 @@ def prediction_scatter(actual, predictions, test, summary, target, folder):
     fig.text(
         0.08,
         -0.025,
-        "All marked inputs; random test observations. Scores use uncalibrated predictions; units L/L/d.",
+        "All Combined inputs; random test observations. Scores use uncalibrated predictions; units L/L/d.",
         fontsize=8,
     )
     save(fig, folder, summary["model"] + "_predicted_vs_measured")
@@ -122,7 +122,7 @@ def r2_bar(summaries, target, folder):
     fig.text(
         0.08,
         -0.025,
-        "All marked inputs; identical random test observations. Negative R² values are retained.",
+        "All Combined inputs; identical random test observations. Negative R² values are retained.",
         fontsize=8,
     )
     save(fig, folder, "r2_model_comparison")

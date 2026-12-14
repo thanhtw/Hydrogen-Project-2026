@@ -2,7 +2,7 @@
 
 Wang et al. (IJHE 2024, §2.1) fill data lost to manual recording or machine
 failures with pandas linear ``interpolate()``. This module is the single place
-where the feature-group step does that, for every missing cell alike: inputs
+where the feature-analysis step does that, for every missing cell alike: inputs
 and the production Label. Values present in the workbook are never changed.
 """
 
@@ -50,7 +50,7 @@ def interpolate_features(frame, features, label=None):
 
 
 def prepare_group_cohort(dataset, groups=None):
-    """Same retained observations and seeded split for every input group."""
+    """Retained observations (after interpolation) and the seeded 80/20 split."""
     groups = groups or dataset.groups
     columns = list(dict.fromkeys(c for features in groups.values() for c in features))
     prepared, audit = interpolate_features(dataset.frame, columns, dataset.target)

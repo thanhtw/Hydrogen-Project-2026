@@ -10,7 +10,7 @@ from hydrogen_gra.coupled_evaluation import evaluate_coupled
 def dataset():
     path = "Data/Data.xlsx"
     pair, first, second = stage_pairs(path)[0]
-    return build_coupled(path, pair, first, second, "UseFeature"), first, second
+    return build_coupled(path, pair, first, second, "Combined"), first, second
 
 
 def test_exact_alignment_and_future_separation():
@@ -32,7 +32,7 @@ def test_exact_alignment_and_future_separation():
 def test_daily_changes_are_not_carried_forward():
     _, first, _ = dataset()
     prepared, _, definitions, _ = causal_measurements(
-        "Data/Data.xlsx", first, "UseFeature", 1
+        "Data/Data.xlsx", first, "Combined", 1
     )
     assert np.isnan(prepared["S1 ΔORP"].iloc[0])
     definition = next(d for d in definitions if d["variable"] == "S1 ΔORP")
@@ -62,7 +62,7 @@ def test_future_measurements_cannot_change_earlier_inputs(monkeypatch):
     _, first, _ = dataset()
     original = module.raw_measurements
     before, _, _, _ = module.causal_measurements(
-        "Data/Data.xlsx", first, "UseFeature", 1
+        "Data/Data.xlsx", first, "Combined", 1
     )
 
     def modified(path, stage):
@@ -75,7 +75,7 @@ def test_future_measurements_cannot_change_earlier_inputs(monkeypatch):
 
     monkeypatch.setattr(module, "raw_measurements", modified)
     after, _, _, _ = module.causal_measurements(
-        "Data/Data.xlsx", first, "UseFeature", 1
+        "Data/Data.xlsx", first, "Combined", 1
     )
     pd.testing.assert_frame_equal(before.iloc[:41], after.iloc[:41])
 

@@ -149,8 +149,8 @@ def test_pilot_uses_official_run_and_corrected_headers():
 
     first = next(d for d in load_stage_groups(V2) if d.sheet == "Pilot scale_1st stage")
     # Stage-1 gas columns are hydrogen (template reused 'CH4' headers).
-    assert any("H2 conetnt" in k for k in first.groups["Feature"])
-    assert not any("CH4" in k for k in first.groups["Feature"] + first.groups["UseFeature"])
+    assert any("H2 conetnt" in k for k in first.features)
+    assert not any("CH4" in k for k in first.marked)
     assert first.frame.attrs["header_corrections"]
     t, _, sheets = sd.daily_table(V2, cfg=sd.PILOT)
     # The failed 5-day start (run 0) is dropped; days 0-28 of the official run remain.

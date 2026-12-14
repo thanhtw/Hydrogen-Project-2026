@@ -1,4 +1,4 @@
-"""Run the stage × Feature/UseFeature feature-group analysis and individual figures."""
+"""Run the feature analysis (Combined input set) per scale and stage."""
 
 from .group_workflow import main
 

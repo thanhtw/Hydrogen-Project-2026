@@ -2,15 +2,17 @@
 
 Analysis of two-stage (H₂ → CH₄) anaerobic digestion runs in `Data/Data-v2.xlsx`, at lab scale (2 L + 2 L, 81 days) and pilot scale (60 L + 550 L, 29 days).
 
-**Results and interpretation: [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)** (Vietnamese: [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md)). It is organised as:
+**Results and interpretation: [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)** (Vietnamese: [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md)), written as a research paper:
 
-1. **Feature analysis:** which inputs explain hydrogen (HPR) and methane (MPR) production, and why one Combined input set replaces the separate `Feature` / `UseFeature` groups;
-2. **Sensor design:** which signals and operating values go with high production, and which sensor to integrate first;
-3. a short **next-day methane forecast**.
+1. **Data:** the runs and the **Combined** input set, with every input described per stage (meaning, unit, sensor, statistics);
+2. **Feature ranking:** GRA and SHAP of the Combined inputs for hydrogen (HPR) and methane (MPR) production;
+3. **Machine learning:** five models (SVM, DT, RF, XGBoost, KNN) on a random split, shuffled and time-ordered cross-validation, and the number of inputs needed;
+4. **Time series:** next-day methane forecast with stage-1 information;
+5. **Sensor design**, and a discussion of what each analysis means for the production process.
 
 Patent notes (Vietnamese): [PATENT_GRA_SHAP_VI.md](PATENT_GRA_SHAP_VI.md).
 
-**Presentation:** [presentation/Hydrogen_Project_EN.pptx](presentation/Hydrogen_Project_EN.pptx) and [Hydrogen_Project_VI.pptx](presentation/Hydrogen_Project_VI.pptx) (17 slides: motivation, method, results, findings). Rebuild with `presentation/build_deck.js`, which needs Node with `pptxgenjs`, `react-icons`, `react`, `react-dom` and `sharp`.
+**Presentation:** [presentation/Hydrogen_Project_EN.pptx](presentation/Hydrogen_Project_EN.pptx) and [Hydrogen_Project_VI.pptx](presentation/Hydrogen_Project_VI.pptx) (motivation, data and Combined inputs, method, feature ranking, machine learning, time series, sensor design, contribution to the process). Rebuild with `presentation/build_deck.js`, which needs Node with `pptxgenjs`, `react-icons`, `react`, `react-dom` and `sharp`.
 
 ## Run everything
 
@@ -25,11 +27,11 @@ The pipeline reads the workbook once and runs three steps. It overwrites their r
 
 | Step | Output | Report section |
 |---|---|---|
-| 1. Feature analysis | `results/feature_groups/<scale>/<stage>/`: `feature_set_comparison.csv/.png`, `delta_contribution.csv/.png` (level vs Δ inputs) and `Combined/` (GRA, SHAP, scatters, five-model prefix sweep, prediction charts) | Part 1 |
-| 2. Coupled time series | `results/coupled_timeseries/lab_scale/Combined/` (the pilot is too short: `pilot_scale/Combined/not_run.json`) | Part 3 |
-| 3. Sensor design | `results/sensor_design/<scale>/` and `scale_comparison/` | Part 2 |
+| 1. Feature analysis | `results/feature_groups/<scale>/<stage>/`: `cross_validation.csv/.png` (five models), `delta_contribution.csv/.png` (level vs Δ inputs) and `Combined/` (`combined_features.csv` input table, GRA, SHAP, `gra_vs_shap.png`, scatters, five-model prefix sweep, prediction charts) | §2.2, §4.1–4.3 |
+| 2. Coupled time series | `results/coupled_timeseries/lab_scale/Combined/` (the pilot is too short: `pilot_scale/Combined/not_run.json`) | §4.4 |
+| 3. Sensor design | `results/sensor_design/<scale>/` and `scale_comparison/` | §4.5 |
 
-Current output: feature analysis 95 PNG + 44 CSV, coupled 25 PNG + 18 CSV, sensor design 39 PNG + 33 CSV + 2 XLSX. Internal models and provenance go to `.analysis/`, which git ignores.
+Current output: feature analysis 99 PNG + 48 CSV, coupled 25 PNG + 18 CSV, sensor design 39 PNG + 33 CSV + 2 XLSX. Internal models and provenance go to `.analysis/`, which git ignores.
 
 Options:
 
@@ -45,11 +47,11 @@ Each step can also run alone: `python -m hydrogen_gra` (feature analysis), `pyth
 ## Workbook conventions
 
 - **Sheets:** `Lab scale…` / `Pilot scale…` sheets are grouped by scale. A workbook with unprefixed `1st stage` / `2nd stage` sheets is treated as lab scale.
-- **Header rows:** row 1 marks `Feature`, `UseFeature` and `Label`; row 2 holds names and units.
+- **Header rows:** row 1 marks the input columns and the `Label` column; row 2 holds names and units.
 - **Response:** hydrogen production rate in stage 1, methane production rate in stage 2 (L/L/d).
 - **Runs:** a reset of the cultivation day starts a new run, and runs are never joined.
 - **Pilot headers:** the pilot stage-1 gas headers `CH4 conetnt` / `Methane production rate` are read as H₂ (`header_corrections` in `analysis.json`).
-- **Combined input set:** the union of `Feature` and `UseFeature` without exact re-encodings (|r| > 0.999). It keeps pH over ΔpH2_normalization and removal % over residual %, and records the dropped columns.
+- **Combined input set:** every marked input column without exact re-encodings (|r| > 0.999). It keeps pH over ΔpH2_normalization and removal % over residual %, and records the dropped columns.
 
 **Missing data** are handled in one place, [preprocessing.py](hydrogen_gra/preprocessing.py), as in the example paper (Wang et al., IJHE 2024, §2.1):
 
@@ -64,9 +66,10 @@ Recorded values are never changed. Operator remarks are not used to flag or drop
 | Module | Responsibility |
 |---|---|
 | `pipeline.py` | One-command run of all steps and the manifest |
-| `data.py` | Workbook selection, scale/stage/target, header correction, marked groups and the Combined set |
+| `data.py` | Workbook selection, scale/stage/target, header correction and the Combined input set |
 | `preprocessing.py` | Missing-value step (within-run linear interpolation), common cohort and seeded 80/20 split |
-| `feature_sets.py` | Feature vs UseFeature vs Combined: repeated and time-ordered 5-fold CV |
+| `feature_table.py` | Description, statistics and GRA/SHAP/r ranking of every Combined input; GRA-vs-SHAP chart |
+| `cross_validation.py` | Five models on all Combined inputs: repeated and time-ordered 5-fold CV |
 | `delta_contribution.py` | Level vs daily-change (Δ) inputs, for production and its daily change |
 | `core.py`, `group_workflow.py`, `group_plots.py` | GRA (training rows), RF SHAP, variable scatters, feature-analysis CLI |
 | `models.py`, `feature_sweep.py`, `sweep_plots.py`, `sweep_exports.py`, `prediction_outputs.py` | Five-model prefix sweep, tables, curves and prediction charts |

@@ -7,7 +7,7 @@ from sklearn.impute import SimpleImputer
 
 
 def load_datasets(path):
-    """Use explicit Feature/Label markers; preserve worksheet acquisition order."""
+    """Historical loader (not run by the pipeline); preserve worksheet order."""
     workbook = openpyxl.load_workbook(path, data_only=True)
     datasets = {}
     for sheet in workbook:

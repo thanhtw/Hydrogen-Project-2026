@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import openpyxl
 import pandas as pd
-from hydrogen_gra.data import load_stage_groups, resolve_workbook, FEATURE_GROUPS
+from hydrogen_gra.data import load_stage_groups, resolve_workbook, INPUT_MARKERS
 from hydrogen_gra.group_workflow import prepare_stage, fit_group
 
 
@@ -42,19 +42,20 @@ class GroupAnalysisTests(unittest.TestCase):
                 )
         workbook.save(path)
 
-    def test_markers_define_disjoint_groups_and_explicit_targets(self):
+    def test_markers_define_combined_inputs_and_explicit_targets(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "Data.xlsx"
             self.create_workbook(path)
             stages = load_stage_groups(path)
         self.assertEqual(len(stages), 2)
         for data in stages:
-            self.assertEqual(data.groups["Feature"], ["B: pH"])
-            self.assertEqual(data.groups["UseFeature"], ["C: ΔpH1", "D: Total COD (%)"])
+            self.assertEqual(data.marked, ["B: pH", "C: ΔpH1", "D: Total COD (%)"])
+            # pH and COD are exactly collinear in this synthetic sheet (r = 1),
+            # so Combined keeps one of them.
+            self.assertEqual(data.features, ["B: pH", "C: ΔpH1"])
+            self.assertEqual(data.groups, {"Combined": data.features})
             self.assertNotIn("F: VSS", data.frame)
-            self.assertNotIn(
-                data.target, data.groups["Feature"] + data.groups["UseFeature"]
-            )
+            self.assertNotIn(data.target, data.features)
             self.assertIn("Hydrogen" if data.stage == 1 else "Methane", data.target)
             self.assertEqual(data.source_target, "Wrong source description")
 
@@ -68,7 +69,7 @@ class GroupAnalysisTests(unittest.TestCase):
         self.assertEqual(audit["excluded_unresolved_excel_rows"], [3])
         self.assertEqual(frame.excel_row.tolist(), observed.excel_row.tolist())
         self.assertFalse(
-            frame[data.groups["Feature"] + data.groups["UseFeature"]].isna().any().any()
+            frame[data.features].isna().any().any()
         )
         self.assertEqual(set(train) & set(test), set())
         self.assertEqual(set(train) | set(test), set(range(len(frame))))
@@ -91,25 +92,20 @@ class GroupAnalysisTests(unittest.TestCase):
         )
         self.assertLess(diagnostic["maximum_SHAP_reconstruction_error"], 1e-6)
 
-    def test_real_workbook_groups_match_actual_header_markers(self):
+    def test_real_workbook_inputs_match_actual_header_markers(self):
         path = resolve_workbook()
         workbook = openpyxl.load_workbook(path, data_only=True)
         stages = load_stage_groups(path)
         self.assertEqual({data.stage for data in stages}, {1, 2})
         for data in stages:
             sheet = workbook[data.sheet]
-            for group in FEATURE_GROUPS:
-                expected = [
-                    c.column_letter
-                    for c in sheet[1]
-                    if str(c.value).strip().casefold() == group.casefold()
-                ]
-                self.assertEqual(
-                    [f.split(":")[0] for f in data.groups[group]], expected
-                )
-            self.assertFalse(
-                set(data.groups["Feature"]) & set(data.groups["UseFeature"])
-            )
+            expected = [
+                c.column_letter
+                for c in sheet[1]
+                if str(c.value).strip().casefold() in INPUT_MARKERS
+            ]
+            self.assertEqual([f.split(":")[0] for f in data.marked], expected)
+            self.assertTrue(set(data.features) <= set(data.marked))
 
     def test_remarks_do_not_change_values_and_missing_cells_are_interpolated(self):
         with TemporaryDirectory() as folder:
@@ -153,25 +149,32 @@ class GroupAnalysisTests(unittest.TestCase):
             "D: Total COD (%)": 3 * x,
             "E: ΔORP": np.cos(x),
         })
-        groups = {"Feature": ["A: pH", "B: Residual COD (%)"],
-                  "UseFeature": ["C: ΔpH2_normalization", "D: Total COD (%)", "E: ΔORP"]}
-        kept, dropped = combined_group(frame, groups)
+        kept, dropped = combined_group(frame, list(frame.columns))
         self.assertEqual(kept, ["A: pH", "D: Total COD (%)", "E: ΔORP"])
         self.assertEqual({d["dropped"] for d in dropped},
                          {"B: Residual COD (%)", "C: ΔpH2_normalization"})
 
-    def test_workbook_combined_set_and_set_comparison(self):
-        from hydrogen_gra.feature_sets import compare_sets
+    def test_workbook_combined_set_and_cross_validation(self):
+        from hydrogen_gra.cross_validation import cross_validate
         data = load_stage_groups(resolve_workbook("Data/Data-v2.xlsx"))[0]
-        combined = data.groups["Combined"]
+        combined = data.features
         self.assertIn("K: pH", combined)
         self.assertFalse(any(": Residual" in c for c in combined))
         self.assertEqual(len(combined), 9)
         frame = prepare_stage(data)[0]
-        small = {g: data.groups[g][:2] for g in ("Feature", "UseFeature", "Combined")}
-        table = compare_sets(frame, small, data.target)
-        self.assertEqual(len(table), 15)
+        table = cross_validate(frame, combined[:2], data.target)
+        self.assertEqual(len(table), 5)
         self.assertTrue(table.CV_R2_mean.between(-10, 1).all())
+
+    def test_feature_descriptions(self):
+        from hydrogen_gra.feature_table import describe
+        d = describe("M: ΔpH1_normalization")
+        self.assertEqual(d["kind"], "Daily change (Δ)")
+        self.assertIn("× 100", d["meaning"])
+        d = describe("AA: Total COD (%)")
+        self.assertEqual((d["kind"], d["unit"]), ("Level", "%"))
+        self.assertIn("Lab assay", d["measurement"])
+        self.assertIn("Gas analyser", describe("D: H2 conetnt (%)")["measurement"])
 
     def test_daily_change_stays_within_runs_and_consecutive_days(self):
         from hydrogen_gra.delta_contribution import daily_change, is_delta, own_gas

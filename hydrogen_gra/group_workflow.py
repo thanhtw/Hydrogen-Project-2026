@@ -1,5 +1,5 @@
-"""Feature analysis per stage: Feature/UseFeature/Combined comparison, then
-GRA, SHAP and model sweeps for the Combined input set, one chart per file."""
+"""Feature analysis per stage on the Combined input set: feature table,
+GRA, SHAP, cross-validation, level-vs-Δ check and model sweeps, one chart per file."""
 
 import argparse
 import hashlib
@@ -33,7 +33,8 @@ from .evaluation import score
 from .names import feature_name, dataset_name, chart_feature_name
 from .group_plots import ranking_chart, shap_chart, variable_chart, target_name
 from .feature_sweep import run_sweep
-from .feature_sets import export_comparison
+from .cross_validation import export_cross_validation
+from .feature_table import export_feature_table
 from .delta_contribution import export_delta_contribution
 
 
@@ -86,11 +87,11 @@ def export_gra_sensitivity(frame, features, target, folder, train):
     """Write both GRA normalizations side by side (training rows)."""
     rows = frame.iloc[train]
     table, diagnostics = gra_sensitivity(rows[features], rows[target])
-    table = table.rename(index=chart_feature_name)
-    table.index.name = "Feature"
+    named = table.rename(index=chart_feature_name)
+    named.index.name = "Input"
     Path(folder).mkdir(parents=True, exist_ok=True)
-    table.to_csv(Path(folder) / "gra_sensitivity.csv", encoding="utf-8-sig")
-    return diagnostics
+    named.to_csv(Path(folder) / "gra_sensitivity.csv", encoding="utf-8-sig")
+    return table, diagnostics
 
 
 def run_groups(data, output, artifacts, shade=True):
@@ -100,16 +101,16 @@ def run_groups(data, output, artifacts, shade=True):
     for dataset in datasets:
         frame, observed, train, test, missing = prepare_stage(dataset)
         slug = dataset_slug(dataset.sheet)
-        comparison = export_comparison(
-            frame, dataset.groups, dataset.target, Path(output) / slug,
-            dataset_name(dataset.sheet) + " | input sets compared",
+        features = dataset.features
+        validation = export_cross_validation(
+            frame, features, dataset.target, Path(output) / slug,
+            dataset_name(dataset.sheet) + " | five models, all Combined inputs",
         )
-        comparison["delta_contribution"] = export_delta_contribution(
+        validation["delta_contribution"] = export_delta_contribution(
             frame, dataset.groups[COMBINED], dataset.target, dataset.stage,
             Path(output) / slug, dataset_name(dataset.sheet) + " | level vs daily-change inputs",
         )
         for group in (COMBINED,):
-            features = dataset.groups[group]
             folder = Path(output) / slug / group
             internal = Path(artifacts) / slug / group
             internal.mkdir(parents=True, exist_ok=True)
@@ -118,8 +119,12 @@ def run_groups(data, output, artifacts, shade=True):
                 frame, features, dataset.target, train, test
             )
             excluded = [f for f in features if f not in ranking.index]
-            sensitivity = export_gra_sensitivity(
+            sensitivity_table, sensitivity = export_gra_sensitivity(
                 frame, features, dataset.target, folder, train
+            )
+            feature_summary = export_feature_table(
+                frame, observed, features, dataset.target, ranking,
+                sensitivity_table, values, folder, title,
             )
             ranking_chart(ranking, folder, title, dataset.target, excluded)
             shap_chart(
@@ -178,9 +183,10 @@ def run_groups(data, output, artifacts, shade=True):
                 ],
                 "GRA_method": "Min-max followed by per-sequence mean division; xi=0.5; global difference extrema within this group",
                 "GRA_scope": "Training rows only (orders the prefixes that the test rows score)",
-                "marked_groups": {g: [feature_name(f) for f in dataset.groups[g]] for g in ("Feature", "UseFeature")},
+                "marked_input_columns": [feature_name(f) for f in dataset.marked],
                 "combined_duplicates_dropped": dataset.frame.attrs.get("combined_duplicates", []),
-                "input_set_comparison": comparison,
+                "cross_validation": validation,
+                "feature_table": feature_summary,
                 "GRA_sensitivity": {
                     "file": "gra_sensitivity.csv",
                     "ranking_used_for_prefixes": "minmax_mean",
@@ -190,7 +196,7 @@ def run_groups(data, output, artifacts, shade=True):
                 "shared_cohort_excel_rows": frame.excel_row.astype(int).tolist(),
                 "training_excel_rows": frame.iloc[train].excel_row.astype(int).tolist(),
                 "test_excel_rows": frame.iloc[test].excel_row.astype(int).tolist(),
-                "SHAP_model": "RandomForestRegressor, 100 trees, seed 42, all inputs in this group",
+                "SHAP_model": "RandomForestRegressor, 100 trees, seed 42, all Combined inputs",
                 "SHAP_scope": "All common retained observations; model fitted on shared random 80% training rows",
                 "SHAP_units": "L/L/d; inverse target scaling applied and reconstruction verified",
                 "model_scaling_scope": "MinMaxScaler fitted on random training rows only",

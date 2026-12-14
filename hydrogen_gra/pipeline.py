@@ -3,7 +3,7 @@
     python -m hydrogen_gra.pipeline
 
 Outputs (defaults):
-    results/feature_groups/       scale × stage × Feature/UseFeature GRA, SHAP, model sweeps
+    results/feature_groups/       scale × stage: Combined feature table, GRA, SHAP, CV, model sweeps
     results/coupled_timeseries/   next-day Methane forecasting with upstream inputs
     results/sensor_design/        per scale: monitoring dataset, soft sensors, good ranges,
                                   operating changes, sensor priority; lab-vs-pilot comparison

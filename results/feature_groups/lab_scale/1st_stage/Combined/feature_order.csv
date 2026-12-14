@@ -1,8 +1,8 @@
 ﻿Rank,Feature,Source column
 1,H₂ content,D: H2 conetnt (%)
 2,pH,K: pH
-3,Sugar,W: Total sugar removal (%)
-4,COD,AA: Total COD (%)
+3,Sugar removal,W: Total sugar removal (%)
+4,COD removal,AA: Total COD (%)
 5,ΔH₂ content,E: ΔH2 conetnt (%)
 6,ΔpH1,M: ΔpH1_normalization
 7,ΔORP,Q: ΔORP

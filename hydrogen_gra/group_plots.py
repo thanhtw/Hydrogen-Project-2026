@@ -1,4 +1,4 @@
-"""One chart per image: group-specific GRA, SHAP and observed scatter plots."""
+"""One chart per image: GRA, SHAP and observed scatter plots of the Combined inputs."""
 
 from pathlib import Path
 import textwrap
@@ -91,7 +91,7 @@ def shap_chart(values, data, features, folder, title, target):
     fig.text(
         0.05,
         -0.045,
-        "Explains all retained observations; RF fitted on the same seeded 80% subset for both input groups.",
+        "Explains all retained observations; RF fitted on the seeded 80% training subset (Combined inputs).",
         fontsize=8,
     )
     save_figure(fig, folder, "shap_beeswarm")

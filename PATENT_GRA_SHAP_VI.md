@@ -120,4 +120,4 @@ Nên giữ, với vai trò hỗ trợ:
 
 ## Tài liệu liên quan
 
-- [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) / [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md): phân tích đặc trưng (GRA, SHAP, so sánh Feature/UseFeature/Combined), thiết kế cảm biến và dự báo CH₄ ngày hôm sau (tiếng Việt / tiếng Anh).
+- [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) / [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md): tập đầu vào Combined, xếp hạng đặc trưng (GRA, SHAP), mô hình học máy, thiết kế cảm biến và dự báo CH₄ ngày hôm sau (tiếng Việt / tiếng Anh).

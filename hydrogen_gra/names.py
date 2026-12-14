@@ -56,10 +56,10 @@ def chart_feature_name(key):
         "ΔpH2": "ΔpH2",
         "ΔORP": "ΔORP",
         "ORP (mV)": "ORP",
-        "Total COD (%)": "COD",
+        "Total COD (%)": "COD removal",
         "Residual COD (%)": "Residual COD",
         "Residual total sugar (%)": "Residual sugar",
-        "Total sugar removal (%)": "Sugar",
+        "Total sugar removal (%)": "Sugar removal",
     }
     if raw in aliases:
         return aliases[raw]
