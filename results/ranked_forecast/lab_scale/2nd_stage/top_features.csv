@@ -1,0 +1,6 @@
+﻿rank,feature,source_column
+1,ORP,T: ORP (mV)
+2,COD removal,AE: Total COD (%)
+3,ΔORP,U: ΔORP
+4,H₂ content,D: H2 content (%)
+5,pH,O: pH

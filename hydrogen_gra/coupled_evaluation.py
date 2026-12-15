@@ -105,7 +105,7 @@ def evaluate_coupled(
 
     grid = []
     for configuration in CONFIGURATIONS:
-        lag_options = delays if configuration.startswith("stage2_") else (0,)
+        lag_options = delays if configuration.startswith(("stage2_", "s1_")) else (0,)
         for history in histories:
             for delay in lag_options:
                 grid.append((configuration, history, delay, np.nan))

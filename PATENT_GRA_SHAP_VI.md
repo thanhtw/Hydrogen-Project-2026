@@ -32,12 +32,12 @@ Những gì cần đưa ra vì vậy là: **cảm biến nào, đặt ở đâu,
 
 ## 3. Vì sao GRA không phù hợp làm bằng chứng
 
-GRA xếp hạng mức độ "giống nhau về hình dạng" giữa chuỗi số liệu của một biến và chuỗi sản lượng. Trong dự án này nó có các hạn chế đã được kiểm tra (xem [ANALYSIS_REPORT_VI.md §1.3](ANALYSIS_REPORT_VI.md#13-biến-nào-quan-trọng-combined-phòng-thí-nghiệm)):
+GRA xếp hạng mức độ "giống nhau về hình dạng" giữa chuỗi số liệu của một biến và chuỗi sản lượng. Trong dự án này nó có các hạn chế đã được kiểm tra (xem [ANALYSIS_REPORT_VI.md §4](ANALYSIS_REPORT_VI.md#4-q1-xếp-hạng-mức-quan-trọng-của-đặc-trưng)):
 
 - **Không cho biết chiều tác động.** GRA không phân biệt tăng hay giảm. Ở giai đoạn 2, ORP có tương quan mạnh với sản lượng CH₄ (r = −0,75) và là biến quan trọng nhất theo SHAP, nhưng GRA xếp nó cuối cùng (10/10). Một sáng chế cần biết nên **tăng hay giảm** một biến, nên thứ hạng không có dấu là không đủ.
 - **Không cho khoảng giá trị.** GRA chỉ cho thứ hạng, không cho "giữ ORP dưới bao nhiêu mV". Khoảng giá trị mới là nội dung có thể bảo hộ.
 - **Thứ hạng phụ thuộc vào cách tiền xử lý.** Chỉ cần đổi cách chuẩn hóa (min–max + chia trung bình so với chỉ min–max):
-  - Giai đoạn 1 và 2 (tập Combined): độ đồng thuận xếp hạng giữa hai cách chỉ **0,60** và **0,53**.
+  - Giai đoạn 1 và 2 (PTN): độ đồng thuận xếp hạng giữa hai cách chỉ **0,60** và **0,53**.
   - Giai đoạn 2: tất cả điểm GRA nằm trong khoảng 0,955–0,992 (chênh lệch **0,037**). Thứ tự được quyết định bởi vài phần nghìn.
 
   Một kết luận đổi khi đổi cách tính sẽ dễ bị phản bác khi thẩm định.
@@ -67,7 +67,7 @@ Các phân tích trong [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) gần vớ
 | Giữ biến nào, theo chiều nào? | **B. Liên hệ trong từng giai đoạn vận hành** (đã loại xu hướng thời gian, có khoảng tin cậy bootstrap) | Giai đoạn 1: ORP âm hơn đi cùng H₂ cao hơn (ρ = −0,40); nước vào giàu đường/COD hơn đi cùng H₂ cao hơn (ρ = +0,39 / +0,28). Giai đoạn 2: ORP âm hơn đi cùng CH₄ cao hơn nhưng yếu (ρ = −0,24). Ở pilot, pH (cả hai giai đoạn) và sinh khối VSS giai đoạn 1 mới là tín hiệu rõ nhất; chỉ có liên hệ S2 Sugar removal ↔ MPR có ý nghĩa ở cả hai quy mô. |
 | Điều kiện vận hành nào tốt nhất? | **C. So sánh trước/sau mỗi thay đổi vận hành** | H₂ cao nhất ở 60 % rỉ đường, pH ≈ 6 (8,6 L/L/d). Có dấu hiệu đánh đổi: CH₄ cao nhất đúng lúc H₂ giảm mạnh. |
 
-Tất cả kết quả trên vẫn chỉ là **giả thuyết**: mỗi quy mô (phòng thí nghiệm 2 L + 2 L, pilot 60 L + 550 L) chỉ có một lần chạy, và nhiều kết quả của phòng thí nghiệm **không lặp lại** ở pilot (xem [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md#26-quy-mô-phòng-thí-nghiệm-và-quy-mô-pilot)). Bằng chứng mạnh nhất cho sáng chế sẽ là **một lần chạy xác nhận** theo các giả thuyết H1–H9 trong [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md#4-giả-thuyết-cho-lần-chạy-tiếp-theo), ví dụ:
+Tất cả kết quả trên vẫn chỉ là **giả thuyết**: mỗi quy mô (phòng thí nghiệm 2 L + 2 L, pilot 60 L + 550 L) chỉ có một lần chạy, và nhiều kết quả của phòng thí nghiệm **không lặp lại** ở pilot (xem [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md#8-thiết-kế-cảm-biến)). Bằng chứng mạnh nhất cho sáng chế sẽ là **một lần chạy xác nhận** theo các giả thuyết H1–H8 trong [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md#10-giả-thuyết-cho-lần-chạy-tới), ví dụ:
 
 - lắp cảm biến tải hữu cơ online giữa hai bể và so sánh với vận hành thông thường;
 - xen kẽ các khối pH 6,0 và 5,5 mà không thay đổi thiết bị.
@@ -116,8 +116,8 @@ Nên giữ, với vai trò hỗ trợ:
 - GRA và SHAP: **không cần** cho claims, **không đủ** làm bằng chứng hiệu quả, nhưng **hữu ích để xếp hạng biến và chọn cảm biến tích hợp trước** (phần D).
 - Kết quả: cảm biến mới cần tích hợp trước là thiết bị phân tích COD/đường giữa hai bể, ở cả quy mô phòng thí nghiệm và pilot. Thiết bị ở nguồn cấp (phòng thí nghiệm) và cảm biến sinh khối VSS giai đoạn 1 (pilot) là ứng viên tiếp theo. Trong các cảm biến đã có, ORP là chỉ báo rõ nhất ở phòng thí nghiệm và pH là chỉ báo rõ nhất ở pilot; cả hai nên được ghi liên tục.
 - Nội dung cần cho sáng chế: vị trí cảm biến, chiều và khoảng giá trị của biến vận hành, và hiệu quả đo được so với vận hành thông thường.
-- Bước tiếp theo quan trọng nhất: **thiết kế và thực hiện lần chạy xác nhận** dựa trên H1–H9, tốt nhất ở quy mô pilot với thời gian ≥ 60 ngày và nắp bể kín khí ngay từ đầu.
+- Bước tiếp theo quan trọng nhất: **thiết kế và thực hiện lần chạy xác nhận** dựa trên H1–H8, tốt nhất ở quy mô pilot với thời gian ≥ 60 ngày và nắp bể kín khí ngay từ đầu.
 
 ## Tài liệu liên quan
 
-- [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) / [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md): tập đầu vào Combined, xếp hạng đặc trưng (GRA, SHAP), mô hình học máy, thiết kế cảm biến và dự báo CH₄ ngày hôm sau (tiếng Việt / tiếng Anh).
+- [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) / [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md): xếp hạng đặc trưng (GRA, SHAP), tác động của đặc trưng, giai đoạn 1 → giai đoạn 2, mô hình học máy, thiết kế cảm biến và dự báo CH₄ ngày hôm sau (tiếng Việt / tiếng Anh).

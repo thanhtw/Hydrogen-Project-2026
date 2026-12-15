@@ -1,0 +1,61 @@
+﻿variant,target,input_set,inputs,rows,model,CV_R2_mean,time_ordered_CV_R2,input_names
+All features,Production level,Level,5,29,SVM,0.5113938819483951,0.14935129396109514,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Production level,Level,5,29,DT,-0.04035705483415068,-0.21305171719970994,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Production level,Level,5,29,RF,0.30931220841004403,0.2626262959003979,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Production level,Level,5,29,XGBoost,-0.09660321031193733,0.13302499575809923,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Production level,Level,5,29,KNN,0.18975145923033468,-0.2182350312774468,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Production level,Delta,3,29,SVM,0.02650679673062013,-0.4940924014835024,ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Delta,3,29,DT,-0.8795326894507266,-1.5276207709717071,ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Delta,3,29,RF,-0.3133779764898757,-0.635595841602502,ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Delta,3,29,XGBoost,-0.6889228543129369,-0.9034709664562159,ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Delta,3,29,KNN,-0.1686339975326631,-0.49459733685122087,ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Level + Delta,8,29,SVM,0.4807618149218227,-0.03352552282358201,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Level + Delta,8,29,DT,-0.18059374409345824,-0.8264698065129545,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Level + Delta,8,29,RF,0.2990800393218428,0.22522035802341112,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Level + Delta,8,29,XGBoost,-0.039220082787328095,-0.06365312065577489,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Production level,Level + Delta,8,29,KNN,0.14198586808479974,-0.24185452800992557,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Level,5,28,SVM,-0.05553321674918214,-0.15361675498999738,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Daily change in production,Level,5,28,DT,-0.9628606988904419,-1.973412139655419,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Daily change in production,Level,5,28,RF,-0.31058525314209984,-0.48926046115167554,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Daily change in production,Level,5,28,XGBoost,-0.6607854285884354,-0.5365339882558278,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Daily change in production,Level,5,28,KNN,-0.21503523815954914,-0.11670887682513587,CH₄ content; pH; ORP; Sugar removal; COD removal
+All features,Daily change in production,Delta,3,28,SVM,-0.0628790147262717,0.024983820790373756,ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Delta,3,28,DT,-0.5598424582871748,-0.8207232440078673,ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Delta,3,28,RF,-0.10182076947782175,-0.09516771125856516,ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Delta,3,28,XGBoost,-0.28010968602750674,-1.3335547757286386,ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Delta,3,28,KNN,-0.176994988736379,-0.08660435663525035,ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Level + Delta,8,28,SVM,0.004168946869075851,-0.00638580512744924,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Level + Delta,8,28,DT,-2.363802125909801,-4.583591270826433,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Level + Delta,8,28,RF,-0.34093284595159246,-0.4725874014159559,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Level + Delta,8,28,XGBoost,-1.3228077203670896,-1.4191655941976293,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+All features,Daily change in production,Level + Delta,8,28,KNN,-0.2752728054732489,-0.31626949037736507,CH₄ content; pH; ORP; Sugar removal; COD removal; ΔCH₄ content; ΔpH1; ΔORP
+Without own gas content,Production level,Level,4,29,SVM,0.5168879173963672,0.1663928114562051,pH; ORP; Sugar removal; COD removal
+Without own gas content,Production level,Level,4,29,DT,0.10247948282852529,-0.33609917551093216,pH; ORP; Sugar removal; COD removal
+Without own gas content,Production level,Level,4,29,RF,0.39553658012409,0.31196204105015135,pH; ORP; Sugar removal; COD removal
+Without own gas content,Production level,Level,4,29,XGBoost,0.007617433448321642,0.1278978679511048,pH; ORP; Sugar removal; COD removal
+Without own gas content,Production level,Level,4,29,KNN,0.24594268886897722,-0.15464944089234445,pH; ORP; Sugar removal; COD removal
+Without own gas content,Production level,Delta,2,29,SVM,0.05012223866595304,-0.48041013968794455,ΔpH1; ΔORP
+Without own gas content,Production level,Delta,2,29,DT,-0.9320944181303339,-1.4177801530569925,ΔpH1; ΔORP
+Without own gas content,Production level,Delta,2,29,RF,-0.3992316635750524,-0.8490791985849082,ΔpH1; ΔORP
+Without own gas content,Production level,Delta,2,29,XGBoost,-0.7752180163517796,-1.299071132389527,ΔpH1; ΔORP
+Without own gas content,Production level,Delta,2,29,KNN,-0.1412633886606721,-0.41288008630260253,ΔpH1; ΔORP
+Without own gas content,Production level,Level + Delta,6,29,SVM,0.4668163942425407,-0.043432296271832094,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Production level,Level + Delta,6,29,DT,-0.09930300898009722,-0.3241334581382376,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Production level,Level + Delta,6,29,RF,0.35698754831059043,0.2505437557524084,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Production level,Level + Delta,6,29,XGBoost,0.029043510542783535,0.08023786784531106,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Production level,Level + Delta,6,29,KNN,0.13961606811411278,-0.14652549730625375,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Daily change in production,Level,4,28,SVM,-0.06606472704404091,-0.16160635719402894,pH; ORP; Sugar removal; COD removal
+Without own gas content,Daily change in production,Level,4,28,DT,-1.5176785244770994,-1.0741705273256135,pH; ORP; Sugar removal; COD removal
+Without own gas content,Daily change in production,Level,4,28,RF,-0.2738361896002318,-0.11120973064321715,pH; ORP; Sugar removal; COD removal
+Without own gas content,Daily change in production,Level,4,28,XGBoost,-0.4881515953368184,-0.49308912495361223,pH; ORP; Sugar removal; COD removal
+Without own gas content,Daily change in production,Level,4,28,KNN,-0.22999972969249965,-0.07155290734940989,pH; ORP; Sugar removal; COD removal
+Without own gas content,Daily change in production,Delta,2,28,SVM,-0.033092803045779016,0.10683605001880192,ΔpH1; ΔORP
+Without own gas content,Daily change in production,Delta,2,28,DT,-0.9158438780717739,-0.9823596294004575,ΔpH1; ΔORP
+Without own gas content,Daily change in production,Delta,2,28,RF,-0.3725435146031809,-0.34544735436626506,ΔpH1; ΔORP
+Without own gas content,Daily change in production,Delta,2,28,XGBoost,-0.6594601106607271,-0.7232966915887873,ΔpH1; ΔORP
+Without own gas content,Daily change in production,Delta,2,28,KNN,-0.28657456377984836,-0.10992769060442709,ΔpH1; ΔORP
+Without own gas content,Daily change in production,Level + Delta,6,28,SVM,-0.018705843350697627,-0.0492629762752288,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Daily change in production,Level + Delta,6,28,DT,-1.958235150764771,-2.4793310442213157,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Daily change in production,Level + Delta,6,28,RF,-0.4636728980487108,-0.1897201769745096,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Daily change in production,Level + Delta,6,28,XGBoost,-1.393911227880783,-1.1789253878568502,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP
+Without own gas content,Daily change in production,Level + Delta,6,28,KNN,-0.19430752113366592,-0.34148427623362476,pH; ORP; Sugar removal; COD removal; ΔpH1; ΔORP

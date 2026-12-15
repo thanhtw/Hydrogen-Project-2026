@@ -1,0 +1,37 @@
+﻿input,shift_days,CV_R2
+S1 features + HPR (aligned days),0,0.7630800544078745
+Operating-period label only,0,0.7448610631722351
+Day number only,0,0.8651401898720831
+S1 features + HPR (shifted),7,0.7102537521391903
+S1 features + HPR (shifted),9,0.5787031793154273
+S1 features + HPR (shifted),11,0.6750107084470688
+S1 features + HPR (shifted),13,0.8208149389614892
+S1 features + HPR (shifted),15,0.7914256481034063
+S1 features + HPR (shifted),17,0.7408923549352158
+S1 features + HPR (shifted),19,0.6416685891299785
+S1 features + HPR (shifted),21,0.445198387429796
+S1 features + HPR (shifted),23,0.6045695240298418
+S1 features + HPR (shifted),25,0.6320040847200094
+S1 features + HPR (shifted),27,0.5973527753750657
+S1 features + HPR (shifted),29,0.5649484179476871
+S1 features + HPR (shifted),31,0.7115002062820044
+S1 features + HPR (shifted),33,0.7422232033159849
+S1 features + HPR (shifted),35,0.7723141503374183
+S1 features + HPR (shifted),37,0.5830115584011782
+S1 features + HPR (shifted),39,0.3903788951453112
+S1 features + HPR (shifted),41,0.5234243556593074
+S1 features + HPR (shifted),43,0.42760248216396635
+S1 features + HPR (shifted),45,0.5042920475202766
+S1 features + HPR (shifted),47,0.45658229119476046
+S1 features + HPR (shifted),49,0.5531004746323887
+S1 features + HPR (shifted),51,0.6075958881108048
+S1 features + HPR (shifted),53,0.5086365504293957
+S1 features + HPR (shifted),55,0.41341658883758603
+S1 features + HPR (shifted),57,0.47480569976958664
+S1 features + HPR (shifted),59,0.6594479702338614
+S1 features + HPR (shifted),61,0.7302541581395248
+S1 features + HPR (shifted),63,0.7531818065889728
+S1 features + HPR (shifted),65,0.59827642441514
+S1 features + HPR (shifted),67,0.5019632631157144
+S1 features + HPR (shifted),69,0.5009622394737033
+S1 features + HPR (shifted),71,0.5813943507670603

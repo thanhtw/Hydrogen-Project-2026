@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import joblib
-from .data import COMBINED, resolve_workbook
+from .data import resolve_workbook
 import pandas as pd
 from .coupled_data import stage_pairs, build_coupled, SELECTED
 from .coupled_importance import cross_stage_correlation
@@ -38,20 +38,19 @@ def run(
     source = resolve_workbook(data)
     summaries = []
     for pair, first, second in stage_pairs(source):
-        for group in [COMBINED]:
-            folder = Path(output) / pair / group
+        if True:
+            folder = Path(output) / pair
             folder.mkdir(parents=True, exist_ok=True)
-            internal = Path(artifacts) / pair / group
+            internal = Path(artifacts) / pair
             internal.mkdir(parents=True, exist_ok=True)
             try:
-                dataset = build_coupled(source, pair, first, second, group)
+                dataset = build_coupled(source, pair, first, second)
             except ValueError as error:
                 # A short run (the 29-day pilot) cannot support forward
                 # validation plus a held-out test; record why, do not fit.
                 days = int(second.frame.groupby("run_id").size().max())
                 note = {
                     "pair": pair,
-                    "group": group,
                     "sheets": [first.sheet, second.sheet],
                     "status": "not run",
                     "reason": str(error),
@@ -59,11 +58,11 @@ def run(
                     "required": "at least 30 matched next-day forecasts after 6 days of history/delay",
                 }
                 (folder / "not_run.json").write_text(json.dumps(note, indent=2, ensure_ascii=False), encoding="utf-8")
-                print(f"{pair}/{group}: not run ({error})", flush=True)
-                summaries.append({"pair": pair, "group": group, "selected": None, "status": "not run", "reason": str(error)})
+                print(f"{pair}: not run ({error})", flush=True)
+                summaries.append({"pair": pair, "selected": None, "status": "not run", "reason": str(error)})
                 continue
             print(
-                f"{pair}/{group}: {len(dataset.frame)} matched forecasts; selecting by forward validation",
+                f"{pair}: {len(dataset.frame)} matched forecasts; selecting by forward validation",
                 flush=True,
             )
             result = evaluate_coupled(dataset)
@@ -159,7 +158,6 @@ def run(
             metadata = {
                 "source": str(source.resolve()),
                 "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                "group": group,
                 "preparation": dataset.preparation,
                 "split_index": result.split,
                 "development_target_days": [
@@ -189,7 +187,6 @@ def run(
             summaries.append(
                 {
                     "pair": pair,
-                    "group": group,
                     "selected": result.overall,
                     "rows": len(dataset.frame),
                     "split": result.split,

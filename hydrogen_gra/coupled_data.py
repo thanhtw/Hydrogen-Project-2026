@@ -7,7 +7,11 @@ import openpyxl
 from .data import load_stage_groups, scale_key, SCALES, corrected_header
 from .names import chart_feature_name
 
+# Stage-1-only sets (no MPR history, no stage-2 signal): can stage-1 features
+# and stage-1 output alone forecast stage-2 output?
+STAGE1_ONLY = ("s1_hpr", "s1_features", "s1_all")
 CONFIGURATIONS = (
+    *STAGE1_ONLY,
     "mpr_history",
     "stage2",
     "stage2_hpr",
@@ -17,6 +21,9 @@ CONFIGURATIONS = (
 # Top-k stage-1 + stage-2 measurements chosen by fold-local importance ranking.
 SELECTED = "stage1_stage2_selected"
 CONFIG_LABELS = {
+    "s1_hpr": "S1: HPR only",
+    "s1_features": "S1: features only",
+    "s1_all": "S1: features + HPR",
     "persistence": "Persistence",
     "mpr_history": "MPR history",
     "stage2": "Stage 2",
@@ -31,20 +38,23 @@ CONFIG_LABELS = {
 class CoupledDataset:
     frame: pd.DataFrame
     dictionary: pd.DataFrame
-    group: str
     pair: str
     source_sheets: tuple[str, str]
     preparation: dict
     future_frame: pd.DataFrame | None = None
 
     def columns(self, configuration, history, delay):
-        blocks = ["mpr"]
-        if configuration != "mpr_history":
-            blocks.append("stage2")
-        if configuration in ["stage2_hpr", "stage2_both"]:
-            blocks.append("upstream_hpr")
-        if configuration in ["stage2_process", "stage2_both"]:
-            blocks.append("upstream_process")
+        if configuration in STAGE1_ONLY:
+            blocks = {"s1_hpr": ["upstream_hpr"], "s1_features": ["upstream_process"],
+                      "s1_all": ["upstream_hpr", "upstream_process"]}[configuration]
+        else:
+            blocks = ["mpr"]
+            if configuration != "mpr_history":
+                blocks.append("stage2")
+            if configuration in ["stage2_hpr", "stage2_both"]:
+                blocks.append("upstream_hpr")
+            if configuration in ["stage2_process", "stage2_both"]:
+                blocks.append("upstream_process")
         selected = []
         for row in self.dictionary.itertuples():
             if row.block not in blocks:
@@ -89,10 +99,10 @@ def _find(raw, header):
     )
 
 
-def causal_measurements(path, dataset, group, stage):
+def causal_measurements(path, dataset, stage):
     """Past-only assay carry-forward and within-run daily-difference reconstruction."""
     raw = raw_measurements(path, dataset)
-    columns = dataset.groups[group].copy()
+    columns = dataset.features.copy()
     extras = []
     if stage == 1:
         extras = [
@@ -161,7 +171,7 @@ def causal_measurements(path, dataset, group, stage):
                 "variable": feature,
                 "source_key": column,
                 "source_sheet": dataset.sheet,
-                "role": "outlet concentration" if column in extras else group,
+                "role": "outlet concentration" if column in extras else "stage feature",
                 "preprocessing": method,
             }
         )
@@ -188,12 +198,12 @@ def causal_measurements(path, dataset, group, stage):
 
 
 def build_coupled(
-    path, pair, first, second, group, max_history=3, max_delay=3, horizon=1
+    path, pair, first, second, max_history=3, max_delay=3, horizon=1
 ):
     if min(max_history, horizon) < 1 or max_delay < 0:
         raise ValueError("Invalid history, horizon or delay")
-    upstream, hpr, up_def, extras = causal_measurements(path, first, group, 1)
-    downstream, mpr, down_def, _ = causal_measurements(path, second, group, 2)
+    upstream, hpr, up_def, extras = causal_measurements(path, first, 1)
+    downstream, mpr, down_def, _ = causal_measurements(path, second, 2)
     up_rows = first.frame.set_index(["run_id", "cultivation_day"]).excel_row
     down_rows = second.frame.set_index(["run_id", "cultivation_day"]).excel_row
     available = set(upstream.index) & set(downstream.index)
@@ -298,7 +308,6 @@ def build_coupled(
     return CoupledDataset(
         frame,
         pd.DataFrame(specs),
-        group,
         pair,
         (first.sheet, second.sheet),
         {

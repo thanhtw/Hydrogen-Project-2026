@@ -49,10 +49,9 @@ def interpolate_features(frame, features, label=None):
     }
 
 
-def prepare_group_cohort(dataset, groups=None):
+def prepare_group_cohort(dataset, features=None):
     """Retained observations (after interpolation) and the seeded 80/20 split."""
-    groups = groups or dataset.groups
-    columns = list(dict.fromkeys(c for features in groups.values() for c in features))
+    columns = list(features or dataset.features)
     prepared, audit = interpolate_features(dataset.frame, columns, dataset.target)
     observed = (
         dataset.frame.set_index("excel_row").loc[prepared.excel_row].reset_index()

@@ -9,6 +9,9 @@ import matplotlib.pyplot as plt
 from .coupled_data import CONFIG_LABELS, SELECTED
 
 COLORS = {
+    "s1_hpr": "#E8B04B",
+    "s1_features": "#B9772A",
+    "s1_all": "#8A4F1D",
     "persistence": "#777777",
     "mpr_history": "#9B7AAA",
     "stage2": "#257F99",
@@ -37,8 +40,9 @@ def performance_plots(evaluation, folder):
             values,
             color=[COLORS[c] for c in selected.configuration],
         )
-        ax.bar_label(bars, fmt="%.4f", padding=3, fontsize=9)
+        ax.bar_label(bars, fmt="%.4f", padding=3, fontsize=8)
         ax.axhline(0, color="gray", lw=0.7)
+        plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
         ax.set(
             title=(
                 "Forward-validation MSE"
@@ -289,7 +293,10 @@ def benefit_plot(bootstrap, folder):
     )
     ax.axhline(0, color="gray", ls="--")
     ax.set_xticks(x)
-    ax.set_xticklabels([CONFIG_LABELS[c] for c in bootstrap.configuration])
+    ax.set_xticklabels([CONFIG_LABELS[c] for c in bootstrap.configuration], rotation=30, ha="right")
+    # Symmetric log scale: the small gains (~0.01) stay visible next to the
+    # large losses of the stage-1-only sets (~-0.8).
+    ax.set_yscale("symlog", linthresh=0.01)
     ax.set(
         title="Paired held-out improvement over Stage 2 only\nExploratory moving-block bootstrap",
         ylabel="MSE benefit: positive is improvement",

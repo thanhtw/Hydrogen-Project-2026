@@ -1,10 +1,10 @@
 """What do daily-change (Δ) inputs add compared with level inputs?
 
-The Combined set is split into
+The features of a stage are split into
 - Level inputs: values as measured that day (gas content, pH, ORP, removal %);
 - Delta inputs: day-to-day changes (ΔH2, ΔCO2, ΔCH4, ΔpH1, ΔORP).
 (ΔpH2 is pH minus a fixed reference, i.e. a level; it is already dropped
-from Combined as a duplicate of pH.)
+from the features as a duplicate of pH.)
 
 Each input set (Level, Delta, Level + Delta) is scored for two targets:
 - production level on the same day (what the feature analysis predicts);
@@ -90,7 +90,7 @@ def analyse(frame, columns, target, stage):
     change = daily_change(frame, target)
     targets = {TARGETS[0]: frame[target], TARGETS[1]: change}
     variants = {
-        "All Combined inputs": columns,
+        "All features": columns,
         "Without own gas content": [c for c in columns if not own_gas(c, stage)],
     }
     score_rows, share_rows = [], []
@@ -161,7 +161,7 @@ def chart(table, path, title):
             ax.bar(x + (i - 1) * width, values, width * 0.92, color=SET_COLORS[set_name], label=set_name)
         ax.axhline(0, color="#777777", lw=0.8)
         ax.set_xticks(x, [v.replace("Without own gas content", "Without own\ngas content")
-                          .replace("All Combined inputs", "All Combined\ninputs") for v in variants])
+                          .replace("All features", "All\nfeatures") for v in variants])
         ax.set_title(target, fontsize=10)
         ax.grid(axis="y", color="#DDDDDD", lw=0.6)
         ax.set_axisbelow(True)

@@ -1,10 +1,13 @@
-"""Run every project result in one command: feature groups, coupled time series, sensor design.
+"""Run every project result in one command: feature analysis, stage 1 → stage 2, time series, stage-2 prediction, top-feature forecasts, sensor design.
 
     python -m hydrogen_gra.pipeline
 
 Outputs (defaults):
-    results/feature_groups/       scale × stage: Combined feature table, GRA, SHAP, CV, model sweeps
+    results/feature_analysis/     scale × stage: feature table, GRA, SHAP, effects, CV, model sweeps
+    results/cross_stage/          per scale: can stage-1 features and HPR predict stage-2 MPR?
     results/coupled_timeseries/   next-day Methane forecasting with upstream inputs
+    results/stage2_prediction/    per scale: what MPR relates to; rolling 1–3-day MPR forecasts, intervals, equation
+    results/ranked_forecast/      scale × stage: HPR and MPR 1–2 days ahead from the top-ranked features; which day matters
     results/sensor_design/        per scale: monitoring dataset, soft sensors, good ranges,
                                   operating changes, sensor priority; lab-vs-pilot comparison
     results/run_manifest.json     source hash, settings, versions, timings, file counts
@@ -21,7 +24,7 @@ from pathlib import Path
 
 from .data import resolve_workbook
 
-STEPS = ("feature_groups", "coupled", "sensor_design")
+STEPS = ("feature_analysis", "cross_stage", "coupled", "stage2_prediction", "ranked_forecast", "sensor_design")
 
 
 def count_files(folder):
@@ -54,17 +57,32 @@ def run_pipeline(
             for p in ["numpy", "pandas", "scikit-learn", "xgboost", "shap"]
         },
     }
-    if "feature_groups" in steps:
+    if "feature_analysis" in steps:
         from .group_workflow import run_groups
 
         print(
-            "\n=== [1/3] Feature-group analysis -> results/feature_groups ===",
+            "\n=== [1/6] Feature analysis -> results/feature_analysis ===",
             flush=True,
         )
         start = time.perf_counter()
-        output = results / "feature_groups"
-        run_groups(source, output, artifacts / "feature_groups", shade)
-        manifest["steps"]["feature_groups"] = {
+        output = results / "feature_analysis"
+        run_groups(source, output, artifacts / "feature_analysis", shade)
+        manifest["steps"]["feature_analysis"] = {
+            "output": str(output),
+            "seconds": round(time.perf_counter() - start, 1),
+            **count_files(output),
+        }
+    if "cross_stage" in steps:
+        from .cross_stage import run as run_cross_stage
+
+        print(
+            "\n=== [2/6] Stage 1 -> stage 2 prediction -> results/cross_stage ===",
+            flush=True,
+        )
+        start = time.perf_counter()
+        output = results / "cross_stage"
+        run_cross_stage(source, output, artifacts / "cross_stage")
+        manifest["steps"]["cross_stage"] = {
             "output": str(output),
             "seconds": round(time.perf_counter() - start, 1),
             **count_files(output),
@@ -73,7 +91,7 @@ def run_pipeline(
         from .coupled import run as run_coupled
 
         print(
-            "\n=== [2/3] Coupled time series -> results/coupled_timeseries ===",
+            "\n=== [3/6] Next-day time-series forecast -> results/coupled_timeseries ===",
             flush=True,
         )
         start = time.perf_counter()
@@ -85,15 +103,47 @@ def run_pipeline(
             "output": str(output),
             "seconds": round(time.perf_counter() - start, 1),
             "overall_selected_by_validation": {
-                f'{s["pair"]}/{s["group"]}': s["selected"] or s.get("status") for s in summaries
+                s["pair"]: s["selected"] or s.get("status") for s in summaries
             },
+            **count_files(output),
+        }
+    if "stage2_prediction" in steps:
+        from .stage2_prediction import run as run_stage2
+
+        print(
+            "\n=== [4/6] Stage-2 relationship and rolling forecasts -> results/stage2_prediction ===",
+            flush=True,
+        )
+        start = time.perf_counter()
+        output = results / "stage2_prediction"
+        summaries = run_stage2(source, output, artifacts / "stage2_prediction")
+        manifest["steps"]["stage2_prediction"] = {
+            "output": str(output),
+            "seconds": round(time.perf_counter() - start, 1),
+            "recommended_set": {k: v["recommended_set"] for k, v in summaries.items()},
+            **count_files(output),
+        }
+    if "ranked_forecast" in steps:
+        from .ranked_forecast import run as run_ranked
+
+        print(
+            "\n=== [5/6] HPR and MPR 1–2 days ahead from the top-ranked features -> results/ranked_forecast ===",
+            flush=True,
+        )
+        start = time.perf_counter()
+        output = results / "ranked_forecast"
+        summaries = run_ranked(source, output, artifacts / "ranked_forecast", results / "feature_analysis")
+        manifest["steps"]["ranked_forecast"] = {
+            "output": str(output),
+            "seconds": round(time.perf_counter() - start, 1),
+            "strongest_day": {k: {h: v[h]["best_single_day"] for h in ("H1", "H2")} for k, v in summaries.items()},
             **count_files(output),
         }
     if "sensor_design" in steps:
         from .sensor_design import run as run_sensor_design
 
         print(
-            "\n=== [3/3] Sensor and operating-range design -> results/sensor_design ===",
+            "\n=== [6/6] Sensor and operating-range design -> results/sensor_design ===",
             flush=True,
         )
         start = time.perf_counter()
@@ -124,7 +174,7 @@ def run_pipeline(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Run all project results (feature-group analysis and coupled time series)."
+        description="Run all project results (feature analysis, stage 1 -> stage 2, time series, stage-2 prediction, top-feature forecasts, sensor design)."
     )
     parser.add_argument(
         "--data", type=Path, help="Workbook; Data/Data-v2.xlsx when omitted"
@@ -143,12 +193,12 @@ def main():
         choices=STEPS,
         nargs="+",
         default=list(STEPS),
-        help="Run only the named step(s); default runs all three",
+        help="Run only the named step(s); default runs all six",
     )
     parser.add_argument(
         "--no-shading",
         action="store_true",
-        help="Omit descriptive green bands from feature-group variable scatter plots",
+        help="Omit descriptive green bands from the feature scatter plots",
     )
     args = parser.parse_args()
     try:

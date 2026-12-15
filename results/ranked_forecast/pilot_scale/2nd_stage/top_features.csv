@@ -1,0 +1,6 @@
+﻿rank,feature,source_column
+1,pH,H: pH
+2,ΔCH₄ content,E: ΔCH4 conetnt (%)
+3,ΔORP,L: ΔORP
+4,ORP,K: ORP (mV)
+5,Sugar removal,R: Total sugar removal (%)

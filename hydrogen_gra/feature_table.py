@@ -1,11 +1,14 @@
-"""Describe and rank every input of the Combined set, one table per stage.
+"""Describe, rank and measure the effect of every feature, one table per stage.
 
-``combined_features.csv`` lists for each input: the workbook column and
+``feature_table.csv`` lists for each feature: the workbook column and
 header, a readable name, unit, kind (level or daily change), the sensor or
 assay that delivers it, how many retained days were measured or filled by
-interpolation, its distribution, and its ranking by three methods (GRA on the
-training rows, mean |SHAP| of the Random Forest, Pearson r with production).
-``gra_vs_shap.png`` shows the two importance rankings side by side.
+interpolation, its distribution, its ranking by three methods (GRA on the
+training rows, mean |SHAP| of the Random Forest, Pearson r with production)
+and its effect on production: the mean SHAP value on days in the feature's
+top quartile minus that in its bottom quartile (L/L/d).
+``gra_vs_shap.png`` shows the two rankings side by side and
+``shap_dependence.png`` the shape of the effect of the top four features.
 """
 
 from pathlib import Path
@@ -67,8 +70,45 @@ def describe(column):
     }
 
 
+def _effect(values, shap_column):
+    """Mean SHAP in the feature's top quartile minus its bottom quartile."""
+    values = np.asarray(values, float)
+    low, high = np.quantile(values, [0.25, 0.75])
+    top, bottom = shap_column[values >= high], shap_column[values <= low]
+    if len(top) == 0 or len(bottom) == 0:
+        return float("nan")
+    return float(top.mean() - bottom.mean())
+
+
+def dependence_chart(frame, features, shap_values, table, path, title, target_label):
+    """SHAP value against feature value for the four most important features."""
+    top = table.sort_values("SHAP_rank").head(4)
+    fig, axes = plt.subplots(1, len(top), figsize=(3.3 * len(top), 3.4), squeeze=False)
+    for ax, row in zip(axes[0], top.itertuples()):
+        column = next(c for c in features if c.split(": ", 1)[0] == row.column)
+        x = frame[column].to_numpy(float)
+        y = shap_values[:, features.index(column)]
+        ax.scatter(x, y, s=14, color="#257de0", alpha=0.75, edgecolor="none")
+        if np.ptp(x) > 0 and len(x) > 5:
+            order = np.argsort(x)
+            window = max(5, len(x) // 8)
+            smooth = pd.Series(y[order]).rolling(window, center=True, min_periods=3).mean()
+            ax.plot(x[order], smooth, color="#C8553D", lw=2)
+        ax.axhline(0, color="#777777", lw=0.8)
+        ax.set_xlabel(f"{row.short_name} ({row.unit})" if row.unit not in ("", "–") else row.short_name)
+        ax.set_title(f"{row.short_name}: {row.effect_low_to_high_quartile_L_per_L_per_day:+.3g} L/L/d", fontsize=9)
+        ax.grid(color="#DDDDDD", lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0][0].set_ylabel(f"SHAP value on {target_label} (L/L/d)")
+    fig.suptitle(f"{title}: effect of the four most important features\n"
+                 "(title value = mean SHAP in top quartile − bottom quartile; red = running mean)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=220)
+    plt.close(fig)
+
+
 def feature_table(frame, observed, features, target, ranking, sensitivity, shap_values):
-    """One row per Combined input; `frame` is the interpolated cohort and
+    """One row per feature; `frame` is the interpolated cohort and
     `observed` the same days as recorded."""
     shap_mean = pd.Series(np.abs(shap_values).mean(axis=0), index=features)
     shap_rank = shap_mean.rank(ascending=False, method="min").astype(int)
@@ -91,6 +131,8 @@ def feature_table(frame, observed, features, target, ranking, sensitivity, shap_
             "mean_abs_SHAP_L_per_L_per_day": float(shap_mean[column]),
             "SHAP_share_percent": float(100 * shap_mean[column] / shap_mean.sum()),
             "SHAP_rank": int(shap_rank[column]),
+            "effect_low_to_high_quartile_L_per_L_per_day": _effect(values, shap_values[:, features.index(column)]),
+            "direction": "raises production" if _effect(values, shap_values[:, features.index(column)]) > 0 else "lowers production",
         })
         rows.append(row)
     return pd.DataFrame(rows).sort_values("SHAP_rank").reset_index(drop=True)
@@ -132,6 +174,8 @@ def export_feature_table(frame, observed, features, target, ranking, sensitivity
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     table = feature_table(frame, observed, features, target, ranking, sensitivity, shap_values)
-    table.to_csv(folder / "combined_features.csv", index=False, encoding="utf-8-sig")
+    table.to_csv(folder / "feature_table.csv", index=False, encoding="utf-8-sig")
     rho = gra_vs_shap_chart(table, folder / "gra_vs_shap.png", title)
-    return {"file": "combined_features.csv", "GRA_vs_SHAP_rank_spearman": rho}
+    label = "HPR" if "Hydrogen" in target else "MPR"
+    dependence_chart(frame, features, shap_values, table, folder / "shap_dependence.png", title, label)
+    return {"file": "feature_table.csv", "GRA_vs_SHAP_rank_spearman": rho}

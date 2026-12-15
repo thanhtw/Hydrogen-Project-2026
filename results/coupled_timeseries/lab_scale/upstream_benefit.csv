@@ -1,0 +1,11 @@
+configuration,reference,MSE_benefit_vs_stage2,bootstrap_lower,bootstrap_upper,test_observations,block_length,bootstrap_repeats,interpretation
+persistence,stage2,0.006558412876487725,0.0015875427640200603,0.01307889744121036,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+s1_hpr,stage2,-0.10892067766647438,-0.1303102623789018,-0.07106651897727566,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+s1_features,stage2,-0.5646600457076253,-0.9658014495490015,-0.19155948698554925,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+s1_all,stage2,-0.7609690261588011,-1.2478851754554823,-0.26856786808902955,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+mpr_history,stage2,0.008202532171245558,0.006637054338853945,0.012943022783630858,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage2,stage2,0.0,0.0,0.0,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage2_hpr,stage2,0.009818027353308967,0.007102639667262641,0.015535505821532417,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage2_process,stage2,-0.12732104436523142,-0.20677923616337823,-0.052448754542002894,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage2_both,stage2,-0.13493780393081556,-0.2238990876600797,-0.061104388548863214,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"
+stage1_stage2_selected,stage2,0.007964408313419281,0.006451610137361097,0.012540846078591137,15,3,1000,"Positive benefit means lower error than stage2; exploratory short-series uncertainty, not causal evidence"

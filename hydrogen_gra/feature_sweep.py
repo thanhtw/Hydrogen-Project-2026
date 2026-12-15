@@ -11,7 +11,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
 from .core import gra
-from .data import COMBINED, resolve_workbook, dataset_slug
+from .data import resolve_workbook, dataset_slug
 from .data import load_stage_groups
 from .evaluation import score
 from .models import MODEL_NAMES, paper_regressor
@@ -129,8 +129,8 @@ def run_sweep(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("results/feature_groups"))
-    parser.add_argument("--artifacts", type=Path, default=Path(".analysis/feature_groups"))
+    parser.add_argument("--output", type=Path, default=Path("results/feature_analysis"))
+    parser.add_argument("--artifacts", type=Path, default=Path(".analysis/feature_analysis"))
     args = parser.parse_args()
     try:
         source = resolve_workbook(args.data)
@@ -140,14 +140,14 @@ def main():
     for dataset in load_stage_groups(source):
         frame, _, train, test, _ = prepare_group_cohort(dataset)
         slug = dataset_slug(dataset.sheet)
-        for group in (COMBINED,):
-            features = dataset.groups[group]
+        if True:
+            features = dataset.features
             ranking = gra(
                 frame.iloc[train][features],
                 frame.iloc[train][dataset.target],
                 normalization="minmax_mean",
             )[0]
-            internal = args.artifacts / slug / group
+            internal = args.artifacts / slug
             metadata = run_sweep(
                 frame,
                 features,
@@ -155,20 +155,19 @@ def main():
                 dataset.target,
                 train,
                 test,
-                args.output / slug / group,
+                args.output / slug,
                 internal,
             )
             metadata.update(
                 source_workbook=str(source.resolve()),
                 source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 sheet=dataset.sheet,
-                group=group,
             )
             (internal / "machine_learning.json").write_text(
                 json.dumps(metadata, indent=2, default=str)
             )
             print(
-                f"{dataset.sheet} | {group}: five models × {len(features)} prefix lengths; tables/CSVs, curves, model scatters and 3D timeline written.",
+                f"{dataset.sheet}: five models × {len(features)} prefix lengths; tables/CSVs, curves, model scatters and 3D timeline written.",
                 flush=True,
             )
 

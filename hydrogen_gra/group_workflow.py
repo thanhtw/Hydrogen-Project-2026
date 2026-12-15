@@ -1,5 +1,5 @@
-"""Feature analysis per stage on the Combined input set: feature table,
-GRA, SHAP, cross-validation, level-vs-Δ check and model sweeps, one chart per file."""
+"""Feature analysis per scale and stage: feature table, GRA, SHAP, effect
+of each feature, cross-validation, level-vs-Δ check and model sweeps."""
 
 import argparse
 import hashlib
@@ -26,7 +26,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
-from .data import COMBINED, load_stage_groups, resolve_workbook, dataset_slug, scale_key
+from .data import load_stage_groups, resolve_workbook, dataset_slug, scale_key
 from .core import gra, gra_sensitivity
 from .preprocessing import prepare_group_cohort as prepare_stage
 from .evaluation import score
@@ -104,17 +104,17 @@ def run_groups(data, output, artifacts, shade=True):
         features = dataset.features
         validation = export_cross_validation(
             frame, features, dataset.target, Path(output) / slug,
-            dataset_name(dataset.sheet) + " | five models, all Combined inputs",
+            dataset_name(dataset.sheet) + " | five models, all features",
         )
         validation["delta_contribution"] = export_delta_contribution(
-            frame, dataset.groups[COMBINED], dataset.target, dataset.stage,
+            frame, features, dataset.target, dataset.stage,
             Path(output) / slug, dataset_name(dataset.sheet) + " | level vs daily-change inputs",
         )
-        for group in (COMBINED,):
-            folder = Path(output) / slug / group
-            internal = Path(artifacts) / slug / group
+        if True:
+            folder = Path(output) / slug
+            internal = Path(artifacts) / slug
             internal.mkdir(parents=True, exist_ok=True)
-            title = dataset_name(dataset.sheet) + " | " + group
+            title = dataset_name(dataset.sheet)
             ranking, values, model, diagnostics = fit_group(
                 frame, features, dataset.target, train, test
             )
@@ -153,7 +153,6 @@ def run_groups(data, output, artifacts, shade=True):
                     "source_workbook": str(Path(data).resolve()),
                     "source_sha256": source_hash,
                     "sheet": dataset.sheet,
-                    "group": group,
                 },
             )
             metadata = {
@@ -163,7 +162,6 @@ def run_groups(data, output, artifacts, shade=True):
                 "scale": scale_key(dataset.sheet),
                 "stage": dataset.stage,
                 "header_corrections": dataset.frame.attrs.get("header_corrections", []),
-                "group": group,
                 "target": target_name(dataset.target),
                 "target_key": dataset.target,
                 "target_units": "L/L/d",
@@ -181,10 +179,10 @@ def run_groups(data, output, artifacts, shade=True):
                     }
                     for f in ranking.index
                 ],
-                "GRA_method": "Min-max followed by per-sequence mean division; xi=0.5; global difference extrema within this group",
+                "GRA_method": "Min-max followed by per-sequence mean division; xi=0.5; global difference extrema over the stage features",
                 "GRA_scope": "Training rows only (orders the prefixes that the test rows score)",
                 "marked_input_columns": [feature_name(f) for f in dataset.marked],
-                "combined_duplicates_dropped": dataset.frame.attrs.get("combined_duplicates", []),
+                "reencodings_dropped": dataset.frame.attrs.get("reencodings_dropped", []),
                 "cross_validation": validation,
                 "feature_table": feature_summary,
                 "GRA_sensitivity": {
@@ -196,7 +194,7 @@ def run_groups(data, output, artifacts, shade=True):
                 "shared_cohort_excel_rows": frame.excel_row.astype(int).tolist(),
                 "training_excel_rows": frame.iloc[train].excel_row.astype(int).tolist(),
                 "test_excel_rows": frame.iloc[test].excel_row.astype(int).tolist(),
-                "SHAP_model": "RandomForestRegressor, 100 trees, seed 42, all Combined inputs",
+                "SHAP_model": "RandomForestRegressor, 100 trees, seed 42, all features",
                 "SHAP_scope": "All common retained observations; model fitted on shared random 80% training rows",
                 "SHAP_units": "L/L/d; inverse target scaling applied and reconstruction verified",
                 "model_scaling_scope": "MinMaxScaler fitted on random training rows only",
@@ -223,13 +221,12 @@ def run_groups(data, output, artifacts, shade=True):
                     "features": features,
                     "label": dataset.target,
                     "sheet": dataset.sheet,
-                    "feature_group": group,
                     "mode": "group_descriptive",
                 },
                 internal / "random_forest.joblib",
             )
             print(
-                f"{dataset.sheet} | {group}: {len(features)} inputs, "
+                f"{dataset.sheet}: {len(features)} features, "
                 f"{len(frame)}/{len(dataset.frame)} common rows, "
                 f"{len(features)+13} individual charts plus CSV exports; target {target_name(dataset.target)}; "
                 f"GRA min-max-only rank agreement ρ={sensitivity['spearman_rank_agreement']:.2f}",
@@ -246,13 +243,13 @@ def main():
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("results/feature_groups"),
+        default=Path("results/feature_analysis"),
         help="Individual PNG charts and CSV tables",
     )
     parser.add_argument(
         "--artifacts",
         type=Path,
-        default=Path(".analysis/feature_groups"),
+        default=Path(".analysis/feature_analysis"),
         help="Internal model/provenance files",
     )
     parser.add_argument(

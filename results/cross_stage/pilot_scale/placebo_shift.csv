@@ -1,0 +1,20 @@
+﻿input,shift_days,CV_R2
+S1 features + HPR (aligned days),0,0.5408171594186513
+Operating-period label only,0,0.3931891507579004
+Day number only,0,0.4202413574498809
+S1 features + HPR (shifted),7,-0.23817881380208572
+S1 features + HPR (shifted),8,-0.034584825978762224
+S1 features + HPR (shifted),9,-0.03910176048323932
+S1 features + HPR (shifted),10,0.06969273246607488
+S1 features + HPR (shifted),11,0.11048964027322805
+S1 features + HPR (shifted),12,0.11920161554705944
+S1 features + HPR (shifted),13,0.300230294544077
+S1 features + HPR (shifted),14,0.01954917133939771
+S1 features + HPR (shifted),15,0.128609620540852
+S1 features + HPR (shifted),16,0.11101709305905183
+S1 features + HPR (shifted),17,0.1313216493091317
+S1 features + HPR (shifted),18,0.1397642808650097
+S1 features + HPR (shifted),19,0.2542291993833148
+S1 features + HPR (shifted),20,0.21891343672645913
+S1 features + HPR (shifted),21,0.13759851135159729
+S1 features + HPR (shifted),22,0.3436545116830626

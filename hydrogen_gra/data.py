@@ -1,7 +1,8 @@
-"""Read stage targets and the Combined input set from Excel.
+"""Read stage targets and the input features from Excel.
 
-Combined = every input column marked in workbook row 1, without exact
-re-encodings of another input (|r| > 0.999)."""
+The features are the workbook's own input columns (marked in row 1). A
+column that is an exact re-encoding of another feature (|r| > 0.999, e.g.
+residual % = 100 − removal %) is not used twice."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,9 +13,6 @@ import openpyxl
 
 # Row-1 markers that the workbook uses for input columns (case-insensitive).
 INPUT_MARKERS = ("feature", "usefeature")
-# The single input set of the project: all marked inputs without exact
-# re-encodings (e.g. Residual COD = 100 - COD removal, ΔpH2 = pH - reference).
-COMBINED = "Combined"
 DUPLICATE_R = 0.999
 # Data-v2 holds the lab-scale run (identical to Data.xlsx) and the pilot run.
 DEFAULT_DATA = Path("Data/Data-v2.xlsx")
@@ -33,7 +31,7 @@ def _derived(key):
     return key.split(": ", 1)[1].startswith(("Residual", "ΔpH2"))
 
 
-def combined_group(frame, columns):
+def drop_reencodings(frame, columns):
     """Marked input columns minus exact duplicates (|r| > DUPLICATE_R on rows
     where both are recorded). The direct measurement is kept (pH over ΔpH2,
     removal % over residual %). Returns (columns, dropped records)."""
@@ -60,14 +58,10 @@ class StageData:
     sheet: str
     stage: int
     frame: pd.DataFrame
-    features: list[str]  # the Combined input set
+    features: list[str]  # input features (marked columns, re-encodings dropped)
     target: str
     source_target: str
     marked: list[str]  # every marked input column, before de-duplication
-
-    @property
-    def groups(self):
-        return {COMBINED: self.features}
 
 
 def resolve_workbook(requested=None):
@@ -185,8 +179,8 @@ def load_stage_groups(path):
         if frame[target].notna().sum() == 0:
             raise ValueError(f"{sheet.title}: no numeric production-rate target values")
         marked = [keys[c] for c in columns]
-        features, duplicates = combined_group(frame, marked)
-        frame.attrs["combined_duplicates"] = duplicates
+        features, duplicates = drop_reencodings(frame, marked)
+        frame.attrs["reencodings_dropped"] = duplicates
         datasets.append(
             StageData(
                 sheet.title,

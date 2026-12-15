@@ -1,0 +1,6 @@
+﻿rank,feature,source_column
+1,COD removal,X: Total COD (%)
+2,pH,H: pH
+3,Sugar removal,T: Total sugar removal (%)
+4,ΔH₂ content,E: ΔH2 conetnt (%)
+5,H₂ content,D: H2 conetnt (%)

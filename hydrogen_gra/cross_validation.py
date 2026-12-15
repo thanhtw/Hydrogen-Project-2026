@@ -1,7 +1,7 @@
-"""Cross-validated scores of the five models on the Combined input set.
+"""Cross-validated scores of the five models with all features of a stage.
 
 One random 80/20 split of 79 (lab) or 29 (pilot) days is too noisy to judge
-the models, so each model is also scored with all Combined inputs by
+the models, so each model is also scored with all features by
 
 - repeated 5-fold cross-validation (10 shuffles): mean and SD of R² and MSE;
 - time-ordered 5-fold cross-validation (contiguous blocks of days, no
@@ -78,7 +78,7 @@ def cross_validation_chart(table, path, title):
     ax.set_xticks(x, table.model)
     low = min(-0.2, float(np.nanmin(table[["CV_R2_mean", "time_ordered_CV_R2"]].to_numpy())) - 0.1)
     ax.set_ylim(max(low, -1.5), 1)
-    ax.set_ylabel("Cross-validated R², all Combined inputs")
+    ax.set_ylabel("Cross-validated R², all features")
     ax.set_title(title, fontsize=10)
     ax.grid(axis="y", color="#DDDDDD", lw=0.6)
     ax.set_axisbelow(True)

@@ -10,7 +10,7 @@ from hydrogen_gra.coupled_evaluation import evaluate_coupled
 def dataset():
     path = "Data/Data.xlsx"
     pair, first, second = stage_pairs(path)[0]
-    return build_coupled(path, pair, first, second, "Combined"), first, second
+    return build_coupled(path, pair, first, second), first, second
 
 
 def test_exact_alignment_and_future_separation():
@@ -32,7 +32,7 @@ def test_exact_alignment_and_future_separation():
 def test_daily_changes_are_not_carried_forward():
     _, first, _ = dataset()
     prepared, _, definitions, _ = causal_measurements(
-        "Data/Data.xlsx", first, "Combined", 1
+        "Data/Data.xlsx", first, 1
     )
     assert np.isnan(prepared["S1 ΔORP"].iloc[0])
     definition = next(d for d in definitions if d["variable"] == "S1 ΔORP")
@@ -62,7 +62,7 @@ def test_future_measurements_cannot_change_earlier_inputs(monkeypatch):
     _, first, _ = dataset()
     original = module.raw_measurements
     before, _, _, _ = module.causal_measurements(
-        "Data/Data.xlsx", first, "Combined", 1
+        "Data/Data.xlsx", first, 1
     )
 
     def modified(path, stage):
@@ -75,7 +75,7 @@ def test_future_measurements_cannot_change_earlier_inputs(monkeypatch):
 
     monkeypatch.setattr(module, "raw_measurements", modified)
     after, _, _, _ = module.causal_measurements(
-        "Data/Data.xlsx", first, "Combined", 1
+        "Data/Data.xlsx", first, 1
     )
     pd.testing.assert_frame_equal(before.iloc[:41], after.iloc[:41])
 
@@ -115,3 +115,31 @@ def test_selected_configuration_is_test_blind(monkeypatch):
     assert len(chosen) == int(row.top_k)
     assert chosen == a.ranking.variable.head(int(row.top_k)).tolist()
     assert sum(c.startswith("MPR ") for c in columns) == 1
+
+
+def test_stage1_only_sets_use_no_stage2_or_mpr_inputs():
+    data, _, _ = dataset()
+    for configuration in ("s1_hpr", "s1_features", "s1_all"):
+        columns = data.columns(configuration, 2, 1)
+        assert columns
+        assert not any(c.startswith(("MPR", "S2 ")) for c in columns)
+    assert all(c.startswith("HPR") for c in data.columns("s1_hpr", 2, 1))
+    # delay 1, history 2: stage-1 values from t-1 and t-2
+    assert {c.rsplit(" ", 1)[1] for c in data.columns("s1_hpr", 2, 1)} == {"t-1", "t-2"}
+
+
+def test_cross_stage_alignment_uses_earlier_stage1_day():
+    from hydrogen_gra.cross_stage import aligned
+    from hydrogen_gra.data import load_stage_groups
+
+    stages = [d for d in load_stage_groups("Data/Data-v2.xlsx") if d.sheet.startswith("Lab")]
+    first = next(d for d in stages if d.stage == 1)
+    second = next(d for d in stages if d.stage == 2)
+    table, sets = aligned(first, second, 2)
+    hpr = first.frame.set_index("cultivation_day")[first.target]
+    mpr = second.frame.set_index("cultivation_day")[second.target]
+    row = table.iloc[10]
+    day = row.cultivation_day
+    assert np.isclose(row["S1 HPR"], hpr.loc[day - 2])
+    assert np.isclose(row["MPR"], mpr.loc[day])
+    assert not any(c.startswith("S2") for c in sets["S1 features + HPR"])

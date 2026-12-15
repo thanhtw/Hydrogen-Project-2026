@@ -42,7 +42,7 @@ class GroupAnalysisTests(unittest.TestCase):
                 )
         workbook.save(path)
 
-    def test_markers_define_combined_inputs_and_explicit_targets(self):
+    def test_markers_define_features_and_explicit_targets(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "Data.xlsx"
             self.create_workbook(path)
@@ -51,9 +51,8 @@ class GroupAnalysisTests(unittest.TestCase):
         for data in stages:
             self.assertEqual(data.marked, ["B: pH", "C: ΔpH1", "D: Total COD (%)"])
             # pH and COD are exactly collinear in this synthetic sheet (r = 1),
-            # so Combined keeps one of them.
+            # so only one of them is used as a feature.
             self.assertEqual(data.features, ["B: pH", "C: ΔpH1"])
-            self.assertEqual(data.groups, {"Combined": data.features})
             self.assertNotIn("F: VSS", data.frame)
             self.assertNotIn(data.target, data.features)
             self.assertIn("Hydrogen" if data.stage == 1 else "Methane", data.target)
@@ -139,8 +138,8 @@ class GroupAnalysisTests(unittest.TestCase):
         self.assertTrue(np.isnan(out.y[3]))  # first day of run 1: never joined across runs
         self.assertEqual(out.y[4], 5.0)
 
-    def test_combined_set_drops_exact_re_encodings(self):
-        from hydrogen_gra.data import combined_group
+    def test_exact_re_encodings_are_not_used_twice(self):
+        from hydrogen_gra.data import drop_reencodings
         x = np.arange(12, dtype=float)
         frame = pd.DataFrame({
             "A: pH": 6 + np.sin(x) / 10,
@@ -149,20 +148,20 @@ class GroupAnalysisTests(unittest.TestCase):
             "D: Total COD (%)": 3 * x,
             "E: ΔORP": np.cos(x),
         })
-        kept, dropped = combined_group(frame, list(frame.columns))
+        kept, dropped = drop_reencodings(frame, list(frame.columns))
         self.assertEqual(kept, ["A: pH", "D: Total COD (%)", "E: ΔORP"])
         self.assertEqual({d["dropped"] for d in dropped},
                          {"B: Residual COD (%)", "C: ΔpH2_normalization"})
 
-    def test_workbook_combined_set_and_cross_validation(self):
+    def test_workbook_features_and_cross_validation(self):
         from hydrogen_gra.cross_validation import cross_validate
         data = load_stage_groups(resolve_workbook("Data/Data-v2.xlsx"))[0]
-        combined = data.features
-        self.assertIn("K: pH", combined)
-        self.assertFalse(any(": Residual" in c for c in combined))
-        self.assertEqual(len(combined), 9)
+        features = data.features
+        self.assertIn("K: pH", features)
+        self.assertFalse(any(": Residual" in c for c in features))
+        self.assertEqual(len(features), 9)
         frame = prepare_stage(data)[0]
-        table = cross_validate(frame, combined[:2], data.target)
+        table = cross_validate(frame, features[:2], data.target)
         self.assertEqual(len(table), 5)
         self.assertTrue(table.CV_R2_mean.between(-10, 1).all())
 
