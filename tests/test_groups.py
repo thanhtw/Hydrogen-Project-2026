@@ -172,8 +172,8 @@ class GroupAnalysisTests(unittest.TestCase):
         self.assertIn("× 100", d["meaning"])
         d = describe("AA: Total COD (%)")
         self.assertEqual((d["kind"], d["unit"]), ("Level", "%"))
-        self.assertIn("Lab assay", d["measurement"])
-        self.assertIn("Gas analyser", describe("D: H2 conetnt (%)")["measurement"])
+        self.assertIn("Laboratory analysis", d["measurement"])
+        self.assertIn("Gas analyzer", describe("D: H2 conetnt (%)")["measurement"])
 
     def test_daily_change_stays_within_runs_and_consecutive_days(self):
         from hydrogen_gra.delta_contribution import daily_change, is_delta, own_gas

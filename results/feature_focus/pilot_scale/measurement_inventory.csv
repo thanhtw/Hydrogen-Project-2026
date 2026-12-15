@@ -1,0 +1,26 @@
+variable,measurement_source,unit,type,measured_days,of_days
+S1 pH,pH analyzer,,online measurement,29,29
+S1 ORP,ORP analyzer,mV,online measurement,29,29
+S1 H₂ content,Gas analyzer,%,online measurement,29,29
+S1 Biogas rate,Gas analyzer,L/d,online measurement,29,29
+HPR,Gas analyzer,L/L/d,online measurement,29,29
+S1 Temperature,Temperature analyzer,°C,online measurement,29,29
+S1 VSS,Laboratory analysis,mg/L,lab assay,15,29
+S1 Inlet sugar,Laboratory analysis,g/L,lab assay,15,29
+S1 Outlet sugar,Laboratory analysis,g/L,lab assay,15,29
+S1 Sugar removal,Laboratory analysis,%,lab assay,15,29
+S1 Inlet COD,Laboratory analysis,g/L,lab assay,15,29
+S1 Outlet COD,Laboratory analysis,g/L,lab assay,15,29
+S1 COD removal,Laboratory analysis,%,lab assay,15,29
+S2 pH,pH analyzer,,online measurement,29,29
+S2 ORP,ORP analyzer,mV,online measurement,29,29
+S2 CH₄ content,Gas analyzer,%,online measurement,29,29
+S2 Biogas rate,Gas analyzer,L/d,online measurement,29,29
+MPR,Gas analyzer,L/L/d,online measurement,29,29
+S2 Temperature,Temperature analyzer,°C,online measurement,29,29
+S2 VSS,Laboratory analysis,mg/L,lab assay,15,29
+S2 Outlet sugar,Laboratory analysis,g/L,lab assay,15,29
+S2 Sugar removal,Laboratory analysis,%,lab assay,15,29
+S2 Outlet COD,Laboratory analysis,g/L,lab assay,15,29
+S2 COD removal,Laboratory analysis,%,lab assay,15,29
+Antifoam,Operating setting,ml/L,operating setting,29,29

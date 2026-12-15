@@ -13,7 +13,7 @@ from sklearn.preprocessing import MinMaxScaler
 from .core import gra
 from .data import resolve_workbook, dataset_slug
 from .data import load_stage_groups
-from .evaluation import score
+from .metrics import score
 from .models import MODEL_NAMES, paper_regressor
 from .names import chart_feature_name, chart_target_name
 from .preprocessing import prepare_group_cohort

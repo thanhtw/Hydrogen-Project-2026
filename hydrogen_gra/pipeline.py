@@ -1,4 +1,4 @@
-"""Run every project result in one command: feature analysis, stage 1 → stage 2, time series, stage-2 prediction, top-feature forecasts, sensor design.
+"""Run every project result in one command: feature analysis, stage 1 → stage 2, time series, stage-2 prediction, top-feature forecasts, feature focus.
 
     python -m hydrogen_gra.pipeline
 
@@ -8,8 +8,8 @@ Outputs (defaults):
     results/coupled_timeseries/   next-day Methane forecasting with upstream inputs
     results/stage2_prediction/    per scale: what MPR relates to; rolling 1–3-day MPR forecasts, intervals, equation
     results/ranked_forecast/      scale × stage: HPR and MPR 1–2 days ahead from the top-ranked features; which day matters
-    results/sensor_design/        per scale: monitoring dataset, soft sensors, good ranges,
-                                  operating changes, sensor priority; lab-vs-pilot comparison
+    results/feature_focus/        per scale: monitoring dataset, assay estimates, good ranges,
+                                  operating changes, focus list; lab-vs-pilot comparison
     results/run_manifest.json     source hash, settings, versions, timings, file counts
 Internal models/provenance go to .analysis/feature_groups/ and .analysis/coupled_timeseries/.
 """
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .data import resolve_workbook
 
-STEPS = ("feature_analysis", "cross_stage", "coupled", "stage2_prediction", "ranked_forecast", "sensor_design")
+STEPS = ("feature_analysis", "cross_stage", "coupled", "stage2_prediction", "ranked_forecast", "feature_focus")
 
 
 def count_files(folder):
@@ -139,17 +139,17 @@ def run_pipeline(
             "strongest_day": {k: {h: v[h]["best_single_day"] for h in ("H1", "H2")} for k, v in summaries.items()},
             **count_files(output),
         }
-    if "sensor_design" in steps:
-        from .sensor_design import run as run_sensor_design
+    if "feature_focus" in steps:
+        from .feature_focus import run as run_feature_focus
 
         print(
-            "\n=== [6/6] Sensor and operating-range design -> results/sensor_design ===",
+            "\n=== [6/6] Feature focus and operating ranges -> results/feature_focus ===",
             flush=True,
         )
         start = time.perf_counter()
-        output = results / "sensor_design"
-        run_sensor_design(source, output)
-        manifest["steps"]["sensor_design"] = {
+        output = results / "feature_focus"
+        run_feature_focus(source, output)
+        manifest["steps"]["feature_focus"] = {
             "output": str(output),
             "seconds": round(time.perf_counter() - start, 1),
             **count_files(output),
@@ -174,7 +174,7 @@ def run_pipeline(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Run all project results (feature analysis, stage 1 -> stage 2, time series, stage-2 prediction, top-feature forecasts, sensor design)."
+        description="Run all project results (feature analysis, stage 1 -> stage 2, time series, stage-2 prediction, top-feature forecasts, feature focus)."
     )
     parser.add_argument(
         "--data", type=Path, help="Workbook; Data/Data-v2.xlsx when omitted"

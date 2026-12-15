@@ -34,7 +34,7 @@ The study answers three main questions.
   - persistence is chosen by validation;
   - upstream HPR helps a stage-2 forecast (−40 % error) only through the one regime shift in the test window.
 - When stage-1 pH was lowered, stage 1 passed on five times more sugar and MPR rose 31 %, but stage 2 recovered only 13 % of the lost H₂ energy; total energy halved.
-- **How to predict stage 2 instead.** The best predictor 1–3 days ahead is MPR's own recent values plus stage 2's online sensors (pH, ORP, gas shares; Ridge refitted daily). Over 48–50 rolling forecasts it beats persistence by 16 %, 21 % and 10 %, with an honest 80 % interval; the gain is not yet significant. Adding stage-1 signals makes it worse.
+- **How to predict stage 2 instead.** The best predictor 1–3 days ahead is MPR's own recent values plus stage 2's own daily readings (pH, ORP, gas shares; Ridge refitted daily). Over 48–50 rolling forecasts it beats persistence by 16 %, 21 % and 10 %, with an honest 80 % interval; the gain is not yet significant. Adding stage-1 signals makes it worse.
 
 **Forecasting HPR and MPR 1–2 days ahead from the top-ranked features (§6.4).** Rolling forecasts (48 per horizon, lab, preprocessed data) used the top 5 features of days t, t−1, t−2 and t−3 together with the output's own recent values.
 - **MPR:** the strong day is **yesterday (t−1)**. Tomorrow's MPR improves by +8 % vs persistence with the SHAP top 5, and by **+14.5 %** with the GRA top 5 (95 % interval +5.5…+21.6 %). For two days ahead, readings from day t−3 help most (+10 %).
@@ -42,7 +42,7 @@ The study answers three main questions.
 - **HPR:** no earlier day adds reliably (best: yesterday, +4 %, within noise). "Tomorrow = today" is as good.
 - The output's own past is the most needed input.
 
-These results point to the organic load passed between the reactors as the missing measurement. An online COD/sugar analyser between the stages is the first sensor to add.
+These results point to the organic load passed between the reactors as the measurement that deserves the most attention: it is analysed only every ~2 days, yet it is the top-ranked feature of stage 1 and what stage 1 hands to stage 2.
 
 ## Main questions and answers
 
@@ -53,7 +53,7 @@ These results point to the organic load passed between the reactors as the missi
 | — | How well do the features predict each stage's own output? | Lab: cross-validated R² 0.69 (HPR, RF) and 0.79 (MPR, KNN); 0.41 / 0.53 on later days. Pilot HPR is not predictable (29 days). | [§6](#6-how-well-the-features-predict-each-stages-own-output) |
 | — | Can the top-ranked features forecast HPR and MPR 1–2 days ahead, and which earlier day matters? | Only together with the output's own past. **MPR:** yesterday's features (day t−1) are the strongest day (+8 % with the SHAP top 5, +14.5 % with the GRA top 5, significant). ORP/pH act within 1 day; COD removal acts after 2–3 days. **HPR:** no day adds reliably; "tomorrow = today" is as good. Pilot: nothing beats persistence. | [§6.4](#64-forecasting-hpr-and-mpr-12-days-ahead-from-the-top-ranked-features-which-day-matters) |
 | Q3 | **S1 → S2:** can S1 features and S1 output predict S2 output? | **Not across operating conditions:** the shuffled R² of 0.74 equals that of the period label alone (placebo p = 0.12); held-out period R² +0.27 vs +0.62 for S2's own features; next-day S1-only forecasts fail (test R² ≤ −6.9). The negative whole-run relation is a between-period effect (Simpson's paradox). **Within a condition**, S1 explains ~30 % of day-to-day MPR, leads it by ~1 day with a positive sign, and adds to S2 data at lags 1–2 (R² 0.25 → 0.57). Lowering S1 pH sent 5× more sugar to S2, but S2 recovered only 13 % of the lost H₂ energy. **To predict MPR**, use its own last days + S2 pH, ORP and gas shares (+16 % next day vs persistence, 80 % interval); stage-1 signals do not help. | [§7](#7-q3-can-stage-1-features-and-stage-1-output-predict-stage-2-output) |
-| Q4 | What does this mean for the process; which sensor first? | Watch H₂/CO₂ share in S1 and ORP in S2; measure the organic load between the stages online (priority 1 at both scales). | [§8](#8-sensor-design), [§9](#9-discussion-contribution-to-the-production-process) |
+| Q4 | What does this mean for the process; which features deserve the most attention? | Follow the H₂/CO₂ share in S1 and ORP in S2 day by day; the between-stage organic load (S1 outlet sugar, sugar removal) carries the most importance at both scales and is analysed only every ~2 days. | [§8](#8-which-features-deserve-the-most-attention), [§9](#9-discussion-contribution-to-the-production-process) |
 
 **Scope.** Each scale is one run, and every operating change was made once and is confounded with time. The results describe these runs. They are **hypotheses for the next experiment, not causal effects or validated setpoints** ([§11](#11-limitations)).
 
@@ -68,9 +68,9 @@ The study therefore asks:
 - **Q1.** Which recorded features are most important for each stage's output?
 - **Q2.** In which direction and by how much does each feature change the output of stage 1 and stage 2?
 - **Q3.** Can the features and the output of stage 1 predict the output of stage 2, on the same day or the next day?
-- **Q4.** What do the answers mean for operating the reactors, and which sensor should be added first?
+- **Q4.** What do the answers mean for operating the reactors, and which features deserve the most attention?
 
-The workflow follows Wang et al., *Int. J. Hydrogen Energy* 68 (2024) 388–397 (GRA → SHAP → five models over GRA prefixes). It adds cross-validation, effect sizes, a stage-1 → stage-2 analysis, causal time-series forecasting and a sensor-design step.
+The workflow follows Wang et al., *Int. J. Hydrogen Energy* 68 (2024) 388–397 (GRA → SHAP → five models over GRA prefixes). It adds cross-validation, effect sizes, a stage-1 → stage-2 analysis, causal time-series forecasting and a feature-focus step.
 
 # 2. Data
 
@@ -108,7 +108,7 @@ The features are the workbook's own input columns, marked in row 1 of each sheet
 
 **Sources.**
 
-- Gas shares come from the gas analyser, pH and ORP from the reactor probes. All are online and read once a day.
+- Gas shares come from the gas analyzer, pH and ORP from the pH and ORP analyzers. All are read once a day.
 - Removal % comes from lab assays of the inlet and outlet: removal = 100 × (inlet − outlet) / inlet.
 
 Full table per stage: `feature_table.csv`, e.g. [lab stage 1](results/feature_analysis/lab_scale/1st_stage/feature_table.csv). "Measured / interpolated days" counts the retained days with a recorded value and with a value filled by interpolation (§2.3).
@@ -117,15 +117,15 @@ Full table per stage: `feature_table.csv`, e.g. [lab stage 1](results/feature_an
 
 | Col. | Feature | Kind | Unit | Source | Measured / interpolated days | Mean ± SD | Range |
 |---|---|---|---|---|---:|---:|---:|
-| D | H₂ content | Level | % | Gas analyser (online) | 79 / 0 | 36.6 ± 9.9 | 16.9 to 55.8 |
-| E | ΔH₂ content | Δ | % | Gas analyser (online) | 79 / 0 | −0.41 ± 3.75 | −14.63 to 11.71 |
-| H | CO₂ content | Level | % | Gas analyser (online) | 79 / 0 | 50.9 ± 8.9 | 32.3 to 69.8 |
-| I | ΔCO₂ content | Δ | % | Gas analyser (online) | 79 / 0 | 0.2 ± 6.7 | −14.8 to 30.1 |
-| K | pH | Level | – | pH probe (online) | 79 / 0 | 5.89 ± 0.21 | 5.41 to 6.36 |
-| M | ΔpH1 | Δ | pH units × 100 | pH probe (online) | 79 / 0 | −0.7 ± 16.5 | −62.0 to 73.0 |
-| Q | ΔORP | Δ | mV | ORP probe (online) | 79 / 0 | 0.0 ± 15.2 | −51.0 to 30.0 |
-| W | Sugar removal | Level | % | Lab assay, inlet and outlet sugar | 35 / 44 | 91.9 ± 6.1 | 75.1 to 98.2 |
-| AA | COD removal | Level | % | Lab assay, inlet and outlet COD | 35 / 44 | 11.5 ± 4.9 | 2.3 to 21.4 |
+| D | H₂ content | Level | % | Gas analyzer | 79 / 0 | 36.6 ± 9.9 | 16.9 to 55.8 |
+| E | ΔH₂ content | Δ | % | Gas analyzer | 79 / 0 | −0.41 ± 3.75 | −14.63 to 11.71 |
+| H | CO₂ content | Level | % | Gas analyzer | 79 / 0 | 50.9 ± 8.9 | 32.3 to 69.8 |
+| I | ΔCO₂ content | Δ | % | Gas analyzer | 79 / 0 | 0.2 ± 6.7 | −14.8 to 30.1 |
+| K | pH | Level | – | pH analyzer | 79 / 0 | 5.89 ± 0.21 | 5.41 to 6.36 |
+| M | ΔpH1 | Δ | pH units × 100 | pH analyzer | 79 / 0 | −0.7 ± 16.5 | −62.0 to 73.0 |
+| Q | ΔORP | Δ | mV | ORP analyzer | 79 / 0 | 0.0 ± 15.2 | −51.0 to 30.0 |
+| W | Sugar removal | Level | % | Laboratory analysis (every ~2 days) | 35 / 44 | 91.9 ± 6.1 | 75.1 to 98.2 |
+| AA | COD removal | Level | % | Laboratory analysis (every ~2 days) | 35 / 44 | 11.5 ± 4.9 | 2.3 to 21.4 |
 
 Output HPR on the 79 retained days: 6.24 ± 3.22 L/L/d (0.52–14.55). The level ORP of stage 1 is not marked as a feature on this sheet, only its daily change.
 
@@ -133,16 +133,16 @@ Output HPR on the 79 retained days: 6.24 ± 3.22 L/L/d (0.52–14.55). The level
 
 | Col. | Feature | Kind | Unit | Source | Measured / interpolated days | Mean ± SD | Range |
 |---|---|---|---|---|---:|---:|---:|
-| D | H₂ content | Level | % | Gas analyser (online) | 79 / 0 | 0.92 ± 0.19 | 0.89 to 2.63 |
-| E | ΔH₂ content | Δ | % | Gas analyser (online) | 76 / 3 | 0.00 ± 0.27 | −1.71 to 1.67 |
-| G | CH₄ content | Level | % | Gas analyser (online) | 79 / 0 | 64.1 ± 4.4 | 44.8 to 72.8 |
-| H | ΔCH₄ content | Δ | % | Gas analyser (online) | 79 / 0 | 0.0 ± 5.0 | −21.0 to 24.7 |
-| O | pH | Level | – | pH probe (online) | 79 / 0 | 7.33 ± 0.22 | 6.35 to 7.62 |
-| Q | ΔpH1 | Δ | pH units × 100 | pH probe (online) | 79 / 0 | 0.3 ± 13.0 | −59.0 to 54.0 |
-| T | ORP | Level | mV | ORP probe (online) | 79 / 0 | −517.6 ± 20.2 | −540.0 to −439.0 |
-| U | ΔORP | Δ | mV | ORP probe (online) | 79 / 0 | −0.4 ± 7.7 | −35.0 to 40.0 |
-| AA | Sugar removal | Level | % | Lab assay, inlet and outlet sugar | 35 / 44 | 80.0 ± 8.3 | 52.4 to 94.1 |
-| AE | COD removal | Level | % | Lab assay, inlet and outlet COD | 35 / 44 | 58.8 ± 19.2 | 14.8 to 89.4 |
+| D | H₂ content | Level | % | Gas analyzer | 79 / 0 | 0.92 ± 0.19 | 0.89 to 2.63 |
+| E | ΔH₂ content | Δ | % | Gas analyzer | 76 / 3 | 0.00 ± 0.27 | −1.71 to 1.67 |
+| G | CH₄ content | Level | % | Gas analyzer | 79 / 0 | 64.1 ± 4.4 | 44.8 to 72.8 |
+| H | ΔCH₄ content | Δ | % | Gas analyzer | 79 / 0 | 0.0 ± 5.0 | −21.0 to 24.7 |
+| O | pH | Level | – | pH analyzer | 79 / 0 | 7.33 ± 0.22 | 6.35 to 7.62 |
+| Q | ΔpH1 | Δ | pH units × 100 | pH analyzer | 79 / 0 | 0.3 ± 13.0 | −59.0 to 54.0 |
+| T | ORP | Level | mV | ORP analyzer | 79 / 0 | −517.6 ± 20.2 | −540.0 to −439.0 |
+| U | ΔORP | Δ | mV | ORP analyzer | 79 / 0 | −0.4 ± 7.7 | −35.0 to 40.0 |
+| AA | Sugar removal | Level | % | Laboratory analysis (every ~2 days) | 35 / 44 | 80.0 ± 8.3 | 52.4 to 94.1 |
+| AE | COD removal | Level | % | Laboratory analysis (every ~2 days) | 35 / 44 | 58.8 ± 19.2 | 14.8 to 89.4 |
 
 Output MPR: 0.81 ± 0.32 L/L/d (0.07–1.44).
 
@@ -150,14 +150,14 @@ Output MPR: 0.81 ± 0.32 L/L/d (0.07–1.44).
 
 | Col. | Feature | Kind | Unit | Source | Measured / interpolated days | Mean ± SD | Range |
 |---|---|---|---|---|---:|---:|---:|
-| D | H₂ content | Level | % | Gas analyser (online) | 29 / 0 | 38.3 ± 5.3 | 31.6 to 52.4 |
-| E | ΔH₂ content | Δ | % | Gas analyser (online) | 29 / 0 | −0.60 ± 2.91 | −9.30 to 4.90 |
-| H | pH | Level | – | pH probe (online) | 29 / 0 | 6.19 ± 0.19 | 5.76 to 6.55 |
-| J | ΔpH1 | Δ | pH units × 100 | pH probe (online) | 29 / 0 | −17.3 ± 91.2 | −481.0 to 43.0 |
-| M | ORP | Level | mV | ORP probe (online) | 29 / 0 | −466.4 ± 79.6 | −544.0 to −98.0 |
-| N | ΔORP | Δ | mV | ORP probe (online) | 29 / 0 | 5.3 ± 109.0 | −402.0 to 400.0 |
-| T | Sugar removal | Level | % | Lab assay, inlet and outlet sugar | 15 / 14 | 88.4 ± 3.9 | 71.5 to 91.4 |
-| X | COD removal | Level | % | Lab assay, inlet and outlet COD | 15 / 14 | 17.8 ± 3.0 | 12.8 to 23.0 |
+| D | H₂ content | Level | % | Gas analyzer | 29 / 0 | 38.3 ± 5.3 | 31.6 to 52.4 |
+| E | ΔH₂ content | Δ | % | Gas analyzer | 29 / 0 | −0.60 ± 2.91 | −9.30 to 4.90 |
+| H | pH | Level | – | pH analyzer | 29 / 0 | 6.19 ± 0.19 | 5.76 to 6.55 |
+| J | ΔpH1 | Δ | pH units × 100 | pH analyzer | 29 / 0 | −17.3 ± 91.2 | −481.0 to 43.0 |
+| M | ORP | Level | mV | ORP analyzer | 29 / 0 | −466.4 ± 79.6 | −544.0 to −98.0 |
+| N | ΔORP | Δ | mV | ORP analyzer | 29 / 0 | 5.3 ± 109.0 | −402.0 to 400.0 |
+| T | Sugar removal | Level | % | Laboratory analysis (every ~2 days) | 15 / 14 | 88.4 ± 3.9 | 71.5 to 91.4 |
+| X | COD removal | Level | % | Laboratory analysis (every ~2 days) | 15 / 14 | 17.8 ± 3.0 | 12.8 to 23.0 |
 
 Output HPR: 3.64 ± 1.40 L/L/d (0.72–6.34).
 
@@ -165,14 +165,14 @@ Output HPR: 3.64 ± 1.40 L/L/d (0.72–6.34).
 
 | Col. | Feature | Kind | Unit | Source | Measured / interpolated days | Mean ± SD | Range |
 |---|---|---|---|---|---:|---:|---:|
-| D | CH₄ content | Level | % | Gas analyser (online) | 29 / 0 | 50.3 ± 6.2 | 30.0 to 59.7 |
-| E | ΔCH₄ content | Δ | % | Gas analyser (online) | 29 / 0 | 0.04 ± 4.97 | −20.97 to 9.40 |
-| H | pH | Level | – | pH probe (online) | 29 / 0 | 7.08 ± 0.28 | 6.30 to 7.34 |
-| I | ΔpH1 | Δ | pH units | pH probe (online) | 29 / 0 | 0.03 ± 0.11 | −0.38 to 0.24 |
-| K | ORP | Level | mV | ORP probe (online) | 29 / 0 | −494.0 ± 14.3 | −522.0 to −458.0 |
-| L | ΔORP | Δ | mV | ORP probe (online) | 29 / 0 | −3.7 ± 21.3 | −94.0 to 26.0 |
-| R | Sugar removal | Level | % | Lab assay, inlet and outlet sugar | 15 / 14 | 44.4 ± 13.7 | 22.7 to 77.4 |
-| V | COD removal | Level | % | Lab assay, inlet and outlet COD | 15 / 14 | 24.1 ± 10.6 | 5.1 to 41.5 |
+| D | CH₄ content | Level | % | Gas analyzer | 29 / 0 | 50.3 ± 6.2 | 30.0 to 59.7 |
+| E | ΔCH₄ content | Δ | % | Gas analyzer | 29 / 0 | 0.04 ± 4.97 | −20.97 to 9.40 |
+| H | pH | Level | – | pH analyzer | 29 / 0 | 7.08 ± 0.28 | 6.30 to 7.34 |
+| I | ΔpH1 | Δ | pH units | pH analyzer | 29 / 0 | 0.03 ± 0.11 | −0.38 to 0.24 |
+| K | ORP | Level | mV | ORP analyzer | 29 / 0 | −494.0 ± 14.3 | −522.0 to −458.0 |
+| L | ΔORP | Δ | mV | ORP analyzer | 29 / 0 | −3.7 ± 21.3 | −94.0 to 26.0 |
+| R | Sugar removal | Level | % | Laboratory analysis (every ~2 days) | 15 / 14 | 44.4 ± 13.7 | 22.7 to 77.4 |
+| V | COD removal | Level | % | Laboratory analysis (every ~2 days) | 15 / 14 | 24.1 ± 10.6 | 5.1 to 41.5 |
 
 Output MPR: 0.57 ± 0.24 L/L/d (0.11–0.87).
 
@@ -271,7 +271,7 @@ This is the strict, causal version of Q3. At the end of day *t*, forecast MPR on
 - **Samples.** One sample per decision day *t* with a measured MPR on day *t* + 1: 75 samples (target days 6–80).
 - **History *h*.** The number of past days of each signal used: *h* = 1 uses day *t* only; *h* = 3 uses *t*, *t* − 1, *t* − 2.
 - **Upstream delay *d*.** Stage-1 signals are taken from days *t* − *d* … *t* − *d* − *h* + 1, *d* = 0–3. Stage-1 effluent needs time to reach and act on stage 2, so the delay is selected, not assumed.
-- **No look-ahead.** Lab assays are carried forward from their last measurement, not interpolated, because interpolation would use a future assay. Each assay gets an "age" feature (days since it was measured). Daily-change features are never carried forward.
+- **No look-ahead.** Laboratory analyses are carried forward from their last measurement, not interpolated, because interpolation would use a future analysis. Each analysis gets an "age" feature (days since it was measured). Daily-change features are never carried forward.
 - **Input blocks.**
   - MPR history: MPR(*t*), MPR(*t* − 1), …;
   - stage-2 features at *t* … *t* − *h* + 1;
@@ -317,19 +317,19 @@ All learned models standardise inputs (and the target) with statistics of the tr
 
 The 15-day test above covers a single regime. To judge how MPR can be predicted in practice, a **rolling-origin** evaluation was run over most of the run ([stage2_prediction.py](hydrogen_gra/stage2_prediction.py)).
 - At the end of each day *t* from day 30 on (pilot: day 12), every model is refitted on the days whose target is already known. It forecasts MPR at *t* + 1, *t* + 2 and *t* + 3.
-- Only **online** signals known on day *t* are used. Input sets combine MPR's last three days (AR) with stage-2 sensors, stage-1 signals, or stage-1 deviations from their trailing 7-day mean.
+- Only **online** signals known on day *t* are used. Input sets combine MPR's last three days (AR) with stage-2 daily readings, stage-1 signals, or stage-1 deviations from their trailing 7-day mean.
 - Ridge (α = 10) is used for every set, and a Random Forest for AR + S2. Skill is measured against persistence, with a 3-day moving-block bootstrap interval.
 - An 80 % prediction interval comes from each model's own earlier errors.
 - The relationship of every signal with MPR is reported whole-run and within operating periods, on measured days only.
 
-## 3.6 Sensor design
+## 3.6 Feature focus
 
-Physical signals, including unmarked ones such as inlet/outlet COD and stage-1 ORP, are mapped to the sensors that deliver them. Four analyses follow:
+Every recorded variable, including unmarked ones such as inlet/outlet COD and stage-1 ORP, is listed with where its value comes from and how often it is available. Four analyses follow:
 
-- **A.** Soft sensors that try to replace each COD/sugar assay from online signals.
+- **A.** Can the daily readings stand in for each COD/sugar analysis?
 - **B.** Whole-run vs within-period Spearman associations, with a 3-day block-bootstrap interval.
 - **C.** Production per operating period.
-- **D.** Sign-aligned GRA + SHAP importance rate and sensor priority.
+- **D.** Sign-aligned GRA + SHAP importance rate, rolled up into a focus list.
 
 ---
 
@@ -483,7 +483,7 @@ Two properties of Deng GRA explain the disagreement:
 | Feed-line fault (3 days) | 2.06 | 1.07 |
 | 60 % molasses, S1 pH 5.5 | **1.52** (1.19–1.91) | **1.21** |
 
-![Production through the lab operating periods](results/sensor_design/lab_scale/operating_periods_timeline.png)
+![Production through the lab operating periods](results/feature_focus/lab_scale/operating_periods_timeline.png)
 
 **Within-period associations** (after removing each period's mean; 95 % block-bootstrap interval):
 
@@ -496,7 +496,7 @@ Two properties of Deng GRA explain the disagreement:
 | MPR | HPR (same day) | +0.26 (+0.02 to +0.46) | −0.31 | holds, opposite to the trend |
 | MPR | S2 COD removal, S2 Outlet COD, S2 pH | interval includes 0 | ±0.72–0.86 | **trend only** |
 
-![Associations with HPR](results/sensor_design/lab_scale/good_range_association_HPR.png)
+![Associations with HPR](results/feature_focus/lab_scale/good_range_association_HPR.png)
 
 **Answer to Q2.**
 
@@ -973,7 +973,7 @@ Only **online signals known on day *t*** are used: no assays, no interpolation, 
 |---|---|---|
 | Persistence | MPR(*t*) | "tomorrow = today" |
 | AR | MPR(*t*), MPR(*t* − 1), MPR(*t* − 2) | MPR's own recent past |
-| **AR + S2** | + S2 pH, ORP, CH₄, H₂, CO₂ content on day *t* | stage 2's own online sensors |
+| **AR + S2** | + S2 pH, ORP, CH₄, H₂, CO₂ content on day *t* | stage 2's own daily readings |
 | AR + S1 | + S1 HPR, H₂, CO₂, pH, ORP on *t* and *t* − 1 | stage 1 as measured |
 | AR + S1 dev | + the same as deviations from their trailing 7-day mean | the within-period stage-1 signal of §7.4.4, made causal |
 | AR + S2 + S1 dev; AR + S2 + S1 | both | everything online |
@@ -1000,11 +1000,11 @@ Next-day MAE of AR + S2: 0.093 L/L/d (persistence 0.095), R² 0.49 (persistence 
 ![Next-day forecast refitted daily, with 80 % interval (lab)](results/stage2_prediction/lab_scale/forecast_timeline.png)
 
 **Reading.**
-- **The best predictor of MPR is MPR's own recent values plus stage 2's own online sensors.** It is the only set ahead of persistence at all three horizons.
+- **The best predictor of MPR is MPR's own recent values plus stage 2's own daily readings.** It is the only set ahead of persistence at all three horizons.
 - **Its gain is not proven.** Every 95 % interval includes 0, which is expected with 50 forecasts. Per period, its next-day MAE is clearly lower only in the pH 5.5 period (0.093 vs 0.120). Elsewhere it is about equal to persistence (`forecast_period_errors.csv`).
 - **Stage-1 signals do not improve a causal forecast.** This holds for raw signals and for deviations from the trailing mean, and the loss grows with the horizon. The within-period stage-1 information of §7.4.4 depends on knowing the period mean, which a forecaster does not know in advance.
 - **A linear model beats the forest.** RF cannot extrapolate the upward MPR trend in the last period.
-- **These inputs work better than §7.3's "Stage 2" configuration.** That configuration used 39 lagged inputs including assays and daily changes, and scored −36 % on its 15 test days. Five same-day online sensors work better than many lagged inputs.
+- **These inputs work better than §7.3's "Stage 2" configuration.** That configuration used 39 lagged inputs including assays and daily changes, and scored −36 % on its 15 test days. Five same-day readings work better than many lagged inputs.
 - **Pilot:** no model beats persistence at 1–2 days ahead (best skill −44 % to −76 %, 14–16 forecasts). With 29 days, **persistence is the pilot predictor**.
 
 ### 7.6.3 The prediction equation and its uncertainty
@@ -1042,51 +1042,53 @@ Refitted on all 78 usable lab days, the next-day model is (`forecast_equation.cs
 | Pilot | Same-day stage-1 signals (ORP, H₂ share) carry information within periods (R² 0.44) and add to stage 2 under a held-out period (0.16 → 0.44). There is no lead (lags 1–3 ≤ 0) and no significant Granger-type test. | §7.4.6 |
 | Q3g. How should stage-2 output be related and predicted? | **Relationship:** report whole-run and within-period r together. The stable relations are stage-2 signals: COD removal +, ORP −, pH +. All stage-1 output signals reverse sign. **Prediction:** MPR's own last 3 days + S2 pH, ORP and gas shares (Ridge, refitted daily) is the best predictor 1–3 days ahead (skill +16 / +21 / +10 % vs persistence, 48–50 rolling forecasts, 95 % intervals include 0), with an honest 80 % interval (coverage 79–86 %). Adding stage-1 signals makes it worse. Pilot: persistence. | §7.6 |
 
-**In one sentence:** stage-1 features and output **do not predict stage-2 output across operating conditions**. The apparent prediction comes from the shared operating schedule, and the whole-run negative relation is a between-period effect. **Within a stable condition**, stage 1 carries a real, positive, short-range (0–2 day) signal about stage 2. It is too small to forecast MPR: in a causal forecast it adds nothing to stage 2's own data (§7.6.2). The best practical predictor of MPR uses MPR's own recent values and stage 2's own online sensors.
+**In one sentence:** stage-1 features and output **do not predict stage-2 output across operating conditions**. The apparent prediction comes from the shared operating schedule, and the whole-run negative relation is a between-period effect. **Within a stable condition**, stage 1 carries a real, positive, short-range (0–2 day) signal about stage 2. It is too small to forecast MPR: in a causal forecast it adds nothing to stage 2's own data (§7.6.2). The best practical predictor of MPR uses MPR's own recent values and stage 2's own daily readings.
 
-# 8. Sensor design
+# 8. Which features deserve the most attention
 
-Full outputs: [results/sensor_design/](results/sensor_design/).
+Full outputs: [results/feature_focus/](results/feature_focus/).
 
-**Can online sensors replace the lab assays?** Ridge and RF soft sensors estimated each COD/sugar assay from same-day online signals and were tested on an unseen period.
+**Can the daily readings stand in for the laboratory analyses?** Ridge and RF models estimated each COD/sugar value from the same day's readings and were tested on an unseen operating period.
 
-- **Lab: no.** Every soft sensor is worse than reusing the previous lab value (MAE 1.23–6.56×).
+- **Lab: no.** Every estimate is worse than simply carrying the previous laboratory result forward (MAE 1.23–6.56×).
 - **Pilot: not for COD.**
 
-![Soft-sensor performance](results/sensor_design/lab_scale/soft_sensor_performance.png)
+The sugar and COD values therefore cannot be replaced by a model. They have to be analysed, and they are analysed only every ~2 days.
 
-**Signal importance** (sign-aligned GRA + SHAP; H₂/CH₄/CO₂ content excluded because they define production):
+![Estimating the laboratory analyses from the daily readings](results/feature_focus/lab_scale/assay_estimate_performance.png)
 
-| Rank | HPR signal (sensor) | Rate | MPR signal (sensor) | Rate |
+**Feature importance** (sign-aligned GRA + SHAP; H₂/CH₄/CO₂ content excluded because they define production):
+
+| Rank | HPR feature | Rate | MPR feature | Rate |
 |---:|---|---:|---|---:|
-| 1 | S1 Sugar removal (feed + between-stage analysers) | 19.6 % | **S2 ORP** (S2 ORP probe) | 18.2 % |
-| 2 | S1 Outlet sugar (between-stage analyser) | 14.0 % | S2 Outlet COD | 12.8 % |
-| 3 | **S1 ORP** (S1 ORP probe) | 12.2 % | S2 COD removal | 10.9 % |
+| 1 | S1 Sugar removal | 19.6 % | **S2 ORP** | 18.2 % |
+| 2 | S1 Outlet sugar | 14.0 % | S2 Outlet COD | 12.8 % |
+| 3 | **S1 ORP** | 12.2 % | S2 COD removal | 10.9 % |
 
-**Sensor priority:**
+**Focus list.** Each variable is grouped by its GRA/SHAP rank, whether its association holds within operating periods, and how often it is available.
 
-| Priority | Lab scale | Pilot scale |
+| Group | Lab scale | Pilot scale |
 |---|---|---|
-| **1. Integrate first** | **Between-stage COD/sugar analyser** (54 % of HPR and 35 % of MPR importance; cannot be soft-sensed). Feed analyser. | **Between-stage COD/sugar analyser** (44 % / 34 %). Stage-1 VSS sensor. |
-| 2. Log continuously | S2 and S1 ORP probes | S1 and S2 pH probes |
-| 3. Verify first | S2 outlet analyser (trend-driven) | Feed analyser, S2 VSS |
-| 4. Lower | pH probes, gas analysers | ORP and temperature probes |
+| **1. Focus first** (important, analysed only every ~2 days) | **S1 Sugar removal** (HPR #1) and **S1 Outlet sugar** (HPR #2): 54 % of the HPR importance and 35 % of the MPR importance, and no model can stand in for them | **S1 VSS** (HPR #3) and **S1 Outlet COD** (HPR #4) |
+| 2. Follow daily (important and confirmed) | S2 ORP (MPR #1), S1 ORP (HPR #3) | S2 pH (MPR #1), S1 pH (HPR #2) |
+| 3. Important but trend-driven: confirm first | S2 Outlet COD, S2 COD removal | S1 COD removal, S2 VSS |
+| 4. Lower | pH, gas shares, inlet values | ORP, temperature |
 
-![Sensor priority](results/sensor_design/lab_scale/sensor_priority.png)
+![Focus list](results/feature_focus/lab_scale/focus_list.png)
 
 **Lab vs pilot:**
 
 - Stage 1 is similar at both scales (H₂ share 38 %, sugar removal ≈ 90 %), but the pilot makes half the H₂ per litre.
 - Stage 2 differs most (COD removal 25 % vs 64 %).
-- Only the between-stage analyser as priority 1 carries over; the detailed rankings do not.
+- Only "focus on the between-stage organic load" carries over; the detailed rankings do not.
 
 # 9. Discussion: contribution to the production process
 
 ## 9.1 Ranking (Q1) → what operators must watch
 
-- **Stage 1:** the H₂ share of the biogas and the degree of sugar conversion carry 82 % of the explanatory power. The online gas analyser is the fastest indicator: a falling H₂ share warns of an H₂ loss before the daily HPR is computed.
+- **Stage 1:** the H₂ share of the biogas and the degree of sugar conversion carry 82 % of the explanatory power. The H₂ share is the fastest indicator: a fall warns of an H₂ loss before the daily HPR is computed.
 - **Stage 2:** ORP and COD removal carry 83 %.
-- **Method:** GRA alone misranks the negative indicators (CO₂, ORP). Rankings used to choose sensors or control variables must preserve the sign.
+- **Method:** GRA alone misranks the negative indicators (CO₂, ORP). Rankings used to choose which variables to follow must preserve the sign.
 
 ## 9.2 Effects (Q2) → operating targets to test
 
@@ -1104,11 +1106,11 @@ Full outputs: [results/sensor_design/](results/sensor_design/).
 
 These thresholds were observed in one run each. They are candidate setpoints to confirm, not proven optima.
 
-## 9.3 Machine learning → soft sensors for each stage's own output
+## 9.3 Machine learning → estimating each stage's own output
 
 - RF/XGBoost estimate same-day HPR and MPR from the stage's own features with CV R² 0.69–0.79, and 0.41–0.53 for a new period.
 - Four features per stage suffice.
-- These models can cross-check gas flow meters and fill days with meter failures. They depend on the assay-based removal %, measured only every ~2 days.
+- These models can cross-check the recorded production and fill days whose value is missing. They depend on the removal %, analysed only every ~2 days.
 
 ## 9.4 Stage 1 → stage 2 (Q3) → how the stages interact
 
@@ -1120,7 +1122,7 @@ These thresholds were observed in one run each. They are candidate setpoints to 
   2. **Within a steady condition**, a rise in stage-1 HPR or H₂ share (fall in CO₂ share) is a **qualitative cue that CH₄ will be higher in the next 1–2 days**. It does not improve a causal forecast (§7.6.2).
   3. **After any operating change, stage-1 signals say nothing reliable about stage 2** until the new relation has been learned. Stage-2-only interventions (HRT) are invisible to stage 1. Forecasting models must be retrained per condition.
   4. **To predict MPR**, use its own last three days plus stage-2 pH, ORP and gas shares, refitted daily, with an 80 % interval (§7.6.3). A measured MPR outside the interval is an alarm.
-- What actually passes from stage 1 to stage 2 is the **organic load**. It is not measured online. This is why stage-1 signals are indirect and unstable predictors of stage 2.
+- What actually passes from stage 1 to stage 2 is the **organic load**. It is analysed only every ~2 days. This is why stage-1 signals are indirect and unstable predictors of stage 2.
 
 ## 9.5 Overall implication
 
@@ -1130,13 +1132,13 @@ Ranking, effects, machine learning and the cross-stage analysis all point to **t
 - its removal % sets MPR;
 - it is what stage 1 hands to stage 2.
 
-An **online COD/sugar analyser between the reactors** would turn the unstable, indirect stage-1 → stage-2 relation into a direct measurement. It is priority 1 at both scales.
+**The between-stage organic load deserves the most attention of all recorded features.** Following it more closely would replace the unstable, indirect stage-1 → stage-2 relation with a direct measurement. It is group 1 of the focus list at both scales.
 
 # 10. Hypotheses for the next run
 
 | # | Hypothesis | Test | Evidence here |
 |---|---|---|---|
-| H1 | An online organic-load analyser between the stages makes stage-2 output predictable | Install it alongside daily lab assays; test whether it beats persistence for next-day MPR | §7, §8 |
+| H1 | Following the between-stage organic load more closely makes stage-2 output predictable | Analyse outlet sugar and COD every day for a run; test whether they beat persistence for next-day MPR | §7, §8 |
 | H2 | S1 pH 6.0 gives more H₂ than pH 5.5 at 60 % molasses | Alternate ≥ 7-day pH blocks, each repeated | 8.64 vs 1.52 L/L/d, confounded with the feed-line fault |
 | H3 | Keeping S1 H₂ share > 40 % and sugar removal > 88 % keeps HPR high | Log online; relate to HPR in a new run | §5.1 thresholds |
 | H4 | S2 ORP below −515 mV gives ~0.6 L/L/d more CH₄ | Continuous ORP logging; ORP-controlled periods | §5.1, within-period ρ −0.24 |
@@ -1178,13 +1180,13 @@ An **online COD/sugar analyser between the reactors** would turn the unstable, i
    - time-ordered R² ≤ −0.37; held-out period +0.27 vs +0.62 for S2's own features;
    - next-day test R² ≤ −6.9 without stage-2 data.
    The negative whole-run relation is a between-period effect (Simpson's paradox). **Within a condition**, stage 1 explains ~30 % of day-to-day MPR, leads it by ~1 day with a positive sign, and adds to stage-2 data (R² 0.25 → 0.57 at lag 1). Lowering S1 pH sent five times more sugar to stage 2, but only 13 % of the lost H₂ energy came back as CH₄.
-   **Predicting stage 2:** the stable relations of MPR are stage-2 signals (COD removal +, ORP −, pH +). The best 1–3-day predictor is MPR's own past plus stage-2 online sensors (skill +10 to +21 % vs persistence over 48–50 rolling forecasts, 80 % interval coverage 79–86 %). Stage-1 signals do not improve it.
+   **Predicting stage 2:** the stable relations of MPR are stage-2 signals (COD removal +, ORP −, pH +). The best 1–3-day predictor is MPR's own past plus stage-2 daily readings (skill +10 to +21 % vs persistence over 48–50 rolling forecasts, 80 % interval coverage 79–86 %). Stage-1 signals do not improve it.
 5. **For the process:**
    - predict MPR from its own last days plus stage-2 pH, ORP and gas shares (+16–21 % vs persistence, 80 % interval);
    - keep stage 1 productive: stage 2 does not make up for its losses;
    - use stage-1 H₂ share/HPR as a 1–2-day early cue for CH₄ within a steady condition;
    - watch H₂ share and ORP;
-   - install an online COD/sugar analyser between the stages;
+   - give the between-stage organic load the most attention: it is group 1 of the focus list at both scales;
    - test H1–H8 in a pre-registered next run.
 
 # Appendix. File map
@@ -1196,5 +1198,5 @@ An **online COD/sugar analyser between the reactors** would turn the unstable, i
 | [results/stage2_prediction/](results/stage2_prediction/)`<scale>/` | Stage-2 output: `mpr_relationship.csv/.png` (whole-run vs within-period r of every signal), `rolling_forecasts.csv`, `forecast_skill.csv/.png`, `forecast_intervals.csv`, `forecast_timeline.png`, `forecast_period_errors.csv`, `forecast_equation.csv/.png` |
 | [results/ranked_forecast/](results/ranked_forecast/)`<scale>/<stage>/` | HPR and MPR 1–2 days ahead from the top-5 features: `top_features.csv`, `lagged_correlation.csv/.png`, `rolling_forecasts.csv`, `forecast_skill.csv`, `day_importance.png`, `lag_ablation.csv`, `day_weights.csv/.png`, `forecast_timeline.png`, `strongest_day.csv`; top level: `strongest_day_summary.csv/.png`, `ranking_comparison.csv` |
 | [results/coupled_timeseries/lab_scale/](results/coupled_timeseries/lab_scale/) | Next-day MPR forecast: 522 candidates, selected models, test metrics, timelines, delay and autocorrelation diagnostics, bootstrap benefit, importance rate, SHAP |
-| [results/sensor_design/](results/sensor_design/)`<scale>/` | Monitoring dataset, soft sensors, good ranges, operating periods and changes, sensor importance and priority; `scale_comparison/` |
+| [results/feature_focus/](results/feature_focus/)`<scale>/` | `monitoring_dataset.csv/.xlsx` and its dictionary, `assay_estimate_*`, `good_ranges*`, `operating_*`, `feature_importance*`, `focus_list.csv/.png`; `scale_comparison/` |
 | `results/run_manifest.json` | Source hash, versions, run times and file counts |

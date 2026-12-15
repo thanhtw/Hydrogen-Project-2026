@@ -1,0 +1,27 @@
+﻿variable,column,unit,measurement_source,availability,role,measured_days,interpolated_days,missing_days,source_sheet,source_column
+S1 pH,S1 pH [pH analyzer],,pH analyzer,recorded daily,input for HPR; input for MPR,81,0,0,Lab scale (2L)_1st stage,K: pH
+S1 ORP,S1 ORP (mV) [ORP analyzer],mV,ORP analyzer,recorded daily,input for HPR,81,0,0,Lab scale (2L)_1st stage,P: ORP (mV)
+S1 H₂ content,S1 H₂ content (%) [Gas analyzer],%,Gas analyzer,recorded daily,input for HPR,81,0,0,Lab scale (2L)_1st stage,D: H2 conetnt (%)
+S1 CO₂ content,S1 CO₂ content (%) [Gas analyzer],%,Gas analyzer,recorded daily,input for HPR,81,0,0,Lab scale (2L)_1st stage,H: CO2 conetnt (%)
+S1 Biogas rate,S1 Biogas rate (L/d) [Gas analyzer],L/d,Gas analyzer,recorded daily,recorded only,81,0,0,Lab scale (2L)_1st stage,C: biogas production rate (L/d)
+HPR,HPR (L/L/d) [Gas analyzer],L/L/d,Gas analyzer,recorded daily,output (Hydrogen production rate (stage 1)); input for MPR,81,0,0,Lab scale (2L)_1st stage,G: Hydrogen production rate (L/L/d)
+S1 Inlet sugar,S1 Inlet sugar (g/L) [Laboratory analysis],g/L,Laboratory analysis,laboratory analysis (every ~2 days),input for HPR,35,44,2,Lab scale (2L)_1st stage,T: In total sugar (g/L)
+S1 Outlet sugar,S1 Outlet sugar (g/L) [Laboratory analysis],g/L,Laboratory analysis,laboratory analysis (every ~2 days),input for HPR; input for MPR,35,44,2,Lab scale (2L)_1st stage,U: Out total sugar (g/L)
+S1 Sugar removal,S1 Sugar removal (%) [Laboratory analysis],%,Laboratory analysis,laboratory analysis (every ~2 days),input for HPR,35,44,2,Lab scale (2L)_1st stage,W: Total sugar removal (%)
+S1 Inlet COD,S1 Inlet COD (g/L) [Laboratory analysis],g/L,Laboratory analysis,laboratory analysis (every ~2 days),input for HPR,35,44,2,Lab scale (2L)_1st stage,X: In COD (g/L)
+S1 Outlet COD,S1 Outlet COD (g/L) [Laboratory analysis],g/L,Laboratory analysis,laboratory analysis (every ~2 days),input for HPR; input for MPR,35,44,2,Lab scale (2L)_1st stage,Y: Out COD (g/L)
+S1 COD removal,S1 COD removal (%) [Laboratory analysis],%,Laboratory analysis,laboratory analysis (every ~2 days),input for HPR,35,44,2,Lab scale (2L)_1st stage,AA: Total COD (%)
+S2 pH,S2 pH [pH analyzer],,pH analyzer,recorded daily,input for MPR,81,0,0,Lab scale (2L)_2nd stage,O: pH
+S2 ORP,S2 ORP (mV) [ORP analyzer],mV,ORP analyzer,recorded daily,input for MPR,81,0,0,Lab scale (2L)_2nd stage,T: ORP (mV)
+S2 CH₄ content,S2 CH₄ content (%) [Gas analyzer],%,Gas analyzer,recorded daily,input for MPR,81,0,0,Lab scale (2L)_2nd stage,G: CH4 content (%)
+S2 H₂ content,S2 H₂ content (%) [Gas analyzer],%,Gas analyzer,recorded daily,recorded only,81,0,0,Lab scale (2L)_2nd stage,D: H2 content (%)
+S2 CO₂ content,S2 CO₂ content (%) [Gas analyzer],%,Gas analyzer,recorded daily,input for MPR,81,0,0,Lab scale (2L)_2nd stage,M: CO2 content (%)
+S2 N₂ content,S2 N₂ content (%) [Gas analyzer],%,Gas analyzer,recorded daily,recorded only,81,0,0,Lab scale (2L)_2nd stage,K: Nitrogen concentration (%)
+S2 Biogas rate,S2 Biogas rate (L/d) [Gas analyzer],L/d,Gas analyzer,recorded daily,recorded only,81,0,0,Lab scale (2L)_2nd stage,C: biogas production rate (L/d)
+MPR,MPR (L/L/d) [Gas analyzer],L/L/d,Gas analyzer,recorded daily,output (Methane production rate (stage 2)),81,0,0,Lab scale (2L)_2nd stage,J: Methane production rate (L/L/d)
+S2 HRT,S2 HRT (h) [Operating setting],h,Operating setting,operating setting,input for MPR,81,0,0,Lab scale (2L)_2nd stage,V: HRT(hr)
+S2 Outlet sugar,S2 Outlet sugar (g/L) [Laboratory analysis],g/L,Laboratory analysis,laboratory analysis (every ~2 days),recorded only,35,44,2,Lab scale (2L)_2nd stage,Y: Out total sugar (g/L)
+S2 Sugar removal,S2 Sugar removal (%) [Laboratory analysis],%,Laboratory analysis,laboratory analysis (every ~2 days),input for MPR,35,44,2,Lab scale (2L)_2nd stage,AA: Total sugar removal (%)
+S2 Outlet COD,S2 Outlet COD (g/L) [Laboratory analysis],g/L,Laboratory analysis,laboratory analysis (every ~2 days),input for MPR,35,44,2,Lab scale (2L)_2nd stage,AC: Out COD (g/L)
+S2 COD removal,S2 COD removal (%) [Laboratory analysis],%,Laboratory analysis,laboratory analysis (every ~2 days),input for MPR,35,44,2,Lab scale (2L)_2nd stage,AE: Total COD (%)
+Molasses,Molasses (%) [Operating setting],%,Operating setting,operating setting,input for HPR; input for MPR,81,0,0,Lab scale (2L)_1st stage,"Remarks (20%糖蜜, 40%糖蜜, 60%糖蜜)"

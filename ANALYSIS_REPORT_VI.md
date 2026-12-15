@@ -45,7 +45,7 @@ Nghiên cứu trả lời ba câu hỏi chính.
   - persistence được kiểm định chọn;
   - HPR thượng nguồn giúp dự báo S2 (sai số −40 %) chỉ nhờ một lần chuyển chế độ trong cửa sổ kiểm tra.
 - Khi hạ pH S1, giai đoạn 1 chuyển đi lượng đường gấp năm lần và MPR tăng 31 %, nhưng giai đoạn 2 chỉ bù 13 % năng lượng H₂ đã mất; tổng năng lượng giảm một nửa.
-- **Vậy nên dự đoán giai đoạn 2 thế nào.** Biến dự đoán tốt nhất trước 1–3 ngày là giá trị gần đây của chính MPR cộng các cảm biến online giai đoạn 2 (pH, ORP, tỷ lệ khí; Ridge khớp lại hằng ngày). Trên 48–50 dự báo trượt, nó vượt persistence 16 %, 21 % và 10 %, kèm khoảng 80 % trung thực; mức lợi chưa có ý nghĩa thống kê. Thêm tín hiệu giai đoạn 1 làm kết quả kém đi.
+- **Vậy nên dự đoán giai đoạn 2 thế nào.** Biến dự đoán tốt nhất trước 1–3 ngày là giá trị gần đây của chính MPR cộng các phép đo hằng ngày của giai đoạn 2 (pH, ORP, tỷ lệ khí; Ridge khớp lại hằng ngày). Trên 48–50 dự báo trượt, nó vượt persistence 16 %, 21 % và 10 %, kèm khoảng 80 % trung thực; mức lợi chưa có ý nghĩa thống kê. Thêm tín hiệu giai đoạn 1 làm kết quả kém đi.
 
 **Dự báo HPR và MPR trước 1–2 ngày từ các đặc trưng xếp hạng cao (§6.4).** Dự báo trượt (48 mỗi tầm, PTN, dữ liệu đã tiền xử lý) dùng 5 đặc trưng hàng đầu của các ngày t, t−1, t−2 và t−3 cùng giá trị gần đây của chính đầu ra.
 - **MPR:** ngày mạnh là **hôm qua (t−1)**. MPR ngày mai cải thiện +8 % so với persistence với 5 đặc trưng SHAP đầu, và **+14,5 %** với 5 đặc trưng GRA đầu (khoảng 95 % +5,5…+21,6 %). Khi dự báo trước hai ngày, số đọc ngày t−3 giúp nhiều nhất (+10 %).
@@ -53,7 +53,7 @@ Nghiên cứu trả lời ba câu hỏi chính.
 - **HPR:** không ngày nào trước đó thêm được một cách tin cậy (tốt nhất: hôm qua, +4 %, trong nhiễu). "Ngày mai = hôm nay" tốt ngang.
 - Quá khứ của chính đầu ra là đầu vào cần nhất.
 
-Các kết quả cùng chỉ tới tải hữu cơ chuyển giữa hai bể là phép đo còn thiếu. Thiết bị phân tích COD/đường online giữa hai bể là cảm biến cần thêm đầu tiên.
+Các kết quả cùng chỉ tới tải hữu cơ chuyển giữa hai bể là phép đo đáng được chú ý nhất: nó chỉ được phân tích khoảng 2 ngày một lần, nhưng lại là đặc trưng xếp hạng cao nhất của giai đoạn 1 và là thứ giai đoạn 1 chuyển sang giai đoạn 2.
 
 ## Các câu hỏi chính và câu trả lời
 
@@ -64,7 +64,7 @@ Các kết quả cùng chỉ tới tải hữu cơ chuyển giữa hai bể là 
 | — | Đặc trưng dự đoán đầu ra của chính giai đoạn đó tốt đến đâu? | PTN: R² CV 0,69 (HPR, RF) và 0,79 (MPR, KNN); 0,41 / 0,53 cho các ngày sau. HPR pilot không dự đoán được (29 ngày). | [§6](#6-đặc-trưng-dự-đoán-đầu-ra-của-chính-giai-đoạn-tốt-đến-đâu) |
 | — | Đặc trưng xếp hạng cao có dự báo được HPR và MPR trước 1–2 ngày không, và ngày nào trước đó quan trọng? | Chỉ khi đi cùng quá khứ của chính đầu ra. **MPR:** đặc trưng hôm qua (ngày t−1) là ngày mạnh nhất (+8 % với 5 đặc trưng SHAP đầu, +14,5 % với 5 đặc trưng GRA đầu, có ý nghĩa). ORP/pH tác động trong 1 ngày; COD removal tác động sau 2–3 ngày. **HPR:** không ngày nào thêm được một cách tin cậy; "ngày mai = hôm nay" tốt ngang. Pilot: không gì vượt persistence. | [§6.4](#64-dự-báo-hpr-và-mpr-trước-12-ngày-từ-các-đặc-trưng-xếp-hạng-cao-ngày-nào-quan-trọng) |
 | Q3 | **S1 → S2:** đặc trưng và đầu ra S1 có dự đoán được đầu ra S2 không? | **Không qua các điều kiện vận hành:** R² xáo trộn 0,74 bằng của riêng nhãn giai đoạn (giả dược p = 0,12); R² khi bỏ một giai đoạn +0,27 so với +0,62 của đặc trưng riêng S2; dự báo ngày hôm sau chỉ từ S1 thất bại (R² kiểm tra ≤ −6,9). Quan hệ âm cả lần chạy là hiệu ứng giữa các giai đoạn (nghịch lý Simpson). **Trong một điều kiện**, S1 giải thích ~30 % MPR ngày-qua-ngày, dẫn trước nó ~1 ngày với dấu dương, và bổ sung cho dữ liệu S2 ở trễ 1–2 (R² 0,25 → 0,57). Hạ pH S1 đưa lượng đường gấp 5 lần sang S2, nhưng S2 chỉ bù 13 % năng lượng H₂ đã mất. **Để dự đoán MPR**, dùng các ngày gần nhất của nó + pH, ORP và tỷ lệ khí S2 (+16 % ngày hôm sau so với persistence, khoảng 80 %); tín hiệu S1 không giúp. | [§7](#7-q3-đặc-trưng-và-đầu-ra-giai-đoạn-1-có-dự-đoán-được-đầu-ra-giai-đoạn-2-không) |
-| Q4 | Ý nghĩa cho quá trình; cảm biến nào trước? | Theo dõi tỷ lệ H₂/CO₂ ở S1 và ORP ở S2; đo online tải hữu cơ giữa hai bể (ưu tiên 1 ở cả hai quy mô). | [§8](#8-thiết-kế-cảm-biến), [§9](#9-thảo-luận-đóng-góp-cho-quá-trình-sản-xuất) |
+| Q4 | Ý nghĩa cho quá trình; đặc trưng nào đáng được chú ý nhất? | Theo dõi tỷ lệ H₂/CO₂ ở S1 và ORP ở S2 hằng ngày; tải hữu cơ giữa hai bể (S1 outlet sugar, sugar removal) mang mức quan trọng lớn nhất ở cả hai quy mô mà chỉ được phân tích khoảng 2 ngày một lần. | [§8](#8-những-đặc-trưng-nào-đáng-được-chú-ý-nhất), [§9](#9-thảo-luận-đóng-góp-cho-quá-trình-sản-xuất) |
 
 **Phạm vi.** Mỗi quy mô có một lần chạy, và mỗi thay đổi vận hành chỉ xảy ra một lần, lẫn với thời gian. Kết quả mô tả các lần chạy này. Chúng là **giả thuyết cho thí nghiệm tiếp theo, không phải hiệu ứng nhân quả hay điểm vận hành đã kiểm chứng** ([§11](#11-hạn-chế)).
 
@@ -79,9 +79,9 @@ Nghiên cứu hỏi:
 - **Q1.** Đặc trưng đã ghi nào quan trọng nhất cho đầu ra của từng giai đoạn?
 - **Q2.** Mỗi đặc trưng thay đổi đầu ra của giai đoạn 1 và 2 theo chiều nào và bao nhiêu?
 - **Q3.** Đặc trưng và đầu ra của giai đoạn 1 có dự đoán được đầu ra giai đoạn 2, cùng ngày hoặc ngày hôm sau không?
-- **Q4.** Các câu trả lời có ý nghĩa gì cho vận hành, và nên thêm cảm biến nào trước?
+- **Q4.** Các câu trả lời có ý nghĩa gì cho vận hành, và đặc trưng nào đáng được chú ý nhất?
 
-Quy trình theo Wang và cộng sự, *Int. J. Hydrogen Energy* 68 (2024) 388–397 (GRA → SHAP → năm mô hình trên các tiền tố GRA). Nghiên cứu bổ sung kiểm định chéo, độ lớn tác động, phân tích giai đoạn 1 → giai đoạn 2, dự báo chuỗi thời gian nhân quả và bước thiết kế cảm biến.
+Quy trình theo Wang và cộng sự, *Int. J. Hydrogen Energy* 68 (2024) 388–397 (GRA → SHAP → năm mô hình trên các tiền tố GRA). Nghiên cứu bổ sung kiểm định chéo, độ lớn tác động, phân tích giai đoạn 1 → giai đoạn 2, dự báo chuỗi thời gian nhân quả và bước xác định các đặc trưng cần chú ý.
 
 # 2. Dữ liệu
 
@@ -117,8 +117,8 @@ Các đặc trưng là các cột đầu vào gốc của tệp, được đánh
 
 **Nguồn đo.**
 
-- Tỷ lệ khí từ thiết bị phân tích khí, pH và ORP từ đầu dò trong bể. Tất cả đều online, đọc mỗi ngày một lần.
-- % loại bỏ từ phân tích PTN đầu vào và đầu ra: loại bỏ = 100 × (vào − ra) / vào.
+- Tỷ lệ khí từ thiết bị phân tích khí, pH và ORP từ thiết bị phân tích pH và ORP. Tất cả đều được đọc mỗi ngày một lần.
+- % loại bỏ từ phân tích phòng thí nghiệm đầu vào và đầu ra: loại bỏ = 100 × (vào − ra) / vào.
 
 Bảng đầy đủ: `feature_table.csv`, ví dụ [S1 PTN](results/feature_analysis/lab_scale/1st_stage/feature_table.csv).
 
@@ -126,15 +126,15 @@ Bảng đầy đủ: `feature_table.csv`, ví dụ [S1 PTN](results/feature_anal
 
 | Cột | Đặc trưng | Loại | Đơn vị | Nguồn đo | Ngày đo / nội suy | TB ± ĐLC | Khoảng |
 |---|---|---|---|---|---:|---:|---:|
-| D | H₂ content | Mức | % | Phân tích khí (online) | 79 / 0 | 36,6 ± 9,9 | 16,9 đến 55,8 |
-| E | ΔH₂ content | Δ | % | Phân tích khí (online) | 79 / 0 | −0,41 ± 3,75 | −14,63 đến 11,71 |
-| H | CO₂ content | Mức | % | Phân tích khí (online) | 79 / 0 | 50,9 ± 8,9 | 32,3 đến 69,8 |
-| I | ΔCO₂ content | Δ | % | Phân tích khí (online) | 79 / 0 | 0,2 ± 6,7 | −14,8 đến 30,1 |
-| K | pH | Mức | – | Đầu dò pH (online) | 79 / 0 | 5,89 ± 0,21 | 5,41 đến 6,36 |
-| M | ΔpH1 | Δ | đơn vị pH × 100 | Đầu dò pH (online) | 79 / 0 | −0,7 ± 16,5 | −62,0 đến 73,0 |
-| Q | ΔORP | Δ | mV | Đầu dò ORP (online) | 79 / 0 | 0,0 ± 15,2 | −51,0 đến 30,0 |
-| W | Sugar removal | Mức | % | Phân tích PTN đường vào/ra | 35 / 44 | 91,9 ± 6,1 | 75,1 đến 98,2 |
-| AA | COD removal | Mức | % | Phân tích PTN COD vào/ra | 35 / 44 | 11,5 ± 4,9 | 2,3 đến 21,4 |
+| D | H₂ content | Mức | % | Thiết bị phân tích khí | 79 / 0 | 36,6 ± 9,9 | 16,9 đến 55,8 |
+| E | ΔH₂ content | Δ | % | Thiết bị phân tích khí | 79 / 0 | −0,41 ± 3,75 | −14,63 đến 11,71 |
+| H | CO₂ content | Mức | % | Thiết bị phân tích khí | 79 / 0 | 50,9 ± 8,9 | 32,3 đến 69,8 |
+| I | ΔCO₂ content | Δ | % | Thiết bị phân tích khí | 79 / 0 | 0,2 ± 6,7 | −14,8 đến 30,1 |
+| K | pH | Mức | – | Thiết bị phân tích pH | 79 / 0 | 5,89 ± 0,21 | 5,41 đến 6,36 |
+| M | ΔpH1 | Δ | đơn vị pH × 100 | Thiết bị phân tích pH | 79 / 0 | −0,7 ± 16,5 | −62,0 đến 73,0 |
+| Q | ΔORP | Δ | mV | Thiết bị phân tích ORP | 79 / 0 | 0,0 ± 15,2 | −51,0 đến 30,0 |
+| W | Sugar removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 35 / 44 | 91,9 ± 6,1 | 75,1 đến 98,2 |
+| AA | COD removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 35 / 44 | 11,5 ± 4,9 | 2,3 đến 21,4 |
 
 HPR trên 79 ngày: 6,24 ± 3,22 L/L/d (0,52–14,55). ORP mức của giai đoạn 1 không được đánh dấu là đặc trưng ở trang này, chỉ có thay đổi theo ngày.
 
@@ -142,16 +142,16 @@ HPR trên 79 ngày: 6,24 ± 3,22 L/L/d (0,52–14,55). ORP mức của giai đo�
 
 | Cột | Đặc trưng | Loại | Đơn vị | Nguồn đo | Ngày đo / nội suy | TB ± ĐLC | Khoảng |
 |---|---|---|---|---|---:|---:|---:|
-| D | H₂ content | Mức | % | Phân tích khí (online) | 79 / 0 | 0,92 ± 0,19 | 0,89 đến 2,63 |
-| E | ΔH₂ content | Δ | % | Phân tích khí (online) | 76 / 3 | 0,00 ± 0,27 | −1,71 đến 1,67 |
-| G | CH₄ content | Mức | % | Phân tích khí (online) | 79 / 0 | 64,1 ± 4,4 | 44,8 đến 72,8 |
-| H | ΔCH₄ content | Δ | % | Phân tích khí (online) | 79 / 0 | 0,0 ± 5,0 | −21,0 đến 24,7 |
-| O | pH | Mức | – | Đầu dò pH (online) | 79 / 0 | 7,33 ± 0,22 | 6,35 đến 7,62 |
-| Q | ΔpH1 | Δ | đơn vị pH × 100 | Đầu dò pH (online) | 79 / 0 | 0,3 ± 13,0 | −59,0 đến 54,0 |
-| T | ORP | Mức | mV | Đầu dò ORP (online) | 79 / 0 | −517,6 ± 20,2 | −540,0 đến −439,0 |
-| U | ΔORP | Δ | mV | Đầu dò ORP (online) | 79 / 0 | −0,4 ± 7,7 | −35,0 đến 40,0 |
-| AA | Sugar removal | Mức | % | Phân tích PTN đường vào/ra | 35 / 44 | 80,0 ± 8,3 | 52,4 đến 94,1 |
-| AE | COD removal | Mức | % | Phân tích PTN COD vào/ra | 35 / 44 | 58,8 ± 19,2 | 14,8 đến 89,4 |
+| D | H₂ content | Mức | % | Thiết bị phân tích khí | 79 / 0 | 0,92 ± 0,19 | 0,89 đến 2,63 |
+| E | ΔH₂ content | Δ | % | Thiết bị phân tích khí | 76 / 3 | 0,00 ± 0,27 | −1,71 đến 1,67 |
+| G | CH₄ content | Mức | % | Thiết bị phân tích khí | 79 / 0 | 64,1 ± 4,4 | 44,8 đến 72,8 |
+| H | ΔCH₄ content | Δ | % | Thiết bị phân tích khí | 79 / 0 | 0,0 ± 5,0 | −21,0 đến 24,7 |
+| O | pH | Mức | – | Thiết bị phân tích pH | 79 / 0 | 7,33 ± 0,22 | 6,35 đến 7,62 |
+| Q | ΔpH1 | Δ | đơn vị pH × 100 | Thiết bị phân tích pH | 79 / 0 | 0,3 ± 13,0 | −59,0 đến 54,0 |
+| T | ORP | Mức | mV | Thiết bị phân tích ORP | 79 / 0 | −517,6 ± 20,2 | −540,0 đến −439,0 |
+| U | ΔORP | Δ | mV | Thiết bị phân tích ORP | 79 / 0 | −0,4 ± 7,7 | −35,0 đến 40,0 |
+| AA | Sugar removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 35 / 44 | 80,0 ± 8,3 | 52,4 đến 94,1 |
+| AE | COD removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 35 / 44 | 58,8 ± 19,2 | 14,8 đến 89,4 |
 
 MPR: 0,81 ± 0,32 L/L/d (0,07–1,44).
 
@@ -159,14 +159,14 @@ MPR: 0,81 ± 0,32 L/L/d (0,07–1,44).
 
 | Cột | Đặc trưng | Loại | Đơn vị | Nguồn đo | Ngày đo / nội suy | TB ± ĐLC | Khoảng |
 |---|---|---|---|---|---:|---:|---:|
-| D | H₂ content | Mức | % | Phân tích khí (online) | 29 / 0 | 38,3 ± 5,3 | 31,6 đến 52,4 |
-| E | ΔH₂ content | Δ | % | Phân tích khí (online) | 29 / 0 | −0,60 ± 2,91 | −9,30 đến 4,90 |
-| H | pH | Mức | – | Đầu dò pH (online) | 29 / 0 | 6,19 ± 0,19 | 5,76 đến 6,55 |
-| J | ΔpH1 | Δ | đơn vị pH × 100 | Đầu dò pH (online) | 29 / 0 | −17,3 ± 91,2 | −481,0 đến 43,0 |
-| M | ORP | Mức | mV | Đầu dò ORP (online) | 29 / 0 | −466,4 ± 79,6 | −544,0 đến −98,0 |
-| N | ΔORP | Δ | mV | Đầu dò ORP (online) | 29 / 0 | 5,3 ± 109,0 | −402,0 đến 400,0 |
-| T | Sugar removal | Mức | % | Phân tích PTN đường vào/ra | 15 / 14 | 88,4 ± 3,9 | 71,5 đến 91,4 |
-| X | COD removal | Mức | % | Phân tích PTN COD vào/ra | 15 / 14 | 17,8 ± 3,0 | 12,8 đến 23,0 |
+| D | H₂ content | Mức | % | Thiết bị phân tích khí | 29 / 0 | 38,3 ± 5,3 | 31,6 đến 52,4 |
+| E | ΔH₂ content | Δ | % | Thiết bị phân tích khí | 29 / 0 | −0,60 ± 2,91 | −9,30 đến 4,90 |
+| H | pH | Mức | – | Thiết bị phân tích pH | 29 / 0 | 6,19 ± 0,19 | 5,76 đến 6,55 |
+| J | ΔpH1 | Δ | đơn vị pH × 100 | Thiết bị phân tích pH | 29 / 0 | −17,3 ± 91,2 | −481,0 đến 43,0 |
+| M | ORP | Mức | mV | Thiết bị phân tích ORP | 29 / 0 | −466,4 ± 79,6 | −544,0 đến −98,0 |
+| N | ΔORP | Δ | mV | Thiết bị phân tích ORP | 29 / 0 | 5,3 ± 109,0 | −402,0 đến 400,0 |
+| T | Sugar removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 15 / 14 | 88,4 ± 3,9 | 71,5 đến 91,4 |
+| X | COD removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 15 / 14 | 17,8 ± 3,0 | 12,8 đến 23,0 |
 
 HPR: 3,64 ± 1,40 L/L/d (0,72–6,34).
 
@@ -174,14 +174,14 @@ HPR: 3,64 ± 1,40 L/L/d (0,72–6,34).
 
 | Cột | Đặc trưng | Loại | Đơn vị | Nguồn đo | Ngày đo / nội suy | TB ± ĐLC | Khoảng |
 |---|---|---|---|---|---:|---:|---:|
-| D | CH₄ content | Mức | % | Phân tích khí (online) | 29 / 0 | 50,3 ± 6,2 | 30,0 đến 59,7 |
-| E | ΔCH₄ content | Δ | % | Phân tích khí (online) | 29 / 0 | 0,04 ± 4,97 | −20,97 đến 9,40 |
-| H | pH | Mức | – | Đầu dò pH (online) | 29 / 0 | 7,08 ± 0,28 | 6,30 đến 7,34 |
-| I | ΔpH1 | Δ | đơn vị pH | Đầu dò pH (online) | 29 / 0 | 0,03 ± 0,11 | −0,38 đến 0,24 |
-| K | ORP | Mức | mV | Đầu dò ORP (online) | 29 / 0 | −494,0 ± 14,3 | −522,0 đến −458,0 |
-| L | ΔORP | Δ | mV | Đầu dò ORP (online) | 29 / 0 | −3,7 ± 21,3 | −94,0 đến 26,0 |
-| R | Sugar removal | Mức | % | Phân tích PTN đường vào/ra | 15 / 14 | 44,4 ± 13,7 | 22,7 đến 77,4 |
-| V | COD removal | Mức | % | Phân tích PTN COD vào/ra | 15 / 14 | 24,1 ± 10,6 | 5,1 đến 41,5 |
+| D | CH₄ content | Mức | % | Thiết bị phân tích khí | 29 / 0 | 50,3 ± 6,2 | 30,0 đến 59,7 |
+| E | ΔCH₄ content | Δ | % | Thiết bị phân tích khí | 29 / 0 | 0,04 ± 4,97 | −20,97 đến 9,40 |
+| H | pH | Mức | – | Thiết bị phân tích pH | 29 / 0 | 7,08 ± 0,28 | 6,30 đến 7,34 |
+| I | ΔpH1 | Δ | đơn vị pH | Thiết bị phân tích pH | 29 / 0 | 0,03 ± 0,11 | −0,38 đến 0,24 |
+| K | ORP | Mức | mV | Thiết bị phân tích ORP | 29 / 0 | −494,0 ± 14,3 | −522,0 đến −458,0 |
+| L | ΔORP | Δ | mV | Thiết bị phân tích ORP | 29 / 0 | −3,7 ± 21,3 | −94,0 đến 26,0 |
+| R | Sugar removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 15 / 14 | 44,4 ± 13,7 | 22,7 đến 77,4 |
+| V | COD removal | Mức | % | Phân tích phòng thí nghiệm (khoảng 2 ngày một lần) | 15 / 14 | 24,1 ± 10,6 | 5,1 đến 41,5 |
 
 MPR: 0,57 ± 0,24 L/L/d (0,11–0,87).
 
@@ -322,14 +322,19 @@ Mọi mô hình học đều chuẩn hóa đầu vào (và mục tiêu) bằng t
 
 Phép kiểm tra 15 ngày ở trên chỉ phủ một chế độ. Để đánh giá MPR dự đoán được thế nào trong thực tế, một đánh giá **gốc trượt** được chạy trên phần lớn lần chạy ([stage2_prediction.py](hydrogen_gra/stage2_prediction.py)).
 - Cuối mỗi ngày *t* từ ngày 30 trở đi (pilot: ngày 12), mọi mô hình được khớp lại trên các ngày đã biết mục tiêu. Nó dự báo MPR ở *t* + 1, *t* + 2 và *t* + 3.
-- Chỉ dùng tín hiệu **online** đã biết vào ngày *t*. Các tập đầu vào kết hợp ba ngày gần nhất của MPR (AR) với cảm biến S2, tín hiệu S1, hoặc độ lệch của tín hiệu S1 khỏi trung bình trượt 7 ngày.
+- Chỉ dùng tín hiệu **online** đã biết vào ngày *t*. Các tập đầu vào kết hợp ba ngày gần nhất của MPR (AR) với các phép đo hằng ngày của S2, tín hiệu S1, hoặc độ lệch của tín hiệu S1 khỏi trung bình trượt 7 ngày.
 - Mọi tập dùng Ridge (α = 10), và AR + S2 dùng thêm Random Forest. Kỹ năng được đo so với persistence, kèm khoảng bootstrap khối trượt 3 ngày.
 - Khoảng dự đoán 80 % lấy từ các sai số trước đó của chính mô hình.
 - Quan hệ của mỗi tín hiệu với MPR được báo cáo cả lần chạy và trong giai đoạn vận hành, chỉ trên ngày có đo.
 
-## 3.6 Thiết kế cảm biến
+## 3.6 Đặc trưng cần chú ý
 
-Tín hiệu vật lý được gán vào cảm biến cung cấp chúng. Các phân tích: soft sensor thay chỉ tiêu COD/đường; liên hệ trong giai đoạn; sản lượng theo giai đoạn vận hành; tỷ lệ quan trọng GRA căn chỉnh dấu + SHAP và thứ tự ưu tiên cảm biến.
+Mọi biến được ghi, kể cả những biến không đánh dấu như COD đầu vào/đầu ra và ORP giai đoạn 1, đều được liệt kê kèm nguồn giá trị và tần suất có sẵn. Bốn phân tích tiếp theo:
+
+- **A.** Các phép đo hằng ngày có thay được từng chỉ tiêu COD/đường không?
+- **B.** Liên hệ Spearman cả lần chạy so với trong từng giai đoạn, kèm khoảng bootstrap khối 3 ngày.
+- **C.** Sản lượng theo từng giai đoạn vận hành.
+- **D.** Tỷ lệ quan trọng GRA căn chỉnh dấu + SHAP, gộp thành danh sách cần chú ý.
 
 ---
 
@@ -440,7 +445,7 @@ GRA Deng (1) không phân biệt dấu nên xếp cuối các tín hiệu âm r�
 
 - **Giai đoạn 1.** Sản lượng hydro chuyển giữa trạng thái thấp và cao.
   - Trạng thái cao có tỷ lệ H₂ trên ~40 % và sugar removal trên ~88 %.
-  - Tỷ lệ H₂ một phần là công thức đầu ra (HPR = lưu lượng biogas × tỷ lệ H₂ ÷ thể tích). Vì vậy nó là chỉ báo online trực tiếp nhất, không phải nguyên nhân độc lập.
+  - Tỷ lệ H₂ một phần là công thức đầu ra (HPR = lưu lượng biogas × tỷ lệ H₂ ÷ thể tích). Vì vậy nó là chỉ báo trực tiếp nhất, không phải nguyên nhân độc lập.
   - Sugar và COD removal là phía cơ chất: khi chuyển hóa giảm, H₂ giảm.
 - **Giai đoạn 2.** Sản lượng metan chuyển theo trạng thái oxy hóa–khử.
   - Dưới khoảng −515 mV bể đủ khử cho vi khuẩn sinh metan, và MPR cao hơn ~0,6 L/L/d so với trên mức đó.
@@ -477,7 +482,7 @@ GRA Deng (1) không phân biệt dấu nên xếp cuối các tín hiệu âm r�
 | Sự cố đường cấp liệu (3 ngày) | 2,06 | 1,07 |
 | 60 % rỉ đường, pH S1 5,5 | **1,52** (1,19–1,91) | **1,21** |
 
-![Sản lượng qua các giai đoạn vận hành PTN](results/sensor_design/lab_scale/operating_periods_timeline.png)
+![Sản lượng qua các giai đoạn vận hành PTN](results/feature_focus/lab_scale/operating_periods_timeline.png)
 
 **Liên hệ trong từng giai đoạn** (sau khi bỏ trung bình mỗi giai đoạn; khoảng bootstrap khối 95 %):
 
@@ -490,7 +495,7 @@ GRA Deng (1) không phân biệt dấu nên xếp cuối các tín hiệu âm r�
 | MPR | HPR (cùng ngày) | +0,26 (+0,02 đến +0,46) | −0,31 | đứng vững, ngược xu hướng |
 | MPR | COD removal S2, COD đầu ra S2, pH S2 | khoảng chứa 0 | ±0,72–0,86 | **chỉ theo xu hướng** |
 
-![Liên hệ với HPR](results/sensor_design/lab_scale/good_range_association_HPR.png)
+![Liên hệ với HPR](results/feature_focus/lab_scale/good_range_association_HPR.png)
 
 **Trả lời Q2.**
 
@@ -963,7 +968,7 @@ Chỉ dùng **tín hiệu online đã biết vào ngày *t***: không phân tíc
 |---|---|---|
 | Persistence | MPR(*t*) | "ngày mai = hôm nay" |
 | AR | MPR(*t*), MPR(*t* − 1), MPR(*t* − 2) | quá khứ gần của chính MPR |
-| **AR + S2** | + pH, ORP, CH₄, H₂, CO₂ content S2 ngày *t* | cảm biến online của chính giai đoạn 2 |
+| **AR + S2** | + pH, ORP, CH₄, H₂, CO₂ content S2 ngày *t* | các phép đo hằng ngày của chính giai đoạn 2 |
 | AR + S1 | + HPR, H₂, CO₂, pH, ORP S1 ngày *t* và *t* − 1 | giai đoạn 1 như được đo |
 | AR + S1 dev | + các tín hiệu đó dưới dạng độ lệch khỏi trung bình trượt 7 ngày trước | tín hiệu S1 trong giai đoạn ở §7.4.4, dạng nhân quả |
 | AR + S2 + S1 dev; AR + S2 + S1 | cả hai | mọi tín hiệu online |
@@ -990,11 +995,11 @@ MAE ngày hôm sau của AR + S2: 0,093 L/L/d (persistence 0,095), R² 0,49 (per
 ![Dự báo ngày hôm sau khớp lại hằng ngày, kèm khoảng 80 % (PTN)](results/stage2_prediction/lab_scale/forecast_timeline.png)
 
 **Diễn giải.**
-- **Biến dự đoán MPR tốt nhất là giá trị gần đây của chính MPR cộng các cảm biến online của giai đoạn 2.** Đây là tập duy nhất vượt persistence ở cả ba tầm.
+- **Biến dự đoán MPR tốt nhất là giá trị gần đây của chính MPR cộng các phép đo hằng ngày của giai đoạn 2.** Đây là tập duy nhất vượt persistence ở cả ba tầm.
 - **Mức lợi chưa được chứng minh.** Mọi khoảng 95 % đều chứa 0, điều dễ hiểu với 50 dự báo. Theo giai đoạn, MAE ngày hôm sau chỉ thấp hơn rõ ở giai đoạn pH 5,5 (0,093 so với 0,120). Ở các giai đoạn khác nó xấp xỉ persistence (`forecast_period_errors.csv`).
 - **Tín hiệu giai đoạn 1 không cải thiện dự báo nhân quả.** Điều này đúng với tín hiệu thô và với độ lệch khỏi trung bình trượt, và mức thiệt tăng theo tầm. Thông tin S1 trong giai đoạn ở §7.4.4 cần biết trung bình giai đoạn, điều một mô hình dự báo không biết trước.
 - **Mô hình tuyến tính tốt hơn rừng ngẫu nhiên.** RF không ngoại suy được xu hướng MPR tăng ở giai đoạn cuối.
-- **Bộ đầu vào này tốt hơn cấu hình "Giai đoạn 2" ở §7.3.** Cấu hình đó dùng 39 đầu vào có trễ, gồm cả phân tích PTN và thay đổi theo ngày, và đạt −36 % trên 15 ngày kiểm tra. Năm cảm biến online cùng ngày tốt hơn nhiều đầu vào có trễ.
+- **Bộ đầu vào này tốt hơn cấu hình "Giai đoạn 2" ở §7.3.** Cấu hình đó dùng 39 đầu vào có trễ, gồm cả phân tích PTN và thay đổi theo ngày, và đạt −36 % trên 15 ngày kiểm tra. Năm phép đo cùng ngày tốt hơn nhiều đầu vào có trễ.
 - **Pilot:** không mô hình nào vượt persistence ở tầm 1–2 ngày (kỹ năng tốt nhất −44 % đến −76 %, 14–16 dự báo). Với 29 ngày, **persistence là biến dự đoán cho pilot**.
 
 ### 7.6.3 Phương trình dự đoán và độ bất định
@@ -1013,11 +1018,11 @@ Khớp lại trên toàn bộ 78 ngày PTN dùng được, mô hình ngày hôm 
 **Khoảng dự đoán.** Khoảng 80 % là dự báo ± phân vị 80 của các sai số tuyệt đối trước đó của chính mô hình. Độ phủ trên các ngày sau là 80 % (trước 1 ngày), 79 % (2 ngày) và 86 % (3 ngày), với độ rộng trung bình ±0,14, ±0,18 và ±0,21 L/L/d (`forecast_intervals.csv`). Vì vậy khoảng này **trung thực**. Ở tầm 1 ngày, nửa độ rộng khoảng ±14 % MPR trung bình trên các ngày dự báo (1,01 L/L/d).
 
 **Cách dự đoán đầu ra giai đoạn 2 trong thực tế.**
-1. Mỗi ngày, ghi MPR, pH S2, ORP S2 và tỷ lệ khí S2 (đều online).
+1. Mỗi ngày, ghi MPR, pH S2, ORP S2 và tỷ lệ khí S2 (đều đo hằng ngày).
 2. Dự báo MPR ngày mai bằng phương trình trên. Khớp lại trên mọi ngày đã có sau mỗi ngày mới, như trong đánh giá trượt.
 3. Báo cáo dự báo kèm khoảng 80 %. Coi MPR đo được nằm ngoài khoảng là cảnh báo.
 4. Sau một thay đổi vận hành, dựa vào persistence khoảng một tuần. Sau đó quay lại mô hình đã khớp lại, vì mô hình cần các ngày của điều kiện mới.
-5. Không thêm tín hiệu giai đoạn 1 vào mô hình dự báo. Chỉ dùng chúng như dấu hiệu định tính (§7.4.4). Cách tốt hơn để thêm thông tin thượng nguồn là đo tải hữu cơ giữa hai bể online (H1).
+5. Không thêm tín hiệu giai đoạn 1 vào mô hình dự báo. Chỉ dùng chúng như dấu hiệu định tính (§7.4.4). Cách tốt hơn để thêm thông tin thượng nguồn là theo dõi tải hữu cơ giữa hai bể sát hơn (H1).
 
 ## 7.7 Trả lời Q3
 
@@ -1032,49 +1037,53 @@ Khớp lại trên toàn bộ 78 ngày PTN dùng được, mô hình ngày hôm 
 | Pilot | Tín hiệu S1 cùng ngày (ORP, tỷ lệ H₂) mang thông tin trong giai đoạn (R² 0,44) và bổ sung cho S2 khi bỏ một giai đoạn (0,16 → 0,44). Không có độ dẫn (trễ 1–3 ≤ 0) và không phép kiểm tra kiểu Granger nào có ý nghĩa. | §7.4.6 |
 | Q3g. Nên báo cáo quan hệ và dự đoán đầu ra S2 thế nào? | **Quan hệ:** báo cáo r cả lần chạy và r trong giai đoạn cùng nhau. Quan hệ ổn định là tín hiệu S2: COD removal +, ORP −, pH +. Mọi tín hiệu đầu ra S1 đều đảo dấu. **Dự đoán:** 3 ngày gần nhất của MPR + pH, ORP và tỷ lệ khí S2 (Ridge, khớp lại hằng ngày) là biến dự đoán tốt nhất trước 1–3 ngày (kỹ năng +16 / +21 / +10 % so với persistence, 48–50 dự báo trượt, khoảng 95 % chứa 0), với khoảng 80 % trung thực (độ phủ 79–86 %). Thêm tín hiệu S1 làm kết quả kém đi. Pilot: persistence. | §7.6 |
 
-**Tóm lại trong một câu:** đặc trưng và đầu ra S1 **không dự đoán được đầu ra S2 qua các điều kiện vận hành**. Khả năng dự đoán bề ngoài đến từ lịch vận hành chung, và quan hệ âm cả lần chạy là hiệu ứng giữa các giai đoạn. **Trong một điều kiện ổn định**, giai đoạn 1 mang tín hiệu thật, dương, tầm ngắn (0–2 ngày) về giai đoạn 2. Tín hiệu này quá nhỏ để dự báo MPR: trong dự báo nhân quả nó không thêm gì cho dữ liệu riêng của giai đoạn 2 (§7.6.2). Biến dự đoán MPR tốt nhất trong thực tế dùng giá trị gần đây của chính MPR và các cảm biến online của giai đoạn 2.
+**Tóm lại trong một câu:** đặc trưng và đầu ra S1 **không dự đoán được đầu ra S2 qua các điều kiện vận hành**. Khả năng dự đoán bề ngoài đến từ lịch vận hành chung, và quan hệ âm cả lần chạy là hiệu ứng giữa các giai đoạn. **Trong một điều kiện ổn định**, giai đoạn 1 mang tín hiệu thật, dương, tầm ngắn (0–2 ngày) về giai đoạn 2. Tín hiệu này quá nhỏ để dự báo MPR: trong dự báo nhân quả nó không thêm gì cho dữ liệu riêng của giai đoạn 2 (§7.6.2). Biến dự đoán MPR tốt nhất trong thực tế dùng giá trị gần đây của chính MPR và các phép đo hằng ngày của giai đoạn 2.
 
-# 8. Thiết kế cảm biến
+# 8. Những đặc trưng nào đáng được chú ý nhất
 
-**Cảm biến online có thay được phân tích PTN không?**
+Kết quả đầy đủ: [results/feature_focus/](results/feature_focus/).
 
-- **PTN: không.** Mọi soft sensor kém hơn việc dùng lại giá trị PTN trước đó (MAE 1,23–6,56×).
+**Các phép đo hằng ngày có thay được phân tích phòng thí nghiệm không?** Mô hình Ridge và RF ước lượng từng giá trị COD/đường từ các phép đo cùng ngày, rồi kiểm tra trên một giai đoạn vận hành chưa thấy.
+
+- **PTN: không.** Mọi ước lượng đều kém hơn việc dùng lại giá trị phòng thí nghiệm trước đó (MAE 1,23–6,56×).
 - **Pilot: không với COD.**
 
-![Hiệu năng soft sensor](results/sensor_design/lab_scale/soft_sensor_performance.png)
+Vì vậy các giá trị đường và COD không thể thay bằng mô hình. Chúng phải được phân tích, mà chỉ được phân tích khoảng 2 ngày một lần.
 
-**Mức quan trọng của tín hiệu** (GRA căn chỉnh dấu + SHAP; bỏ hàm lượng H₂/CH₄/CO₂ vì chúng định nghĩa sản lượng):
+![Ước lượng kết quả phân tích phòng thí nghiệm từ các phép đo hằng ngày](results/feature_focus/lab_scale/assay_estimate_performance.png)
 
-| Hạng | Tín hiệu HPR (cảm biến) | Tỷ lệ | Tín hiệu MPR (cảm biến) | Tỷ lệ |
+**Mức quan trọng của đặc trưng** (GRA căn chỉnh dấu + SHAP; bỏ hàm lượng H₂/CH₄/CO₂ vì chúng định nghĩa sản lượng):
+
+| Hạng | Đặc trưng HPR | Tỷ lệ | Đặc trưng MPR | Tỷ lệ |
 |---:|---|---:|---|---:|
-| 1 | S1 Sugar removal (thiết bị nguồn cấp + giữa hai bể) | 19,6 % | **S2 ORP** (đầu dò ORP S2) | 18,2 % |
-| 2 | S1 Outlet sugar (thiết bị giữa hai bể) | 14,0 % | S2 Outlet COD | 12,8 % |
-| 3 | **S1 ORP** (đầu dò ORP S1) | 12,2 % | S2 COD removal | 10,9 % |
+| 1 | S1 Sugar removal | 19,6 % | **S2 ORP** | 18,2 % |
+| 2 | S1 Outlet sugar | 14,0 % | S2 Outlet COD | 12,8 % |
+| 3 | **S1 ORP** | 12,2 % | S2 COD removal | 10,9 % |
 
-**Thứ tự ưu tiên cảm biến:**
+**Danh sách cần chú ý.** Mỗi biến được xếp nhóm theo hạng GRA/SHAP, theo việc liên hệ của nó có giữ được trong từng giai đoạn vận hành hay không, và theo tần suất nó có sẵn.
 
-| Ưu tiên | PTN | Pilot |
+| Nhóm | PTN | Pilot |
 |---|---|---|
-| **1. Tích hợp trước** | **Thiết bị phân tích COD/đường giữa hai bể** (54 % HPR, 35 % MPR; không soft-sensor được). Thiết bị nguồn cấp. | **Thiết bị phân tích COD/đường giữa hai bể** (44 % / 34 %). Cảm biến VSS giai đoạn 1. |
-| 2. Ghi liên tục | Đầu dò ORP S2 và S1 | Đầu dò pH S1 và S2 |
-| 3. Kiểm chứng trước | Thiết bị đầu ra S2 (do xu hướng) | Thiết bị nguồn cấp, VSS S2 |
-| 4. Thấp hơn | Đầu dò pH, thiết bị phân tích khí | Đầu dò ORP và nhiệt độ |
+| **1. Chú ý trước hết** (quan trọng, chỉ phân tích khoảng 2 ngày một lần) | **S1 Sugar removal** (HPR #1) và **S1 Outlet sugar** (HPR #2): chiếm 54 % mức quan trọng của HPR và 35 % của MPR, và không mô hình nào thay được | **S1 VSS** (HPR #3) và **S1 Outlet COD** (HPR #4) |
+| 2. Theo dõi hằng ngày (quan trọng và đã được xác nhận) | S2 ORP (MPR #1), S1 ORP (HPR #3) | S2 pH (MPR #1), S1 pH (HPR #2) |
+| 3. Quan trọng nhưng do xu hướng: cần kiểm chứng trước | S2 Outlet COD, S2 COD removal | S1 COD removal, S2 VSS |
+| 4. Thấp hơn | pH, tỷ lệ khí, giá trị đầu vào | ORP, nhiệt độ |
 
-![Thứ tự ưu tiên cảm biến](results/sensor_design/lab_scale/sensor_priority.png)
+![Danh sách cần chú ý](results/feature_focus/lab_scale/focus_list.png)
 
 **PTN và pilot:**
 
-- Giai đoạn 1 tương tự ở cả hai quy mô, nhưng pilot sinh một nửa lượng H₂ trên mỗi lít.
+- Giai đoạn 1 tương tự ở cả hai quy mô (hàm lượng H₂ 38 %, sugar removal ≈ 90 %), nhưng pilot sinh một nửa lượng H₂ trên mỗi lít.
 - Giai đoạn 2 khác nhiều nhất (COD removal 25 % so với 64 %).
-- Chỉ thiết bị phân tích giữa hai bể là ưu tiên 1 ở cả hai quy mô; các xếp hạng chi tiết thì không lặp lại.
+- Chỉ kết luận "chú ý tải hữu cơ giữa hai bể" là chuyển được giữa hai quy mô; các xếp hạng chi tiết thì không lặp lại.
 
 # 9. Thảo luận: đóng góp cho quá trình sản xuất
 
 ## 9.1 Xếp hạng (Q1) → người vận hành cần theo dõi gì
 
-- **Giai đoạn 1:** tỷ lệ H₂ trong biogas và mức chuyển hóa đường mang 82 % sức giải thích. Thiết bị phân tích khí online là chỉ báo nhanh nhất: tỷ lệ H₂ giảm cảnh báo việc mất H₂ trước khi HPR hằng ngày được tính.
+- **Giai đoạn 1:** tỷ lệ H₂ trong biogas và mức chuyển hóa đường mang 82 % sức giải thích. Tỷ lệ H₂ là chỉ báo nhanh nhất: tỷ lệ H₂ giảm cảnh báo việc mất H₂ trước khi HPR hằng ngày được tính.
 - **Giai đoạn 2:** ORP và COD removal mang 83 %.
-- **Phương pháp:** GRA một mình xếp sai các chỉ báo âm (CO₂, ORP). Xếp hạng dùng để chọn cảm biến hoặc biến điều khiển phải giữ được dấu.
+- **Phương pháp:** GRA một mình xếp sai các chỉ báo âm (CO₂, ORP). Xếp hạng dùng để chọn biến cần theo dõi hoặc biến điều khiển phải giữ được dấu.
 
 ## 9.2 Tác động (Q2) → mục tiêu vận hành cần kiểm chứng
 
@@ -1092,7 +1101,7 @@ Khớp lại trên toàn bộ 78 ngày PTN dùng được, mô hình ngày hôm 
 
 Các ngưỡng này được quan sát trong một lần chạy mỗi quy mô. Chúng là điểm vận hành ứng viên cần xác nhận, chưa phải tối ưu đã chứng minh.
 
-## 9.3 Học máy → soft sensor cho đầu ra của chính giai đoạn
+## 9.3 Học máy → ước lượng đầu ra của chính giai đoạn
 
 - RF/XGBoost ước lượng HPR và MPR cùng ngày từ đặc trưng riêng của giai đoạn với R² CV 0,69–0,79, và 0,41–0,53 cho một giai đoạn mới.
 - Bốn đặc trưng mỗi giai đoạn là đủ.
@@ -1108,7 +1117,7 @@ Các ngưỡng này được quan sát trong một lần chạy mỗi quy mô. C
   2. **Trong một điều kiện ổn định**, HPR hay tỷ lệ H₂ S1 tăng (tỷ lệ CO₂ giảm) là **dấu hiệu định tính rằng CH₄ sẽ cao hơn trong 1–2 ngày tới**. Nó không cải thiện dự báo nhân quả (§7.6.2).
   3. **Sau mọi thay đổi vận hành, tín hiệu S1 không nói được gì tin cậy về S2** cho tới khi quan hệ mới được học lại. Can thiệp chỉ ở S2 (HRT) là vô hình với S1. Mô hình dự báo phải được huấn luyện lại theo từng điều kiện.
   4. **Để dự đoán MPR**, dùng ba ngày gần nhất của nó cộng pH, ORP và tỷ lệ khí giai đoạn 2, khớp lại hằng ngày, kèm khoảng 80 % (§7.6.3). MPR đo được nằm ngoài khoảng là cảnh báo.
-- Thứ thực sự chuyển từ giai đoạn 1 sang giai đoạn 2 là **tải hữu cơ**, và nó chưa được đo online. Đó là lý do các tín hiệu giai đoạn 1 chỉ là biến dự đoán gián tiếp, không ổn định cho giai đoạn 2.
+- Thứ thực sự chuyển từ giai đoạn 1 sang giai đoạn 2 là **tải hữu cơ**, và nó chỉ được phân tích khoảng 2 ngày một lần. Đó là lý do các tín hiệu giai đoạn 1 chỉ là biến dự đoán gián tiếp, không ổn định cho giai đoạn 2.
 
 ## 9.5 Ý nghĩa tổng hợp
 
@@ -1118,15 +1127,15 @@ Xếp hạng, tác động, học máy và phân tích liên giai đoạn cùng 
 - % loại bỏ của nó quyết định MPR;
 - nó là thứ giai đoạn 1 chuyển sang giai đoạn 2.
 
-**Thiết bị phân tích COD/đường online giữa hai bể** sẽ biến quan hệ gián tiếp, không ổn định giữa S1 và S2 thành một phép đo trực tiếp. Đây là ưu tiên 1 ở cả hai quy mô.
+**Tải hữu cơ giữa hai bể đáng được chú ý nhất trong mọi đặc trưng được ghi.** Theo dõi nó sát hơn sẽ biến quan hệ gián tiếp, không ổn định giữa S1 và S2 thành một phép đo trực tiếp. Đây là nhóm 1 của danh sách cần chú ý ở cả hai quy mô.
 
 # 10. Giả thuyết cho lần chạy tới
 
 | # | Giả thuyết | Cách kiểm tra | Bằng chứng |
 |---|---|---|---|
-| H1 | Thiết bị phân tích tải hữu cơ online giữa hai bể làm đầu ra giai đoạn 2 dự đoán được | Lắp song song với phân tích PTN; kiểm tra xem có vượt persistence cho MPR ngày hôm sau không | §7, §8 |
+| H1 | Theo dõi tải hữu cơ giữa hai bể sát hơn làm đầu ra giai đoạn 2 dự đoán được | Phân tích outlet sugar và COD mỗi ngày trong một lần chạy; kiểm tra xem có vượt persistence cho MPR ngày hôm sau không | §7, §8 |
 | H2 | pH S1 6,0 cho nhiều H₂ hơn pH 5,5 ở 60 % rỉ đường | Luân phiên các khối pH ≥ 7 ngày, mỗi khối lặp lại | 8,64 so với 1,52 L/L/d, lẫn với sự cố |
-| H3 | Giữ tỷ lệ H₂ S1 > 40 % và sugar removal > 88 % giữ HPR cao | Ghi online; đối chiếu với HPR ở lần chạy mới | Ngưỡng §5.1 |
+| H3 | Giữ tỷ lệ H₂ S1 > 40 % và sugar removal > 88 % giữ HPR cao | Ghi hằng ngày; đối chiếu với HPR ở lần chạy mới | Ngưỡng §5.1 |
 | H4 | ORP S2 dưới −515 mV cho thêm ~0,6 L/L/d CH₄ | Ghi ORP liên tục; các giai đoạn điều khiển ORP | §5.1, ρ trong giai đoạn −0,24 |
 | H5 | Giữa các điều kiện, chuyển hóa S1 thấp hơn làm tăng CH₄ ở S2 nhưng giảm tổng năng lượng | Thay đổi từng bước pH S1 (mỗi bước lặp lại); đo lượng đường chuyển đi và năng lượng cả hai giai đoạn | §7.5: đường ×5, MPR +31 %, bù 13 % năng lượng |
 | H6 | Nguồn cấp đậm hơn làm tăng H₂ trong cùng điều kiện vận hành | Bước thay đổi nồng độ cấp liệu ở tỷ lệ rỉ đường và pH cố định | Inlet sugar ρ +0,39 |
@@ -1166,13 +1175,13 @@ Xếp hạng, tác động, học máy và phân tích liên giai đoạn cùng 
    - R² theo thời gian ≤ −0,37; bỏ một giai đoạn +0,27 so với +0,62 của đặc trưng riêng S2;
    - R² kiểm tra ngày hôm sau ≤ −6,9 khi không có dữ liệu S2.
    Quan hệ âm cả lần chạy là hiệu ứng giữa các giai đoạn (nghịch lý Simpson). **Trong một điều kiện**, S1 giải thích ~30 % MPR ngày-qua-ngày, dẫn trước nó ~1 ngày với dấu dương, và bổ sung cho dữ liệu S2 (R² 0,25 → 0,57 ở trễ 1). Hạ pH S1 đưa lượng đường gấp năm lần sang S2, nhưng chỉ 13 % năng lượng H₂ đã mất được bù bằng CH₄.
-   **Dự đoán giai đoạn 2:** quan hệ ổn định của MPR là tín hiệu giai đoạn 2 (COD removal +, ORP −, pH +). Biến dự đoán tốt nhất trước 1–3 ngày là quá khứ của MPR cộng cảm biến online giai đoạn 2 (kỹ năng +10 đến +21 % so với persistence trên 48–50 dự báo trượt, độ phủ khoảng 80 % là 79–86 %). Tín hiệu giai đoạn 1 không cải thiện được.
+   **Dự đoán giai đoạn 2:** quan hệ ổn định của MPR là tín hiệu giai đoạn 2 (COD removal +, ORP −, pH +). Biến dự đoán tốt nhất trước 1–3 ngày là quá khứ của MPR cộng các phép đo hằng ngày của giai đoạn 2 (kỹ năng +10 đến +21 % so với persistence trên 48–50 dự báo trượt, độ phủ khoảng 80 % là 79–86 %). Tín hiệu giai đoạn 1 không cải thiện được.
 5. **Cho quá trình:**
    - dự đoán MPR từ các ngày gần nhất của nó cộng pH, ORP và tỷ lệ khí giai đoạn 2 (+16–21 % so với persistence, khoảng 80 %);
    - giữ giai đoạn 1 hoạt động tốt: giai đoạn 2 không bù được tổn thất của nó;
    - dùng tỷ lệ H₂/HPR S1 làm dấu hiệu sớm 1–2 ngày cho CH₄ trong một điều kiện ổn định;
    - theo dõi tỷ lệ H₂ và ORP;
-   - lắp thiết bị phân tích COD/đường online giữa hai bể;
+   - dành sự chú ý nhiều nhất cho tải hữu cơ giữa hai bể: đó là nhóm 1 của danh sách cần chú ý ở cả hai quy mô;
    - kiểm tra H1–H8 trong một lần chạy tới đã đăng ký trước.
 
 # Phụ lục. Bản đồ tệp
@@ -1184,5 +1193,5 @@ Xếp hạng, tác động, học máy và phân tích liên giai đoạn cùng 
 | [results/stage2_prediction/](results/stage2_prediction/)`<scale>/` | Đầu ra giai đoạn 2: `mpr_relationship.csv/.png` (r cả lần chạy và trong giai đoạn của mọi tín hiệu), `rolling_forecasts.csv`, `forecast_skill.csv/.png`, `forecast_intervals.csv`, `forecast_timeline.png`, `forecast_period_errors.csv`, `forecast_equation.csv/.png` |
 | [results/ranked_forecast/](results/ranked_forecast/)`<scale>/<stage>/` | HPR và MPR trước 1–2 ngày từ 5 đặc trưng hàng đầu: `top_features.csv`, `lagged_correlation.csv/.png`, `rolling_forecasts.csv`, `forecast_skill.csv`, `day_importance.png`, `lag_ablation.csv`, `day_weights.csv/.png`, `forecast_timeline.png`, `strongest_day.csv`; cấp trên cùng: `strongest_day_summary.csv/.png`, `ranking_comparison.csv` |
 | [results/coupled_timeseries/lab_scale/](results/coupled_timeseries/lab_scale/) | Dự báo MPR ngày hôm sau: 522 ứng viên, mô hình được chọn, chỉ số kiểm tra, dòng thời gian, chẩn đoán độ trễ và tự tương quan, lợi ích bootstrap, mức quan trọng, SHAP |
-| [results/sensor_design/](results/sensor_design/)`<scale>/` | Bộ dữ liệu giám sát, soft sensor, khoảng giá trị tốt, giai đoạn và thay đổi vận hành, mức quan trọng và ưu tiên cảm biến; `scale_comparison/` |
+| [results/feature_focus/](results/feature_focus/)`<scale>/` | `monitoring_dataset.csv/.xlsx` và từ điển của nó, `assay_estimate_*`, `good_ranges*`, `operating_*`, `feature_importance*`, `focus_list.csv/.png`; `scale_comparison/` |
 | `results/run_manifest.json` | Mã băm nguồn, phiên bản, thời gian chạy và số tệp |

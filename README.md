@@ -8,7 +8,7 @@ Analysis of two-stage (H₂ → CH₄) anaerobic digestion runs in `Data/Data-v2
 2. **Q2, effect:** how does each feature change the output of stage 1 and stage 2 (direction, size, shape)?
 3. **Q3, stage 1 → stage 2:** can stage-1 features and stage-1 output predict stage-2 output, on the same day (five ML models) and the next day (time-series models)? Is the link real, or a shared operating schedule (placebo, held-out period, within-period and Granger-type tests)? How should the relationship of stage-2 output be reported, and how can it be predicted 1–3 days ahead?
 
-It also covers how well the features predict each stage's own output, how well the top-ranked features forecast HPR and MPR 1–2 days ahead and which earlier day carries the signal (§6.4), sensor design, and what the results mean for the production process.
+It also covers how well the features predict each stage's own output, how well the top-ranked features forecast HPR and MPR 1–2 days ahead and which earlier day carries the signal (§6.4), which features deserve the most attention, and what the results mean for the production process.
 
 **Presentation:** [presentation/Hydrogen_Project_EN.pptx](presentation/Hydrogen_Project_EN.pptx) and [Hydrogen_Project_VI.pptx](presentation/Hydrogen_Project_VI.pptx) (the three main questions, data and features, methods including the time-series models, results, contribution to the process; every slide has detailed speaker notes). Rebuild with `presentation/build_deck.js`, which needs Node with `pptxgenjs`, `react-icons`, `react`, `react-dom` and `sharp`.
 
@@ -30,20 +30,20 @@ The pipeline reads the workbook once and runs six steps. It overwrites their res
 | 3. Next-day time series | `results/coupled_timeseries/lab_scale/` (the pilot is too short: `pilot_scale/not_run.json`) | §7.3 |
 | 4. Stage-2 prediction | `results/stage2_prediction/<scale>/`: relationship of every signal with MPR (whole run vs within periods), rolling-origin forecasts 1–3 days ahead, skill vs persistence with bootstrap intervals, 80 % prediction intervals, next-day equation | §7.6 |
 | 5. Top-feature forecasts | `results/ranked_forecast/<scale>/<stage>/`: HPR and MPR 1–2 days ahead from the top-5 SHAP features on days t…t−3 plus the output's own past; lagged r by gap, skill of each day and window, day-removal test, Ridge weights per day; top level: strongest-day summary and the GRA-vs-SHAP check | §6.4 |
-| 6. Sensor design | `results/sensor_design/<scale>/` and `scale_comparison/` | §5.3, §8 |
+| 6. Feature focus and operating ranges | `results/feature_focus/<scale>/` and `scale_comparison/` | §5.3, §8 |
 
-Current output: feature analysis 103 PNG + 48 CSV, stage 1 → stage 2 20 PNG + 22 CSV, time series 25 PNG + 18 CSV, stage-2 prediction 8 PNG + 12 CSV, top-feature forecasts 17 PNG + 30 CSV, sensor design 39 PNG + 33 CSV + 2 XLSX. Internal models and provenance go to `.analysis/`, which git ignores.
+Current output: feature analysis 103 PNG + 48 CSV, stage 1 → stage 2 20 PNG + 22 CSV, time series 25 PNG + 18 CSV, stage-2 prediction 8 PNG + 12 CSV, top-feature forecasts 17 PNG + 30 CSV, feature focus 39 PNG + 33 CSV + 2 XLSX. Internal models and provenance go to `.analysis/`, which git ignores.
 
 Options:
 
 ```bash
 python -m hydrogen_gra.pipeline --data Data/Data-v2.xlsx              # choose the workbook
-python -m hydrogen_gra.pipeline --only feature_analysis               # or: cross_stage, coupled, stage2_prediction, ranked_forecast, sensor_design
+python -m hydrogen_gra.pipeline --only feature_analysis               # or: cross_stage, coupled, stage2_prediction, ranked_forecast, feature_focus
 python -m hydrogen_gra.pipeline --no-shading                          # no green bands in variable scatters
 python -m hydrogen_gra.pipeline --results out --artifacts out_internal
 ```
 
-Each step can also run alone: `python -m hydrogen_gra` (feature analysis), `python -m hydrogen_gra.feature_sweep` (model sweep only, without SHAP), `python -m hydrogen_gra.coupled`, `python -m hydrogen_gra.sensor_design`.
+Each step can also run alone: `python -m hydrogen_gra` (feature analysis), `python -m hydrogen_gra.feature_sweep` (model sweep only, without SHAP), `python -m hydrogen_gra.coupled`, `python -m hydrogen_gra.feature_focus`.
 
 ## Workbook conventions
 
@@ -79,8 +79,7 @@ Recorded values are never changed. Operator remarks are not used to flag or drop
 | `core.py`, `group_workflow.py`, `group_plots.py` | GRA (training rows), RF SHAP, variable scatters, feature-analysis CLI |
 | `models.py`, `feature_sweep.py`, `sweep_plots.py`, `sweep_exports.py`, `prediction_outputs.py` | Five-model prefix sweep, tables, curves and prediction charts |
 | `coupled*.py` | Next-day MPR forecast: causal lagged inputs, persistence / Ridge / RF / XGBoost, stage-1-only and stage-2 configurations, forward validation, diagnostics, SHAP |
-| `sensor_design.py`, `sensor_importance.py`, `sensor_catalog.py`, `sensor_scales.py`, `scale_comparison.py` | Sensor design per scale and the lab-vs-pilot comparison |
+| `feature_focus.py`, `focus_importance.py`, `measurement_sources.py`, `scales.py`, `scale_comparison.py` | Which features deserve the most attention, per scale, and the lab-vs-pilot comparison |
 
-`workflow.py`, `paper.py`, `target.py`, `figures.py`, `predict.py` and `evaluate()` in `evaluation.py` are historical code that the pipeline does not run.
 
 **Troubleshooting a missing SHAP install:** run `python -m pip install -e .` with the same interpreter, then check with `python -c "import sys, shap; print(sys.executable, shap.__version__)"`.

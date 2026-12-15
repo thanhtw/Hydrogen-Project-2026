@@ -6,7 +6,7 @@ Tài liệu này dành cho nhóm nghiên cứu đang chuẩn bị hồ sơ sáng
 
 ## 1. Trả lời ngắn
 
-**Không bắt buộc cho phần yêu cầu bảo hộ, nhưng hữu ích để quyết định cảm biến nào cần tích hợp trước.** GRA và SHAP hiện được dùng trong phần 2.4 (D) của [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) để xếp hạng mức độ quan trọng của từng biến và lập thứ tự ưu tiên cảm biến (xem [mục 6](#6-gra-và-shap-đã-được-dùng-để-ưu-tiên-cảm-biến-phần-d)).
+**Không bắt buộc cho phần yêu cầu bảo hộ, nhưng hữu ích để quyết định cảm biến nào cần tích hợp trước.** GRA và SHAP hiện được dùng trong phần 2.4 (D) của [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) để xếp hạng mức độ quan trọng của từng biến và lập danh sách đặc trưng cần chú ý (xem [mục 6](#6-gra-và-shap-đã-được-dùng-để-ưu-tiên-cảm-biến-phần-d)).
 
 Sáng chế bảo hộ một **thiết bị** hoặc **phương pháp vận hành** (ví dụ: đặt cảm biến đo tải hữu cơ giữa hai bể, điều khiển pH/ORP trong một khoảng giá trị). GRA và SHAP chỉ là **công cụ phân tích** đã dùng để tìm ra ý tưởng; chúng không phải là đối tượng được bảo hộ và cũng không đủ làm bằng chứng cho hiệu quả của sáng chế.
 
@@ -15,7 +15,7 @@ Khuyến nghị:
 | Phần của hồ sơ | GRA | SHAP | Nên dùng thay thế / bổ sung |
 |---|---|---|---|
 | Yêu cầu bảo hộ (claims) | Không đưa vào | Không đưa vào | Thiết bị, vị trí cảm biến, khoảng giá trị vận hành, quy tắc điều khiển |
-| Bản mô tả: cách chọn biến và thứ tự ưu tiên cảm biến | **Có**: xếp hạng mức độ quan trọng (đã căn chiều) | **Có**: xếp hạng mức độ quan trọng | Luôn đi kèm liên hệ trong từng giai đoạn vận hành và kết quả soft sensor ([ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md), phần 2.1, 2.2, 2.4) |
+| Bản mô tả: cách chọn biến và danh sách đặc trưng cần chú ý | **Có**: xếp hạng mức độ quan trọng (đã căn chiều) | **Có**: xếp hạng mức độ quan trọng | Luôn đi kèm liên hệ trong từng giai đoạn vận hành và kết quả ước lượng từ các phép đo hằng ngày ([ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md), phần 2.1, 2.2, 2.4) |
 | Bằng chứng hiệu quả (ví dụ thực hiện) | Không dùng | Không dùng | So sánh trước/sau khi thay đổi vận hành, và **một lần chạy xác nhận mới** |
 | Phụ lục nội bộ / bài báo | Giữ được | Giữ được | — |
 
@@ -63,13 +63,13 @@ Các phân tích trong [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) gần vớ
 
 | Câu hỏi của sáng chế | Phân tích đã có | Kết quả hiện tại |
 |---|---|---|
-| Cần đặt cảm biến mới ở đâu? | **A. Soft sensor**: thử ước lượng 6 chỉ tiêu COD/đường từ các cảm biến online | Không mô hình nào tốt hơn việc dùng lại kết quả phòng thí nghiệm gần nhất (pilot: cũng không với COD). Vì vậy cần **đo trực tiếp tải hữu cơ giữa hai bể**. Hiệu suất loại bỏ giai đoạn 2 được tính từ chính giá trị đầu ra giai đoạn 1, nên không có nó thì không biết được tải của giai đoạn 2. (Liên hệ "r = +0,83" từng nêu phần lớn là do cách tính này, không phải bằng chứng độc lập.) |
+| Cần đặt cảm biến mới ở đâu? | **A. Ước lượng**: thử ước lượng 6 chỉ tiêu COD/đường từ các phép đo hằng ngày | Không mô hình nào tốt hơn việc dùng lại kết quả phòng thí nghiệm gần nhất (pilot: cũng không với COD). Vì vậy cần **đo trực tiếp tải hữu cơ giữa hai bể**. Hiệu suất loại bỏ giai đoạn 2 được tính từ chính giá trị đầu ra giai đoạn 1, nên không có nó thì không biết được tải của giai đoạn 2. (Liên hệ "r = +0,83" từng nêu phần lớn là do cách tính này, không phải bằng chứng độc lập.) |
 | Giữ biến nào, theo chiều nào? | **B. Liên hệ trong từng giai đoạn vận hành** (đã loại xu hướng thời gian, có khoảng tin cậy bootstrap) | Giai đoạn 1: ORP âm hơn đi cùng H₂ cao hơn (ρ = −0,40); nước vào giàu đường/COD hơn đi cùng H₂ cao hơn (ρ = +0,39 / +0,28). Giai đoạn 2: ORP âm hơn đi cùng CH₄ cao hơn nhưng yếu (ρ = −0,24). Ở pilot, pH (cả hai giai đoạn) và sinh khối VSS giai đoạn 1 mới là tín hiệu rõ nhất; chỉ có liên hệ S2 Sugar removal ↔ MPR có ý nghĩa ở cả hai quy mô. |
 | Điều kiện vận hành nào tốt nhất? | **C. So sánh trước/sau mỗi thay đổi vận hành** | H₂ cao nhất ở 60 % rỉ đường, pH ≈ 6 (8,6 L/L/d). Có dấu hiệu đánh đổi: CH₄ cao nhất đúng lúc H₂ giảm mạnh. |
 
 Tất cả kết quả trên vẫn chỉ là **giả thuyết**: mỗi quy mô (phòng thí nghiệm 2 L + 2 L, pilot 60 L + 550 L) chỉ có một lần chạy, và nhiều kết quả của phòng thí nghiệm **không lặp lại** ở pilot (xem [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md#8-thiết-kế-cảm-biến)). Bằng chứng mạnh nhất cho sáng chế sẽ là **một lần chạy xác nhận** theo các giả thuyết H1–H8 trong [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md#10-giả-thuyết-cho-lần-chạy-tới), ví dụ:
 
-- lắp cảm biến tải hữu cơ online giữa hai bể và so sánh với vận hành thông thường;
+- lắp thiết bị đo tải hữu cơ giữa hai bể và so sánh với vận hành thông thường;
 - xen kẽ các khối pH 6,0 và 5,5 mà không thay đổi thiết bị.
 
 Trước khi chạy, cần:
@@ -77,9 +77,9 @@ Trước khi chạy, cần:
 - **ghi lại giả thuyết và cách phân tích trước khi có dữ liệu**, để việc xác nhận không bị ảnh hưởng bởi kết quả;
 - **ghi thể tích làm việc của cả hai bể**, để tính được năng lượng tổng (H₂ + CH₄) và chứng minh lợi ích thực.
 
-## 6. GRA và SHAP đã được dùng để ưu tiên cảm biến (phần D)
+## 6. GRA và SHAP đã được dùng để chọn đặc trưng cần chú ý (phần D)
 
-Phần 2.4 (D) của [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) dùng GRA và SHAP để trả lời câu hỏi "biến nào quan trọng nhất, và cảm biến nào cần tích hợp trước". Hai điểm yếu ở mục 3 và 4 đã được xử lý như sau:
+Phần 2.4 (D) của [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) dùng GRA và SHAP để trả lời câu hỏi "biến nào quan trọng nhất, và đặc trưng nào đáng được chú ý nhất". Hai điểm yếu ở mục 3 và 4 đã được xử lý như sau:
 
 | Điểm yếu | Cách xử lý trong phần D |
 |---|---|
@@ -88,15 +88,15 @@ Phần 2.4 (D) của [ANALYSIS_REPORT_VI.md](ANALYSIS_REPORT_VI.md) dùng GRA v�
 | Dữ liệu thiếu | Theo bài báo mẫu (Wang và cộng sự, 2024): các phép phân tích COD/đường được nội suy tuyến tính (`interpolate()` của pandas) trên 79 ngày; sản lượng được dùng đúng như đã ghi (không ô nào bị thiếu); xếp hạng trên 35 ngày đo thực tế được giữ để so sánh (`rank_measured_only`) |
 | Thứ hạng không ổn định | 200 lần bootstrap theo khối, báo cáo tỷ lệ lọt top 3; báo cáo độ thống nhất GRA–SHAP |
 | SHAP giải thích một mô hình có thể kém | Báo cáo R² của mô hình trên giai đoạn vận hành chưa thấy (HPR: −0,16, yếu; MPR: 0,61, trung bình) |
-| Lẫn với xu hướng thời gian | Một cảm biến chỉ được ưu tiên số 1 khi biến của nó **vừa** nằm trong top 3 **vừa** đứng vững trong từng giai đoạn (phần B) |
+| Lẫn với xu hướng thời gian | Một biến chỉ vào nhóm 1 khi nó **vừa** nằm trong top 3 **vừa** đứng vững trong từng giai đoạn (phần B) |
 
 **Kết quả chính:**
 
-- **Tín hiệu cảm biến quan trọng nhất**: với HPR là các tín hiệu tải hữu cơ (S1 Sugar removal #1, S1 Outlet sugar #2), tiếp theo là đầu dò ORP S1 (#3, đã đo online) và S1 Inlet sugar (#4, gần như bằng #3); với MPR là đầu dò ORP S2 (#1), đã được đo online. Thứ tự cho HPR không ổn định: khi chỉ dùng ngày đo thực tế, ORP S1 đứng #1.
-- **Cảm biến cần tích hợp trước**: thiết bị phân tích COD/đường online **giữa hai bể** (đầu ra giai đoạn 1 / đầu vào giai đoạn 2), kèm một thiết bị ở **nguồn cấp** để tính hiệu suất loại bỏ. Các tín hiệu của thiết bị giữa hai bể chiếm 54 % tỷ lệ quan trọng của HPR và 35 % của MPR, và phần A cho thấy không ước lượng được chúng từ các cảm biến hiện có.
+- **Tín hiệu quan trọng nhất**: với HPR là các tín hiệu tải hữu cơ (S1 Sugar removal #1, S1 Outlet sugar #2), tiếp theo là ORP S1 (#3, đã đo hằng ngày) và S1 Inlet sugar (#4, gần như bằng #3); với MPR là ORP S2 (#1), đã được đo hằng ngày. Thứ tự cho HPR không ổn định: khi chỉ dùng ngày đo thực tế, ORP S1 đứng #1.
+- **Cảm biến cần tích hợp trước**: thiết bị phân tích COD/đường **giữa hai bể** (đầu ra giai đoạn 1 / đầu vào giai đoạn 2), kèm một thiết bị ở **nguồn cấp** để tính hiệu suất loại bỏ. Các tín hiệu của thiết bị giữa hai bể chiếm 54 % tỷ lệ quan trọng của HPR và 35 % của MPR, và phần A cho thấy không ước lượng được chúng từ các phép đo hiện có.
 - Thiết bị phân tích đầu ra giai đoạn 2 xếp hạng cao với MPR nhưng chỉ do xu hướng, nên cần kiểm chứng trước khi dựa vào.
 
-**Ở quy mô pilot** (29 ngày): tín hiệu quan trọng nhất là S1 COD removal, pH S1, VSS S1 (HPR) và pH S2, COD đầu ra S1, VSS S2 (MPR). Thứ tự các tín hiệu chung **không lặp lại** giữa hai quy mô (ρ = −0,68 với HPR, −0,07 với MPR). Điều duy nhất lặp lại là **thiết bị phân tích COD/đường giữa hai bể là ưu tiên 1 ở cả hai quy mô**. Pilot còn đề xuất thêm cảm biến sinh khối (VSS) giai đoạn 1.
+**Ở quy mô pilot** (29 ngày): tín hiệu quan trọng nhất là S1 COD removal, pH S1, VSS S1 (HPR) và pH S2, COD đầu ra S1, VSS S2 (MPR). Thứ tự các tín hiệu chung **không lặp lại** giữa hai quy mô (ρ = −0,68 với HPR, −0,07 với MPR). Điều duy nhất lặp lại là **thiết bị phân tích COD/đường giữa hai bể là ưu tiên 1 ở cả hai quy mô**. Pilot còn đề xuất thêm phép đo sinh khối (VSS) giai đoạn 1.
 
 Điều này quan trọng cho hồ sơ sáng chế: **không nên dựa vào một thứ hạng GRA/SHAP cụ thể** làm lập luận, vì nó thay đổi theo lần chạy. Lập luận vững hơn là vị trí cảm biến được chọn nhất quán ở hai quy mô.
 
@@ -113,8 +113,8 @@ Nên giữ, với vai trò hỗ trợ:
 
 ## 8. Tóm tắt
 
-- GRA và SHAP: **không cần** cho claims, **không đủ** làm bằng chứng hiệu quả, nhưng **hữu ích để xếp hạng biến và chọn cảm biến tích hợp trước** (phần D).
-- Kết quả: cảm biến mới cần tích hợp trước là thiết bị phân tích COD/đường giữa hai bể, ở cả quy mô phòng thí nghiệm và pilot. Thiết bị ở nguồn cấp (phòng thí nghiệm) và cảm biến sinh khối VSS giai đoạn 1 (pilot) là ứng viên tiếp theo. Trong các cảm biến đã có, ORP là chỉ báo rõ nhất ở phòng thí nghiệm và pH là chỉ báo rõ nhất ở pilot; cả hai nên được ghi liên tục.
+- GRA và SHAP: **không cần** cho claims, **không đủ** làm bằng chứng hiệu quả, nhưng **hữu ích để xếp hạng biến và chọn đặc trưng cần chú ý trước** (phần D).
+- Kết quả: cảm biến mới cần tích hợp trước là thiết bị phân tích COD/đường giữa hai bể, ở cả quy mô phòng thí nghiệm và pilot. Thiết bị ở nguồn cấp (phòng thí nghiệm) và phép đo sinh khối VSS giai đoạn 1 (pilot) là ứng viên tiếp theo. Trong các phép đo đã có, ORP là chỉ báo rõ nhất ở phòng thí nghiệm và pH là chỉ báo rõ nhất ở pilot; cả hai nên được ghi liên tục.
 - Nội dung cần cho sáng chế: vị trí cảm biến, chiều và khoảng giá trị của biến vận hành, và hiệu quả đo được so với vận hành thông thường.
 - Bước tiếp theo quan trọng nhất: **thiết kế và thực hiện lần chạy xác nhận** dựa trên H1–H8, tốt nhất ở quy mô pilot với thời gian ≥ 60 ngày và nắp bể kín khí ngay từ đầu.
 

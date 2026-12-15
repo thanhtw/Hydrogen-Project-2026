@@ -40,8 +40,8 @@ from .models import MODEL_NAMES, paper_regressor
 from .names import chart_feature_name
 from .preprocessing import prepare_group_cohort
 from .cross_stage_tests import run_tests
-from .sensor_design import daily_table
-from .sensor_scales import SCALES
+from .feature_focus import daily_table
+from .scales import SCALES
 
 LAGS = (0, 1, 2, 3)
 REPEATS = 5

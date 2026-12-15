@@ -1,0 +1,20 @@
+﻿variable,availability_lab,best_target_lab,best_rank_lab,focus_lab,availability_pilot,best_target_pilot,best_rank_pilot,focus_pilot
+HPR,recorded daily,MPR,4.0,4. Lower priority,recorded daily,MPR,10.0,4. Lower priority
+S1 COD removal,laboratory analysis (every ~2 days),HPR,6.0,4. Lower priority,laboratory analysis (every ~2 days),HPR,1.0,3. Important but trend-driven: confirm before relying on it
+S1 Inlet COD,laboratory analysis (every ~2 days),HPR,7.0,4. Lower priority,laboratory analysis (every ~2 days),HPR,6.0,4. Lower priority
+S1 Inlet sugar,laboratory analysis (every ~2 days),HPR,4.0,4. Lower priority,,,,
+S1 ORP,recorded daily,HPR,3.0,2. Follow daily: important and confirmed within periods,recorded daily,HPR,8.0,4. Lower priority
+S1 Outlet COD,laboratory analysis (every ~2 days),HPR,8.0,4. Lower priority,laboratory analysis (every ~2 days),HPR,4.0,"1. Focus first: important, and measured only every ~2 days"
+S1 Outlet sugar,laboratory analysis (every ~2 days),HPR,2.0,"1. Focus first: important, and measured only every ~2 days",laboratory analysis (every ~2 days),HPR,7.0,4. Lower priority
+S1 Sugar removal,laboratory analysis (every ~2 days),HPR,1.0,"1. Focus first: important, and measured only every ~2 days",laboratory analysis (every ~2 days),HPR,9.0,4. Lower priority
+S1 Temperature,,,,,recorded daily,HPR,5.0,4. Lower priority
+S1 VSS,,,,,laboratory analysis (every ~2 days),HPR,3.0,"1. Focus first: important, and measured only every ~2 days"
+S1 pH,recorded daily,HPR,5.0,4. Lower priority,recorded daily,HPR,2.0,2. Follow daily: important and confirmed within periods
+S2 COD removal,laboratory analysis (every ~2 days),MPR,3.0,3. Important but trend-driven: confirm before relying on it,laboratory analysis (every ~2 days),MPR,4.0,4. Lower priority
+S2 CO₂ content,recorded daily,MPR,9.0,4. Lower priority,,,,
+S2 ORP,recorded daily,MPR,1.0,2. Follow daily: important and confirmed within periods,recorded daily,MPR,6.0,4. Lower priority
+S2 Outlet COD,laboratory analysis (every ~2 days),MPR,2.0,3. Important but trend-driven: confirm before relying on it,laboratory analysis (every ~2 days),MPR,7.0,4. Lower priority
+S2 Sugar removal,laboratory analysis (every ~2 days),MPR,8.0,4. Lower priority,laboratory analysis (every ~2 days),MPR,9.0,4. Lower priority
+S2 Temperature,,,,,recorded daily,MPR,8.0,4. Lower priority
+S2 VSS,,,,,laboratory analysis (every ~2 days),MPR,3.0,3. Important but trend-driven: confirm before relying on it
+S2 pH,recorded daily,MPR,6.0,4. Lower priority,recorded daily,MPR,1.0,2. Follow daily: important and confirmed within periods

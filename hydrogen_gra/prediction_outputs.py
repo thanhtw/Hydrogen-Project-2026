@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 from matplotlib.patches import Patch
-from .evaluation import score
+from .metrics import score
 from .models import MODEL_NAMES
 from .names import chart_target_name
 from .sweep_plots import save

@@ -1,0 +1,27 @@
+variable,measurement_source,unit,type,measured_days,of_days
+S1 pH,pH analyzer,,online measurement,81,81
+S1 ORP,ORP analyzer,mV,online measurement,81,81
+S1 H₂ content,Gas analyzer,%,online measurement,81,81
+S1 CO₂ content,Gas analyzer,%,online measurement,81,81
+S1 Biogas rate,Gas analyzer,L/d,online measurement,81,81
+HPR,Gas analyzer,L/L/d,online measurement,81,81
+S1 Inlet sugar,Laboratory analysis,g/L,lab assay,35,81
+S1 Outlet sugar,Laboratory analysis,g/L,lab assay,35,81
+S1 Sugar removal,Laboratory analysis,%,lab assay,35,81
+S1 Inlet COD,Laboratory analysis,g/L,lab assay,35,81
+S1 Outlet COD,Laboratory analysis,g/L,lab assay,35,81
+S1 COD removal,Laboratory analysis,%,lab assay,35,81
+S2 pH,pH analyzer,,online measurement,81,81
+S2 ORP,ORP analyzer,mV,online measurement,81,81
+S2 CH₄ content,Gas analyzer,%,online measurement,81,81
+S2 H₂ content,Gas analyzer,%,online measurement,81,81
+S2 CO₂ content,Gas analyzer,%,online measurement,81,81
+S2 N₂ content,Gas analyzer,%,online measurement,81,81
+S2 Biogas rate,Gas analyzer,L/d,online measurement,81,81
+MPR,Gas analyzer,L/L/d,online measurement,81,81
+S2 HRT,Operating setting,h,operating setting,81,81
+S2 Outlet sugar,Laboratory analysis,g/L,lab assay,35,81
+S2 Sugar removal,Laboratory analysis,%,lab assay,35,81
+S2 Outlet COD,Laboratory analysis,g/L,lab assay,35,81
+S2 COD removal,Laboratory analysis,%,lab assay,35,81
+Molasses,Operating setting,%,operating setting,81,81

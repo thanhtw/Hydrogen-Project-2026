@@ -1,7 +1,7 @@
 """Lab scale vs pilot scale: what differs in design, operation, measured
-values and in what the sensor-design analysis concludes.
+values and in what the feature-focus analysis concludes.
 
-Written by sensor_design.run() to results/sensor_design/scale_comparison/.
+Written by feature_focus.run() to results/feature_focus/scale_comparison/.
 All comparisons are descriptive: one run per scale, different feeds and
 durations, so a difference is not attributable to scale alone.
 """
@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-from . import sensor_catalog as catalog
+from . import measurement_sources as sources
 
 # Validated pair (dataviz validator, light surface): CVD ΔE 27, normal ΔE 34.
 LAB_COLOR, PILOT_COLOR = "#00b894", "#6a4ce2"
@@ -61,7 +61,7 @@ def _save(fig, folder, name):
 
 
 def _unit(variable):
-    from .sensor_design import unit
+    from .feature_focus import unit
 
     return unit(variable)
 
@@ -71,7 +71,7 @@ def signal_comparison(lab, pilot):
     signals = list(dict.fromkeys([*lab.columns, *pilot.columns]))
     rows = []
     for name in [s for s in signals if s not in ("day", "Period")]:
-        row = {"variable": name, "unit": _unit(name), "sensor": catalog.sensor(name)}
+        row = {"variable": name, "unit": _unit(name), "measurement_source": sources.source(name)}
         for key, table in (("lab", lab), ("pilot", pilot)):
             values = table[name].dropna() if name in table else pd.Series(dtype=float)
             row[f"{key}_days"] = int(len(values))
@@ -145,7 +145,7 @@ def importance_comparison(lab_rank, pilot_rank):
     cols = ["target", "variable", "rank", "importance_rate_percent", "gra_rank", "shap_rank"]
     merged = lab_rank[cols].merge(pilot_rank[cols], on=["target", "variable"], how="outer",
                                   suffixes=("_lab", "_pilot"))
-    merged.insert(2, "sensor", merged.variable.map(catalog.sensor))
+    merged.insert(2, "measurement_source", merged.variable.map(sources.source))
     out = []
     for target, part in merged.groupby("target", sort=False):
         both = part.dropna(subset=["rank_lab", "rank_pilot"]).copy()
@@ -177,17 +177,17 @@ def association_comparison(lab_ranges, pilot_ranges):
         return "holds at neither scale"
 
     merged["replication"] = merged.apply(verdict, axis=1)
-    merged.insert(2, "sensor", merged.variable.map(catalog.sensor))
+    merged.insert(2, "measurement_source", merged.variable.map(sources.source))
     return merged
 
 
-def priority_comparison(lab_priority, pilot_priority):
-    cols = ["sensor", "currently", "best_variable", "best_target", "best_rank", "priority"]
-    return lab_priority[cols].merge(pilot_priority[cols], on="sensor", how="outer",
+def focus_comparison(lab_focus, pilot_focus):
+    cols = ["variable", "availability", "best_target", "best_rank", "focus"]
+    return lab_focus[cols].merge(pilot_focus[cols], on="variable", how="outer",
                                     suffixes=("_lab", "_pilot"))
 
 
-def soft_sensor_comparison(lab_scores, pilot_scores):
+def assay_estimate_comparison(lab_scores, pilot_scores):
     rows = []
     for key, scores in (("lab", lab_scores), ("pilot", pilot_scores)):
         s = scores[scores.inputs.eq("online + settings") & scores.method.ne("Carry-forward")]
@@ -221,7 +221,7 @@ def signals_plot(lab, pilot, folder):
             ax.scatter(i + rng.uniform(-0.12, 0.12, len(values)), values, s=9, color=color,
                        lw=0, alpha=0.8)
         u = _unit(name)
-        ax.set_title(f"{name}{f' ({u})' if u else ''}\n[{catalog.tag(name)}]", fontsize=8, color=INK)
+        ax.set_title(f"{name}{f' ({u})' if u else ''}", fontsize=8, color=INK)
         ax.set_xticks([1, 2])
         ax.set_xticklabels([f"Lab\nn={len(data[0])}", f"Pilot\nn={len(data[1])}"], fontsize=7.5)
         _style(ax)
@@ -230,7 +230,7 @@ def signals_plot(lab, pilot, folder):
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color=LAB_COLOR, label="Lab scale (2 L + 2 L), days 0–80"),
                         Line2D([], [], marker="o", ls="", color=PILOT_COLOR, label="Pilot scale (60 L + 550 L), days 0–28")],
                loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.02), fontsize=9)
-    fig.suptitle("Lab scale vs pilot scale: distribution of each sensor signal over the run\n"
+    fig.suptitle("Lab scale vs pilot scale: distribution of each measured variable over the run\n"
                  "Box = middle half, line = median, dots = measured days (lab assays: measured days only)",
                  fontsize=11, color=INK)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
@@ -242,7 +242,7 @@ def timeline_plot(lab, pilot, folder):
     for ax, target, title in zip(axes, ("HPR", "MPR"), ("Hydrogen production rate, stage 1", "Methane production rate, stage 2")):
         ax.plot(lab.day, lab[target], "-o", ms=3, lw=1.5, color=LAB_COLOR, label="Lab scale (2 L + 2 L)")
         ax.plot(pilot.day, pilot[target], "-s", ms=3, lw=1.5, color=PILOT_COLOR, label="Pilot scale (60 L + 550 L)")
-        ax.set_ylabel(f"{target} (L/L/d)\n[{catalog.tag(target)}]", fontsize=9)
+        ax.set_ylabel(f"{target} (L/L/d)", fontsize=9)
         ax.set_title(title, fontsize=10, color=INK, loc="left")
         _style(ax)
     axes[0].legend(fontsize=8, frameon=False, loc="upper right")
@@ -264,7 +264,7 @@ def importance_plot(comparison, folder):
             ax.plot([0, 1], [r.shared_rank_lab, r.shared_rank_pilot], color=GREY, lw=1, zorder=1)
             ax.scatter([0], [r.shared_rank_lab], s=50, color=LAB_COLOR, edgecolor="white", lw=1.5, zorder=2)
             ax.scatter([1], [r.shared_rank_pilot], s=50, color=PILOT_COLOR, edgecolor="white", lw=1.5, zorder=2)
-            ax.text(-0.06, r.shared_rank_lab, f"#{int(r.shared_rank_lab)}  {r.variable}  [{catalog.tag(r.variable)}]",
+            ax.text(-0.06, r.shared_rank_lab, f"#{int(r.shared_rank_lab)}  {r.variable}",
                     ha="right", va="center", fontsize=7.5, color=INK)
             ax.text(1.06, r.shared_rank_pilot, f"#{int(r.shared_rank_pilot)}  {r.variable}", ha="left",
                     va="center", fontsize=7.5, color=INK)
@@ -278,7 +278,7 @@ def importance_plot(comparison, folder):
         ax.set_title(f"{target}: rank agreement ρ = {rho:+.2f} ({len(part)} shared signals)", fontsize=10, color=INK)
         _style(ax)
         ax.grid(False)
-    fig.suptitle("Does the sensor-signal importance ranking (GRA + SHAP, part D) carry over from lab to pilot?\n"
+    fig.suptitle("Does the feature-importance ranking (GRA + SHAP, part D) carry over from lab to pilot?\n"
                  "Ranks recomputed among the signals measured at both scales; 1 = most important",
                  fontsize=11, color=INK)
     fig.tight_layout()
@@ -295,8 +295,8 @@ def compare_scales(lab_result, pilot_result, folder):
         "scale_cross_stage_links": cross_stage_links(lab, pilot),
         "scale_importance_comparison": importance_comparison(lab_result["importance"], pilot_result["importance"]),
         "scale_association_comparison": association_comparison(lab_result["ranges"], pilot_result["ranges"]),
-        "scale_sensor_priority": priority_comparison(lab_result["priority"], pilot_result["priority"]),
-        "scale_soft_sensor_comparison": soft_sensor_comparison(lab_result["scores"], pilot_result["scores"]),
+        "scale_focus_list": focus_comparison(lab_result["focus"], pilot_result["focus"]),
+        "scale_assay_estimate": assay_estimate_comparison(lab_result["scores"], pilot_result["scores"]),
     }
     for name, table in tables.items():
         table.to_csv(folder / f"{name}.csv", index=False, encoding="utf-8-sig")

@@ -29,7 +29,7 @@ from sklearn.preprocessing import MinMaxScaler
 from .data import load_stage_groups, resolve_workbook, dataset_slug, scale_key
 from .core import gra, gra_sensitivity
 from .preprocessing import prepare_group_cohort as prepare_stage
-from .evaluation import score
+from .metrics import score
 from .names import feature_name, dataset_name, chart_feature_name
 from .group_plots import ranking_chart, shap_chart, variable_chart, target_name
 from .feature_sweep import run_sweep

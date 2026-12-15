@@ -1,7 +1,7 @@
 """How does stage-2 output (MPR) relate to the measured signals, and how can it
 be predicted in practice?
 
-1. Relationship  every stage-2 signal (online sensors and assays) and every
+1. Relationship  every stage-2 signal (daily readings and assays) and every
                  stage-1 signal (lag 0 and 1 day, including what stage 1 passes
                  on: outlet sugar and COD) against MPR: whole-run r, r within
                  operating periods (period means removed), r of period means.
@@ -14,7 +14,7 @@ be predicted in practice?
                  Input sets:
                    Persistence     MPR(t + H) = MPR(t)
                    AR              MPR(t), MPR(t−1), MPR(t−2)
-                   AR + S2         + stage-2 online sensors on day t
+                   AR + S2         + stage-2 daily readings on day t
                    AR + S1         + stage-1 online signals and HPR on t, t−1
                    AR + S1 dev     + the same, as deviations from their trailing
                                      7-day mean (the within-period signal, causal)
@@ -42,7 +42,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .sensor_design import available_scales, daily_table
+from .feature_focus import available_scales, daily_table
 
 HORIZONS = (1, 2, 3)
 START = {"lab_scale": 30, "pilot_scale": 12}

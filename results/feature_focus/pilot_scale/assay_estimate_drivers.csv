@@ -1,0 +1,79 @@
+assay,input,input_source,standardized_weight
+S1 COD removal,Antifoam,Operating setting,0.3686216800738799
+S1 COD removal,MPR,Gas analyzer,-0.27293275499323877
+S1 COD removal,HPR,Gas analyzer,0.2713097871396671
+S1 COD removal,S2 Biogas rate,Gas analyzer,-0.2640680812686305
+S1 COD removal,S1 Biogas rate,Gas analyzer,0.25611194187801917
+S1 COD removal,S2 Temperature,Temperature analyzer,0.1937331636393564
+S1 COD removal,S2 ORP,ORP analyzer,0.1853887232632156
+S1 COD removal,S1 pH,pH analyzer,-0.17348408867152973
+S1 COD removal,S1 Temperature,Temperature analyzer,0.13787443882283223
+S1 COD removal,S2 CH₄ content,Gas analyzer,0.11263765422582776
+S1 COD removal,S1 H₂ content,Gas analyzer,-0.10688692606332571
+S1 COD removal,S2 pH,pH analyzer,0.026047153453857927
+S1 COD removal,S1 ORP,ORP analyzer,0.0089021061763279
+S1 Outlet COD,Antifoam,Operating setting,-0.3723755432996507
+S1 Outlet COD,S2 Biogas rate,Gas analyzer,0.2987609741246582
+S1 Outlet COD,MPR,Gas analyzer,0.2879781683522549
+S1 Outlet COD,HPR,Gas analyzer,-0.21247958486860677
+S1 Outlet COD,S1 Biogas rate,Gas analyzer,-0.19161880304444848
+S1 Outlet COD,S2 ORP,ORP analyzer,-0.12229677589458886
+S1 Outlet COD,S1 Temperature,Temperature analyzer,-0.10761071602142673
+S1 Outlet COD,S2 Temperature,Temperature analyzer,-0.07123854976755672
+S1 Outlet COD,S2 CH₄ content,Gas analyzer,-0.06720811883254083
+S1 Outlet COD,S2 pH,pH analyzer,0.053681275992062454
+S1 Outlet COD,S1 pH,pH analyzer,0.03610555034764388
+S1 Outlet COD,S1 ORP,ORP analyzer,0.02432921293484062
+S1 Outlet COD,S1 H₂ content,Gas analyzer,-0.0007385664541152003
+S1 Outlet sugar,S1 H₂ content,Gas analyzer,0.556416085689935
+S1 Outlet sugar,S2 CH₄ content,Gas analyzer,0.48556070469275575
+S1 Outlet sugar,Antifoam,Operating setting,-0.39323121734922917
+S1 Outlet sugar,MPR,Gas analyzer,0.13632903563174498
+S1 Outlet sugar,HPR,Gas analyzer,-0.1197525072516201
+S1 Outlet sugar,S1 Biogas rate,Gas analyzer,-0.11360832971509004
+S1 Outlet sugar,S2 ORP,ORP analyzer,0.0702526750549472
+S1 Outlet sugar,S1 Temperature,Temperature analyzer,0.0679438737724693
+S1 Outlet sugar,S2 Biogas rate,Gas analyzer,0.05752667803213661
+S1 Outlet sugar,S1 pH,pH analyzer,-0.05361872963581318
+S1 Outlet sugar,S1 ORP,ORP analyzer,-0.05080232880290254
+S1 Outlet sugar,S2 pH,pH analyzer,-0.04415564041197813
+S1 Outlet sugar,S2 Temperature,Temperature analyzer,0.014972866555132877
+S1 Sugar removal,S1 H₂ content,Gas analyzer,-0.5564160856899347
+S1 Sugar removal,S2 CH₄ content,Gas analyzer,-0.4855607046927558
+S1 Sugar removal,Antifoam,Operating setting,0.3932312173492294
+S1 Sugar removal,MPR,Gas analyzer,-0.1363290356317447
+S1 Sugar removal,HPR,Gas analyzer,0.11975250725162032
+S1 Sugar removal,S1 Biogas rate,Gas analyzer,0.11360832971509024
+S1 Sugar removal,S2 ORP,ORP analyzer,-0.07025267505494696
+S1 Sugar removal,S1 Temperature,Temperature analyzer,-0.06794387377246891
+S1 Sugar removal,S2 Biogas rate,Gas analyzer,-0.057526678032136895
+S1 Sugar removal,S1 pH,pH analyzer,0.0536187296358134
+S1 Sugar removal,S1 ORP,ORP analyzer,0.050802328802903016
+S1 Sugar removal,S2 pH,pH analyzer,0.04415564041197777
+S1 Sugar removal,S2 Temperature,Temperature analyzer,-0.014972866555132929
+S2 COD removal,S2 pH,pH analyzer,0.3434222290061717
+S2 COD removal,S2 CH₄ content,Gas analyzer,0.2847379392590082
+S2 COD removal,S1 Temperature,Temperature analyzer,-0.26097866054812
+S2 COD removal,S1 ORP,ORP analyzer,0.224507706503835
+S2 COD removal,S1 H₂ content,Gas analyzer,-0.14322816666418617
+S2 COD removal,Antifoam,Operating setting,-0.13723631391203348
+S2 COD removal,S2 Biogas rate,Gas analyzer,-0.10844267861641652
+S2 COD removal,S2 Temperature,Temperature analyzer,0.08815467364981491
+S2 COD removal,MPR,Gas analyzer,-0.08660746340657931
+S2 COD removal,S1 Biogas rate,Gas analyzer,-0.05849991233658346
+S2 COD removal,HPR,Gas analyzer,-0.03640158220017479
+S2 COD removal,S1 pH,pH analyzer,0.025372404024721452
+S2 COD removal,S2 ORP,ORP analyzer,-0.014327717803447342
+S2 Outlet COD,S2 pH,pH analyzer,-0.3421021585017696
+S2 Outlet COD,S2 CH₄ content,Gas analyzer,-0.31864679451716665
+S2 Outlet COD,S1 Temperature,Temperature analyzer,0.250317078770643
+S2 Outlet COD,S1 ORP,ORP analyzer,-0.23109476343213298
+S2 Outlet COD,S2 Biogas rate,Gas analyzer,0.19295749095687734
+S2 Outlet COD,S1 H₂ content,Gas analyzer,0.16949535252801015
+S2 Outlet COD,MPR,Gas analyzer,0.16943360493670184
+S2 Outlet COD,S2 Temperature,Temperature analyzer,-0.11830191939298308
+S2 Outlet COD,Antifoam,Operating setting,0.04121426440501186
+S2 Outlet COD,S2 ORP,ORP analyzer,-0.021175433722498603
+S2 Outlet COD,HPR,Gas analyzer,-0.01868848845123678
+S2 Outlet COD,S1 Biogas rate,Gas analyzer,0.0048583806349844025
+S2 Outlet COD,S1 pH,pH analyzer,0.0010650331729638101

@@ -52,7 +52,7 @@ from sklearn.preprocessing import StandardScaler
 from .data import load_stage_groups, scale_key
 from .names import chart_feature_name
 from .preprocessing import interpolate_features
-from .sensor_scales import SCALES
+from .scales import SCALES
 
 TOP = 5
 LAGS = (0, 1, 2, 3)

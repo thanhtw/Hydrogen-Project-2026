@@ -13,7 +13,7 @@ from sklearn.linear_model import Ridge
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import TimeSeriesSplit
 from xgboost import XGBRegressor
-from .evaluation import score
+from .metrics import score
 from .coupled_data import CONFIGURATIONS, SELECTED
 from .coupled_importance import rank_variables, selected_columns, candidate_variables
 

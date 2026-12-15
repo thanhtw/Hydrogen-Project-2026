@@ -1,67 +1,8 @@
-"""Workbook parsing and Deng grey relational analysis."""
+"""Deng grey relational analysis."""
 
 import numpy as np
 import pandas as pd
-import openpyxl
 from sklearn.impute import SimpleImputer
-
-
-def load_datasets(path):
-    """Historical loader (not run by the pipeline); preserve worksheet order."""
-    workbook = openpyxl.load_workbook(path, data_only=True)
-    datasets = {}
-    for sheet in workbook:
-        features = [c.column for c in sheet[1] if str(c.value).strip() == "Feature"]
-        labels = [c.column for c in sheet[1] if str(c.value).strip() == "Label"]
-        if len(labels) != 1:
-            raise ValueError(f"{sheet.title}: expected exactly one Label marker")
-        columns = features + labels
-        names = {
-            c: f"{openpyxl.utils.get_column_letter(c)}: {sheet.cell(2,c).value}"
-            for c in columns
-        }
-        original_label = names[labels[0]]
-        # Experiment-owner clarification: stage 1 is HPR, stage 2 is MPR.
-        # Correct the target description, not the recorded values or sensor names.
-        stage = (
-            1
-            if "1st stage" in sheet.title
-            else 2
-            if "2nd stage" in sheet.title
-            else None
-        )
-        if stage is not None:
-            gas = "Hydrogen" if stage == 1 else "Methane"
-            names[labels[0]] = (
-                f"{openpyxl.utils.get_column_letter(labels[0])}: {gas} production rate (L/L/d)"
-            )
-        rows = []
-        for r in range(3, sheet.max_row + 1):
-            # Startup rows with no cultivation day are excluded, not interpolated.
-            if not isinstance(sheet.cell(r, 1).value, (int, float)):
-                continue
-            row = {names[c]: sheet.cell(r, c).value for c in columns}
-            row.update(excel_row=r, cultivation_day=sheet.cell(r, 1).value)
-            rows.append(row)
-        frame = pd.DataFrame(rows)
-        for name in names.values():
-            frame[name] = pd.to_numeric(frame[name], errors="coerce")
-        frame["run_id"] = frame.cultivation_day.diff().lt(0).cumsum().astype(int)
-        frame = frame.replace([np.inf, -np.inf], np.nan).dropna(
-            subset=[names[labels[0]]]
-        )
-        frame.attrs["target_metadata"] = {
-            "original_workbook_label": original_label,
-            "analysis_label": names[labels[0]],
-            "stage_target": "HPR" if stage == 1 else "MPR" if stage == 2 else None,
-            "definition_source": "Experiment-owner clarification: stage 1 HPR; stage 2 MPR",
-        }
-        datasets[sheet.title] = (
-            frame.reset_index(drop=True),
-            [names[c] for c in features],
-            names[labels[0]],
-        )
-    return datasets
 
 
 def gra(X, y, xi=0.5, normalization="minmax"):

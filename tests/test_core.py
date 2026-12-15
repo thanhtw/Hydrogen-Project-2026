@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from hydrogen_gra.core import gra, load_datasets
+from hydrogen_gra.core import gra
 
 
 class AnalysisTests(unittest.TestCase):
@@ -27,24 +27,6 @@ class AnalysisTests(unittest.TestCase):
                 gra(pd.DataFrame({"x": [0, 1]}), [0, 1], xi)
         with self.assertRaises(ValueError):
             gra(pd.DataFrame({"x": [0, 1]}), [1, 1])
-
-    def test_workbook_schema(self):
-        import openpyxl
-        from hydrogen_gra.data import resolve_workbook
-
-        path = resolve_workbook()
-        workbook = openpyxl.load_workbook(path, data_only=True)
-        datasets = load_datasets(path)
-        self.assertEqual(len(datasets), len(workbook.worksheets))
-        for title, (frame, features, label) in datasets.items():
-            expected = sum(
-                str(c.value).strip() == "Feature" for c in workbook[title][1]
-            )
-            self.assertEqual(len(features), expected)
-            self.assertNotIn(label, features)
-            self.assertTrue(frame.excel_row.is_monotonic_increasing)
-            self.assertFalse(frame[label].isna().any())
-            self.assertIn("Hydrogen" if "1st" in title else "Methane", label)
 
 
 if __name__ == "__main__":

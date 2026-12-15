@@ -1,7 +1,7 @@
 """Describe, rank and measure the effect of every feature, one table per stage.
 
 ``feature_table.csv`` lists for each feature: the workbook column and
-header, a readable name, unit, kind (level or daily change), the sensor or
+header, a readable name, unit, kind (level or daily change), the source or
 assay that delivers it, how many retained days were measured or filled by
 interpolation, its distribution, its ranking by three methods (GRA on the
 training rows, mean |SHAP| of the Random Forest, Pearson r with production)
@@ -24,18 +24,18 @@ from .names import chart_feature_name, feature_name
 
 # header (without Δ and stage-specific spelling) -> (meaning, unit, measurement)
 _DESCRIPTIONS = {
-    "H2 content": ("Hydrogen share of the biogas", "%", "Gas analyser (online)"),
-    "CO2 content": ("Carbon dioxide share of the biogas", "%", "Gas analyser (online)"),
-    "CH4 content": ("Methane share of the biogas", "%", "Gas analyser (online)"),
-    "pH": ("Reactor pH", "–", "pH probe (online)"),
-    "ORP": ("Oxidation–reduction potential of the broth", "mV", "ORP probe (online)"),
+    "H2 content": ("Hydrogen share of the biogas", "%", "Gas analyzer"),
+    "CO2 content": ("Carbon dioxide share of the biogas", "%", "Gas analyzer"),
+    "CH4 content": ("Methane share of the biogas", "%", "Gas analyzer"),
+    "pH": ("Reactor pH", "–", "pH analyzer"),
+    "ORP": ("Oxidation–reduction potential of the broth", "mV", "ORP analyzer"),
     "Total sugar removal": (
         "Sugar removed in the stage: 100 × (inlet − outlet) / inlet",
-        "%", "Lab assay of inlet and outlet sugar (every ~2 days)",
+        "%", "Laboratory analysis (every ~2 days)",
     ),
     "Total COD": (
         "COD removed in the stage: 100 × (inlet − outlet) / inlet",
-        "%", "Lab assay of inlet and outlet COD (every ~2 days)",
+        "%", "Laboratory analysis (every ~2 days)",
     ),
 }
 

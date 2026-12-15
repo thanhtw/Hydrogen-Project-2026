@@ -1,0 +1,16 @@
+variable,measurement_source,availability,best_target,best_rank,best_importance_rate_percent,importance_rate_percent_HPR,importance_rate_percent_MPR,top3_for,holds_within_periods,focus
+S1 Sugar removal,Laboratory analysis,laboratory analysis (every ~2 days),HPR,1,19.644821638759577,19.644821638759577,0.0,HPR #1,HPR,"1. Focus first: important, and measured only every ~2 days"
+S1 Outlet sugar,Laboratory analysis,laboratory analysis (every ~2 days),HPR,2,13.956642535078686,13.956642535078686,8.319152639293149,HPR #2,HPR,"1. Focus first: important, and measured only every ~2 days"
+S2 ORP,ORP analyzer,recorded daily,MPR,1,18.189146333320167,0.0,18.189146333320167,MPR #1,MPR,2. Follow daily: important and confirmed within periods
+S1 ORP,ORP analyzer,recorded daily,HPR,3,12.150102753256606,12.150102753256606,0.0,HPR #3,HPR,2. Follow daily: important and confirmed within periods
+S2 Outlet COD,Laboratory analysis,laboratory analysis (every ~2 days),MPR,2,12.759772322635774,0.0,12.759772322635774,MPR #2,,3. Important but trend-driven: confirm before relying on it
+S2 COD removal,Laboratory analysis,laboratory analysis (every ~2 days),MPR,3,10.91687151902578,0.0,10.91687151902578,MPR #3,,3. Important but trend-driven: confirm before relying on it
+S1 Inlet sugar,Laboratory analysis,laboratory analysis (every ~2 days),HPR,4,12.138769264156146,12.138769264156146,0.0,,HPR,4. Lower priority
+HPR,Gas analyzer,recorded daily,MPR,4,9.622922095555504,0.0,9.622922095555504,,MPR,4. Lower priority
+S1 pH,pH analyzer,recorded daily,HPR,5,11.348359900890545,11.348359900890545,8.946918733008193,,,4. Lower priority
+S1 COD removal,Laboratory analysis,laboratory analysis (every ~2 days),HPR,6,11.34262630546858,11.34262630546858,0.0,,HPR,4. Lower priority
+S2 pH,pH analyzer,recorded daily,MPR,6,8.55065028516594,0.0,8.55065028516594,,,4. Lower priority
+S1 Inlet COD,Laboratory analysis,laboratory analysis (every ~2 days),HPR,7,10.240446169714101,10.240446169714101,0.0,,HPR,4. Lower priority
+S1 Outlet COD,Laboratory analysis,laboratory analysis (every ~2 days),HPR,8,9.178231432675753,9.178231432675753,7.218804273734886,,,4. Lower priority
+S2 Sugar removal,Laboratory analysis,laboratory analysis (every ~2 days),MPR,8,8.179693432350907,0.0,8.179693432350907,,MPR,4. Lower priority
+S2 CO₂ content,Gas analyzer,recorded daily,MPR,9,7.296068365909696,0.0,7.296068365909696,,MPR,4. Lower priority
